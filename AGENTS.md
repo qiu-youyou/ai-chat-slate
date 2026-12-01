@@ -31,7 +31,6 @@ AI Chatslate 是基于 Vue 3 和 TypeScript strict 的后端无关 AI 聊天组�
 - 用户主动 `abort()` 不写入 `error`。流式期间忽略重复的 `send`。
 - `InputArea` 在 `isComposing` 期间按 Enter 不发送消息。
 
-## 编码与发布
 
 - TypeScript 启用 `strict` 和 `verbatimModuleSyntax`，类型使用 `import type`。
 - Vue 组件使用 `<script setup lang="ts">`，props 用 `defineProps<T>()`，有默认值时配合 `withDefaults`，emits 用 `defineEmits<{ 事件: [参数] }>()`。
