@@ -1,6 +1,6 @@
 # 组件一览
 
-所有组件来自 `@ai-chat/vue`。
+所有组件来自 `@aichatslate/vue`。
 
 ## ChatWindow
 
@@ -74,7 +74,7 @@ const count = ref(0)
 | `stream`     | `string`  | —      | 当前已接收的文本 |
 | `showCursor` | `boolean` | `true` | 是否显示光标     |
 
-## Markdown 组件（@ai-chat/markdown）
+## Markdown 组件（@aichatslate/markdown）
 
 | 组件               | 说明                                                 |
 | ------------------ | ---------------------------------------------------- |
@@ -86,7 +86,7 @@ const count = ref(0)
 `useChat` 返回组件级状态，不依赖 Pinia。多个对话各自独立创建实例即可；如需在组件树内共享，可使用 `provideChat` / `useChatContext`：
 
 ```ts
-import { provideChat, useChatContext } from '@ai-chat/vue'
+import { provideChat, useChatContext } from '@aichatslate/vue'
 
 // 上层组件 setup 中
 provideChat(chat)

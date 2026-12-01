@@ -2,140 +2,67 @@
 
 ## 项目概览
 
-ai-chat-ui 是一套**后端无关的 AI 聊天界面组件库**（Vue 3.5+ / TypeScript 5.x strict / Vite 6 / pnpm 9 monorepo），用于快速搭建 ChatGPT / Claude 类对话产品，先开源后商业化。
+AI Chatslate 是基于 Vue 3 和 TypeScript strict 的后端无关 AI 聊天组件库，使用 pnpm monorepo 管理。工具链版本以根目录和各包的 `package.json` 为准。
 
-- 技术方案：Provider 抽象层——UI 组件与 AI 后端通过 `ChatAdapter` 接口解耦，用户实现 adapter 即可对接任意后端
-- 当前阶段：Phase 1（MVP）= `core` + `vue` + `markdown` + 文档站；Phase 2（multimodal / agent）、Phase 3（商业化）尚未开发，相关目录**不要提前创建**
-- 发布形态：所有包独立发布到 npm，统一版本号（Changesets `fixed` 分组），支持 tree-shaking
+当前 Phase 1 包含 `core`、`vue`、`markdown` 和文档站。Phase 2（多模态、Agent）和 Phase 3（商业化）的目录在相应阶段启动后创建。
 
-## 架构与包依赖关系
+## 包边界
 
-```
-用户代码
-  ↓
-<ChatWindow> 等 UI 组件        ← 组件层（@ai-chat/vue）
-  ↓
-useChat() composable           ← 逻辑层（@ai-chat/core）
-  ↓
-ChatAdapter 接口               ← 抽象层（@ai-chat/core）
-  ↓
-用户自定义实现 / createMockAdapter ← 适配层
-```
+| 包                  | 职责                                                         | 依赖                                            | 构建 external                            |
+| ------------------- | ------------------------------------------------------------ | ----------------------------------------------- | ---------------------------------------- |
+| `@aichatslate/core`     | `useChat`、流式处理、`ChatAdapter` 接口和 mock adapter       | `vue`（peer）                                   | `vue`                                    |
+| `@aichatslate/vue`      | 聊天组件，组件文件平铺于 `src/`                              | `vue`、`@aichatslate/core`（peer）                  | `vue`、`@aichatslate/core`                   |
+| `@aichatslate/markdown` | Markdown 渲染和代码高亮                                      | `vue`（peer）；`markdown-it`、`shiki`（运行时） | `vue`、`markdown-it`、`shiki` 及其子路径 |
+| `@aichatslate/docs`     | VitePress 文档站，中文指南在 `guide/`，playground 在 `demo/` | 三个库包（workspace devDependency）             | 私有包，不发布                           |
 
-| 包                  | 依赖                                           | 构建产物 external             |
-| ------------------- | ---------------------------------------------- | ----------------------------- |
-| `@ai-chat/core`     | vue（peer）                                    | `vue`                         |
-| `@ai-chat/vue`      | `@ai-chat/core`（peer）、vue（peer）           | `vue`、`@ai-chat/core`        |
-| `@ai-chat/markdown` | vue（peer）；运行时依赖 `markdown-it`、`shiki` | `vue`、`markdown-it`、`shiki` |
-| `@ai-chat/docs`     | 上述三个包（workspace，仅 dev）                | —（VitePress 站点，不发布）   |
+- `<ChatWindow>` 等组件通过 `useChat` 调用 `ChatAdapter`。`core` 仅使用 Vue peer 依赖，其他运行时依赖放在需要它们的包中。
+- `useChat` 管理组件级状态，组件树内通过 `provideChat` / `useChatContext` 共享。样式统一使用 scoped CSS 和 `--ai-chat-*` 变量，每次引用变量都写 fallback。
+- 文档站通过 [VitePress 配置](packages/docs/.vitepress/config.ts) 的 alias 直连各包 `src/`，修改源码后 playground 可直接热更新。发布后的消费者通过各包的 `exports` 使用 `dist/`。
 
-关键架构约束：
+## 聊天行为约定
 
-- **core 不引入任何第三方运行时依赖**（vue 是唯一 peer）；新增依赖先评估是否应放到其它包
-- 状态管理**不使用 Pinia**：`useChat` 返回组件级状态；组件树内共享用 `provideChat` / `useChatContext`（provide/inject）
-- 样式**不使用 Tailwind**：一律 CSS Variables（`--ai-chat-*` 前缀）+ scoped style，每处都写 fallback 值
-- 文档站（docs）通过 vite alias 直接引用各包 `src/` 源码，改组件源码无需先 build 即可在 playground 看到效果；发布消费走各包 `exports` 的 dist 产物
+公开类型从 `@aichatslate/core` 导入，定义见 [核心类型](packages/core/src/types/index.ts)。修改下列行为前，先查看 [useChat 测试](packages/core/src/__tests__/useChat.test.ts) 和 [InputArea 测试](packages/vue/src/__tests__/InputArea.test.ts)。
+
+- adapter 通过 `sendMessage` 返回流式 chunk，并将 `signal` 透传给底层请求。`useChat` 生成 `requestId`，供可选的 `adapter.abort` 使用。adapter 示例不得包含真实凭证。
+- 多模态附件存入 `Message.attachments`，`content` 保持为文本。
+- 收到首个 chunk 时才插入 assistant 消息。首个 chunk 到达前中止，不留空消息。
+- `thinking` 和 `tool_call` chunk 分别累积到 `message.metadata.thinking`（`string[]`）和 `message.metadata.toolCalls`。
+- `maxHistory` 只裁剪发给 adapter 的上下文，本地消息完整保留。
+- 用户主动 `abort()` 不写入 `error`。流式期间忽略重复的 `send`。
+- `InputArea` 在 `isComposing` 期间按 Enter 不发送消息。
+
+## 编码与发布
+
+- TypeScript 启用 `strict` 和 `verbatimModuleSyntax`，类型使用 `import type`。
+- Vue 组件使用 `<script setup lang="ts">`，props 用 `defineProps<T>()`，有默认值时配合 `withDefaults`，emits 用 `defineEmits<{ 事件: [参数] }>()`。
+- 组件文件使用 PascalCase，composable 使用 `useXxx`，CSS 类使用 BEM，例如 `ai-bubble__avatar` 和 `ai-bubble--user`。
+- 新增库包沿用现有的 `tsconfig.json`、`tsconfig.build.json`、`vite.config.ts`、`vitest.config.ts`。各包 TS 配置继承 `tsconfig.base.json`，声明文件构建排除测试。
+- 库包保留 `"sideEffects": false` 和 `exports` 的 `types`、`import`、`require` 入口。`dist/` 不提交。
+- 三个库包独立发布到 npm，通过 [Changesets `fixed` 分组](.changeset/config.json) 同步升版。对外行为变更需配 changeset。
+
+## Git 工作流规范
+
+1. **创建分支**。从远端仓库的最新默认分支创建工作分支。每个功能或独立变更使用一个分支，按用途命名为 `feature/xxx`、`fix/xxx`、`docs/xxx` 或 `refactor/xxx`，通过 PR 合入默认分支。[GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow)
+2. **核对 Issue 并提交**。开发和验证完成后，在提交前检查目标仓库的 GitHub Issues，核对对应 Issue 的编号、需求和验收条件。只提交本次任务相关改动，按 Conventional Commits 编写提交信息，使用模块名作为 scope，中文 subject 不超过 50 字，正文说明改动原因。没有匹配的 Issue 时，在 PR 说明中注明。
+3. **推送并创建 PR**。提交后推送当前分支到 GitHub，创建以仓库默认分支为目标的 PR。同一分支已有对应 PR 时，更新该 PR。PR 描述遵循仓库模板（如有），说明要解决的问题、主要改动、实际执行的验证及结果，以及尚未覆盖的验收项（如有）。
+4. **在 PR 描述中关联 Issue**。完整解决 Issue 时，使用 `Closes #编号` 或 `Fixes #编号`，使 Issue 在 PR 合入默认分支后自动关闭。部分完成或仅有关联时，引用 `#编号` 并说明关系。跨仓库引用使用 `owner/repo#编号`。[GitHub Issue 关联规则](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
+5. **评审、合并和清理**。在同一分支处理评审反馈并推送更新。满足仓库要求的评审和状态检查后合并 PR，合并后立即删除已合并的分支。
 
 ## 常用命令
 
-```bash
-pnpm install     # 安装依赖
-pnpm dev         # 启动文档站点（VitePress，localhost:5173，含 playground 热更新）
-pnpm build       # 构建所有包：vue-tsc 生成 .d.ts + Vite lib 模式 + 文档站
-pnpm test        # 运行所有单元测试（Vitest，各包 vitest run）
-pnpm typecheck   # 全量类型检查（vue-tsc --noEmit）
-pnpm lint        # ESLint（flat config，eslint.config.js）
-pnpm format      # Prettier --write .
-pnpm changeset   # 创建变更记录；release 前执行
-pnpm release     # pnpm build && changeset publish
-```
+| 用途                       | 命令                                        |
+| -------------------------- | ------------------------------------------- |
+| 安装依赖、启动文档站       | `pnpm install`、`pnpm dev`                  |
+| 测试、构建、类型检查       | `pnpm test`、`pnpm build`、`pnpm typecheck` |
+| 检查和格式化               | `pnpm lint`、`pnpm format`                  |
+| 创建 changeset、构建并发布 | `pnpm changeset`、`pnpm release`            |
 
-单包操作：`pnpm --filter @ai-chat/core test` 等。构建命令在包内执行顺序由 pnpm 按依赖拓扑自动排序。
-
-## 核心类型
-
-全部从 `@ai-chat/core` 导入（`packages/core/src/types/index.ts`）：
-
-```ts
-interface Message {
-  id: string
-  role: 'user' | 'assistant' | 'system'
-  content: string
-  attachments?: Attachment[] // 多模态内容独立于 content，不塞进字符串
-  metadata?: Record<string, unknown>
-  createdAt: Date
-}
-
-interface StreamChunk {
-  type: 'text' | 'tool_call' | 'thinking' | 'error' | 'done'
-  content: string
-  metadata?: Record<string, unknown>
-}
-
-interface ChatAdapter {
-  sendMessage(options: SendMessageOptions): AsyncGenerator<StreamChunk> // 流式，不绑定 API 格式
-  abort?(requestId: string): void // 可选；core 会同时通过 AbortSignal 中止
-  getHistory?(options: HistoryOptions): Promise<Message[]>
-}
-
-interface SendMessageOptions {
-  messages: Message[]
-  requestId?: string // useChat 生成，供 adapter.abort 使用
-  model?: string
-  temperature?: number
-  maxTokens?: number
-  signal?: AbortSignal // adapter 必须透传给底层请求
-}
-
-// useChat(adapter, { initialMessages?, onError?, onResponse?, maxHistory? }) → ChatState
-// ChatState = { messages, isStreaming, error, send, abort, clear }
-```
-
-`useChat` 语义约定（改动前先确认对应测试）：
-
-- assistant 消息在收到**第一个 chunk** 时才插入列表；中止且无任何输出时不残留空消息
-- `thinking` / `tool_call` chunk 分别累积到 `message.metadata.thinking`（string[]）与 `message.metadata.toolCalls`
-- `maxHistory` 只裁剪**发送给 adapter 的上下文**，本地消息完整保留
-- 用户主动 `abort()` 不算错误（不写 `error`）；流式中重复 `send` 被忽略
-- 中文输入：`InputArea` 在 `isComposing` 期间 Enter 不发送
-
-## 编码规范
-
-- TypeScript strict + `verbatimModuleSyntax`：类型导入必须写 `import type`
-- 组件：`<script setup lang="ts">`；props 用 `defineProps<T>()`（带默认值用 `withDefaults`）；emits 用 `defineEmits<{ 事件: [参数] }>()` 类型签名
-- 命名：组件文件 PascalCase.vue；composable `useXxx`；CSS 类 BEM（`ai-bubble__avatar`、`ai-bubble--user`）
-- 每个包 `package.json` 保持 `"sideEffects": false` 与三入口 `exports`（types / import / require）
-- 禁止硬编码密钥；adapter 示例不得包含真实凭证
-- 对外行为变更需配 changeset（`fixed` 分组统一升版）
-
-## 目录约定
-
-```
-ai-chat-ui/
-├── packages/
-│   ├── core/                  # @ai-chat/core
-│   │   └── src/{types,adapter,composables,utils}/
-│   ├── vue/                   # @ai-chat/vue：组件平铺在 src/ 根（ChatWindow.vue 等）
-│   ├── markdown/              # @ai-chat/markdown：MarkdownRenderer.vue、CodeBlock.vue、highlighter.ts
-│   └── docs/                  # @ai-chat/docs（private，不发布）
-│       ├── .vitepress/config.ts   # 含指向各包 src 的 alias
-│       ├── guide/             # 指南文档（中文）
-│       └── demo/              # playground 页面与示例组件
-├── tsconfig.base.json         # 各包 tsconfig 均 extends 此文件
-├── eslint.config.js           # ESLint 9 flat config
-└── .changeset/                # 版本管理
-```
-
-每个库包内有四个配置文件，新增包时照此复制：`tsconfig.json`（开发/测试）、`tsconfig.build.json`（dts 产物，exclude 测试）、`vite.config.ts`（lib 构建）、`vitest.config.ts`（测试环境）。
-
-测试文件与源码同目录：`src/__tests__/*.test.ts`。构建产物 `dist/` 一律不提交（已 gitignore）。
+单包命令使用 `pnpm --filter @aichatslate/core test` 等形式。
 
 ## 测试约定
 
-- 框架 Vitest；测试文件放在各包 `src/__tests__/`，命名 `*.test.ts`
-- 环境：`core` 用 `node`；`vue` / `markdown` 用 `jsdom`（挂载组件需要 DOM）
-- 组件测试用 `@vue/test-utils` 的 `mount`；断言优先用 class 选择器（`ai-*` 前缀）而非快照
-- 异步（流式、Shiki 高亮）断言用 `vi.waitFor()` 轮询，不要依赖固定 sleep
-- 时间相关测试通过 mock adapter 的 `delay` / `chunkSize` 控制节奏，避免真实超时带来的抖动
-- jsdom 不支持滚动，涉及 `scrollTop` / `scrollTo` 的代码必须 try/catch 防御
-- 新增功能必须带测试；`pnpm test`、`pnpm build`、`pnpm typecheck` 全绿才算完成
+- 使用 Vitest，测试文件放在各包的 `src/__tests__/*.test.ts`。`core` 用 Node 环境，`vue` 和 `markdown` 用 jsdom。
+- 组件测试使用 `@vue/test-utils` 的 `mount`，优先断言 `ai-*` class，避免依赖快照。
+- 流式响应和 Shiki 高亮等异步结果使用 `vi.waitFor()` 等待。时序通过 mock adapter 的 `delay` / `chunkSize` 控制，避免固定 sleep。
+- 涉及 `scrollTop` / `scrollTo` 的代码使用 try/catch 兼容 jsdom 的滚动限制。
+- 新增功能必须带测试，交付前通过 `pnpm test`、`pnpm build` 和 `pnpm typecheck`。

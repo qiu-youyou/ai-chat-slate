@@ -2,10 +2,10 @@
   "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-  "fixed": [["@ai-chat/core", "@ai-chat/vue", "@ai-chat/markdown"]],
+  "fixed": [["@aichatslate/core", "@aichatslate/vue", "@aichatslate/markdown"]],
   "linked": [],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@ai-chat/docs"]
+  "ignore": ["@aichatslate/docs"]
 }

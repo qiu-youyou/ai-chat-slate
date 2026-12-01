@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
-import type { Message } from '@ai-chat/core'
+import type { Message } from '@aichatslate/core'
 import MessageBubble from './MessageBubble.vue'
 
 const props = defineProps<{ messages: Message[] }>()

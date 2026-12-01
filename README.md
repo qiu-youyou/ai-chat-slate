@@ -1,4 +1,4 @@
-# ai-chat-ui
+# AI Chatslate
 
 后端无关的 AI 聊天界面组件库 —— 用 Vue 3 + TypeScript 快速搭建 ChatGPT / Claude 类对话产品。
 
@@ -15,13 +15,13 @@
 
 ## 包结构
 
-| 包名                                       | 职责                                                              | 阶段    |
-| ------------------------------------------ | ----------------------------------------------------------------- | ------- |
-| [`@ai-chat/core`](./packages/core)         | ChatAdapter 接口、`useChat` composable、流式处理、mock 适配器     | MVP     |
-| [`@ai-chat/vue`](./packages/vue)           | ChatWindow / MessageList / MessageBubble / InputArea / StreamText | MVP     |
-| [`@ai-chat/markdown`](./packages/markdown) | MarkdownRenderer / CodeBlock（Shiki 高亮）                        | MVP     |
-| `@ai-chat/multimodal`                      | 文件上传、图片预览、多模态输入                                    | Phase 2 |
-| `@ai-chat/agent`                           | 工具调用展示、思维链可视化、执行步骤时间线                        | Phase 2 |
+| 包名                                           | 职责                                                              | 阶段    |
+| ---------------------------------------------- | ----------------------------------------------------------------- | ------- |
+| [`@aichatslate/core`](./packages/core)         | ChatAdapter 接口、`useChat` composable、流式处理、mock 适配器     | MVP     |
+| [`@aichatslate/vue`](./packages/vue)           | ChatWindow / MessageList / MessageBubble / InputArea / StreamText | MVP     |
+| [`@aichatslate/markdown`](./packages/markdown) | MarkdownRenderer / CodeBlock（Shiki 高亮）                        | MVP     |
+| `@aichatslate/multimodal`                      | 文件上传、图片预览、多模态输入                                    | Phase 2 |
+| `@aichatslate/agent`                           | 工具调用展示、思维链可视化、执行步骤时间线                        | Phase 2 |
 
 ## 环境要求
 
@@ -34,23 +34,23 @@
 ### 安装
 
 ```bash
-pnpm add @ai-chat/core @ai-chat/vue @ai-chat/markdown
+pnpm add @aichatslate/core @aichatslate/vue @aichatslate/markdown
 ```
 
-引入组件样式（`@ai-chat/core` 无样式，无需引入）：
+引入组件样式（`@aichatslate/core` 无样式，无需引入）：
 
 ```ts
-import '@ai-chat/vue/style.css'
-import '@ai-chat/markdown/style.css'
+import '@aichatslate/vue/style.css'
+import '@aichatslate/markdown/style.css'
 ```
 
 ### 使用
 
 ```vue
 <script setup>
-import { useChat, createMockAdapter } from '@ai-chat/core'
-import { ChatWindow, MessageList, MessageBubble, InputArea, StreamText } from '@ai-chat/vue'
-import { MarkdownRenderer } from '@ai-chat/markdown'
+import { useChat, createMockAdapter } from '@aichatslate/core'
+import { ChatWindow, MessageList, MessageBubble, InputArea, StreamText } from '@aichatslate/vue'
+import { MarkdownRenderer } from '@aichatslate/markdown'
 
 // 开发阶段可先用内置 mock 适配器，替换为你的 adapter 即可接入真实后端
 const adapter = createMockAdapter()
@@ -77,7 +77,7 @@ const { messages, isStreaming, send, abort } = useChat(adapter)
 只需实现 `ChatAdapter` 接口，把后端响应转成 `AsyncGenerator<StreamChunk>`：
 
 ```ts
-import type { ChatAdapter, StreamChunk } from '@ai-chat/core'
+import type { ChatAdapter, StreamChunk } from '@aichatslate/core'
 
 const myAdapter: ChatAdapter = {
   async *sendMessage({ messages, signal }) {
@@ -134,11 +134,11 @@ pnpm release    # 构建并发布到 npm
 ```
 用户代码
   ↓
-<ChatWindow> 等 UI 组件        ← 组件层（@ai-chat/vue）
+<ChatWindow> 等 UI 组件        ← 组件层（@aichatslate/vue）
   ↓
-useChat() composable           ← 逻辑层（@ai-chat/core）
+useChat() composable           ← 逻辑层（@aichatslate/core）
   ↓
-ChatAdapter 接口               ← 抽象层（@ai-chat/core）
+ChatAdapter 接口               ← 抽象层（@aichatslate/core）
   ↓
 用户自定义实现 / 内置 mock      ← 适配层（用户代码）
 ```
@@ -148,7 +148,7 @@ ChatAdapter 接口               ← 抽象层（@ai-chat/core）
 ## 路线图
 
 - **Phase 1（当前）**：core + vue + markdown + VitePress 文档站
-- **Phase 2**：`@ai-chat/multimodal`（文件上传、图片预览）、`@ai-chat/agent`（工具调用、思维链、步骤时间线）、LaTeX 公式（KaTeX）
+- **Phase 2**：`@aichatslate/multimodal`（文件上传、图片预览）、`@aichatslate/agent`（工具调用、思维链、步骤时间线）、LaTeX 公式（KaTeX）
 - **Phase 3**：主题预设包、高级 adapter（速率限制、用量统计）等商业化探索
 
 ## License

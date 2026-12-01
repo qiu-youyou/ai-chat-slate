@@ -5,7 +5,7 @@
 ## 接口定义
 
 ```ts
-import type { ChatAdapter, SendMessageOptions, StreamChunk } from '@ai-chat/core'
+import type { ChatAdapter, SendMessageOptions, StreamChunk } from '@aichatslate/core'
 
 interface ChatAdapter {
   sendMessage(options: SendMessageOptions): AsyncGenerator<StreamChunk>
@@ -29,7 +29,7 @@ interface ChatAdapter {
 以自建 `/api/chat` 为例：
 
 ```ts
-import type { ChatAdapter, SendMessageOptions, StreamChunk } from '@ai-chat/core'
+import type { ChatAdapter, SendMessageOptions, StreamChunk } from '@aichatslate/core'
 
 const myAdapter: ChatAdapter = {
   async *sendMessage({ messages, signal }: SendMessageOptions): AsyncGenerator<StreamChunk> {
@@ -74,7 +74,7 @@ const myAdapter: ChatAdapter = {
 开发与演示阶段可以使用 `createMockAdapter`：
 
 ```ts
-import { createMockAdapter } from '@ai-chat/core'
+import { createMockAdapter } from '@aichatslate/core'
 
 const adapter = createMockAdapter({
   reply: '模拟的流式回复内容',

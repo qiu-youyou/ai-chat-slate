@@ -1,34 +1,41 @@
 import js from '@eslint/js'
-import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
+import configPrettier from 'eslint-config-prettier/flat'
 import pluginVue from 'eslint-plugin-vue'
-import configPrettier from 'eslint-config-prettier'
+import tseslint from 'typescript-eslint'
 
-export default tseslint.config(
-  {
-    ignores: [
-      '**/node_modules/**',
-      '**/dist/**',
-      '**/coverage/**',
-      '**/.vitepress/cache/**',
-      '**/.vitepress/dist/**',
-    ],
-  },
+export default defineConfig(
+  globalIgnores([
+    '.agents/',
+    '.codex/',
+    '**/.pnpm-store/',
+    '**/dist/',
+    '**/coverage/',
+    '**/.vitepress/cache/',
+  ]),
   js.configs.recommended,
-  ...tseslint.configs.recommended,
-  ...pluginVue.configs['flat/recommended'],
+  {
+    files: ['**/*.{ts,tsx,mts,cts,vue}'],
+    extends: [tseslint.configs.recommended],
+  },
   {
     files: ['**/*.vue'],
+    extends: [pluginVue.configs['flat/recommended']],
     languageOptions: {
       parserOptions: {
         parser: tseslint.parser,
       },
     },
-  },
-  configPrettier,
-  {
     rules: {
-      '@typescript-eslint/no-explicit-any': 'warn',
+      // vue-tsc checks undefined names in the TypeScript scripts and templates.
+      'no-undef': 'off',
+    },
+  },
+  {
+    files: ['packages/markdown/src/{CodeBlock,MarkdownRenderer}.vue'],
+    rules: {
       'vue/no-v-html': 'off',
     },
   },
+  configPrettier,
 )

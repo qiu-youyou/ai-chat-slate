@@ -1,6 +1,6 @@
 import { inject, provide } from 'vue'
 import type { InjectionKey } from 'vue'
-import type { ChatState } from '@ai-chat/core'
+import type { ChatState } from '@aichatslate/core'
 
 /** chat 实例在组件树内的注入键 */
 export const ChatContextKey: InjectionKey<ChatState> = Symbol('ai-chat-context')

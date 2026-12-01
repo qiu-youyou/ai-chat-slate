@@ -45,7 +45,7 @@ export function createMockAdapter(options: MockAdapterOptions = {}): ChatAdapter
 
 function defaultReply(): string {
   return [
-    '你好！我是 **ai-chat-ui** 内置的 mock 适配器。',
+    '你好！我是 **AI Chatslate** 内置的 mock 适配器。',
     '',
     '接入真实后端时，只需实现 `ChatAdapter` 接口：',
     '',

@@ -9,23 +9,23 @@
 ## 安装
 
 ```bash
-pnpm add @ai-chat/core @ai-chat/vue @ai-chat/markdown
+pnpm add @aichatslate/core @aichatslate/vue @aichatslate/markdown
 ```
 
-引入组件样式（`@ai-chat/core` 纯逻辑无样式，无需引入）：
+引入组件样式（`@aichatslate/core` 纯逻辑无样式，无需引入）：
 
 ```ts
-import '@ai-chat/vue/style.css'
-import '@ai-chat/markdown/style.css'
+import '@aichatslate/vue/style.css'
+import '@aichatslate/markdown/style.css'
 ```
 
 ## 最小示例
 
 ```vue
 <script setup>
-import { useChat, createMockAdapter } from '@ai-chat/core'
-import { ChatWindow, MessageList, MessageBubble, InputArea, StreamText } from '@ai-chat/vue'
-import { MarkdownRenderer } from '@ai-chat/markdown'
+import { useChat, createMockAdapter } from '@aichatslate/core'
+import { ChatWindow, MessageList, MessageBubble, InputArea, StreamText } from '@aichatslate/vue'
+import { MarkdownRenderer } from '@aichatslate/markdown'
 
 // 开发阶段可先用内置 mock 适配器，替换为你的 adapter 即可接入真实后端
 const adapter = createMockAdapter()
@@ -74,4 +74,4 @@ const { messages, isStreaming, send, abort } = useChat(adapter)
 
 ## TypeScript
 
-所有包自带类型声明（`dist/*.d.ts`），`Message`、`StreamChunk`、`ChatAdapter` 等核心类型均可从 `@ai-chat/core` 导入，严格模式友好。
+所有包自带类型声明（`dist/*.d.ts`），`Message`、`StreamChunk`、`ChatAdapter` 等核心类型均可从 `@aichatslate/core` 导入，严格模式友好。

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { createMockAdapter, useChat } from '@ai-chat/core'
-import { ChatWindow, InputArea, MessageBubble, MessageList, StreamText } from '@ai-chat/vue'
-import { MarkdownRenderer } from '@ai-chat/markdown'
+import { createMockAdapter, useChat } from '@aichatslate/core'
+import { ChatWindow, InputArea, MessageBubble, MessageList, StreamText } from '@aichatslate/vue'
+import { MarkdownRenderer } from '@aichatslate/markdown'
 
 const reply = [
-  '你好！我是 **ai-chat-ui** 的 playground 演示。',
+  '你好！我是 **AI Chatslate** 的 playground 演示。',
   '',
   '当前对话由内置的 `createMockAdapter` 驱动，接入真实后端只需替换为自己的 `ChatAdapter` 实现。',
   '',

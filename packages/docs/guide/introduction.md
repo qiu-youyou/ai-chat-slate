@@ -1,6 +1,6 @@
 # 介绍
 
-**ai-chat-ui** 是一套面向 AI 聊天场景的 Vue 3 组件库，帮你快速搭建 ChatGPT / Claude 类对话产品。它的核心理念是**后端无关**：组件与 UI 逻辑不绑定任何 AI 服务，通过 `ChatAdapter` 接口即可对接任意后端。
+**AI Chatslate** 是一套面向 AI 聊天场景的 Vue 3 组件库，帮你快速搭建 ChatGPT / Claude 类对话产品。它的核心理念是**后端无关**：组件与 UI 逻辑不绑定任何 AI 服务，通过 `ChatAdapter` 接口即可对接任意后端。
 
 ## 何时使用
 
@@ -10,13 +10,13 @@
 
 ## 分包设计
 
-| 包名                  | 职责   | 说明                                                              |
-| --------------------- | ------ | ----------------------------------------------------------------- |
-| `@ai-chat/core`       | 逻辑层 | ChatAdapter 接口、`useChat` composable、流式处理                  |
-| `@ai-chat/vue`        | 组件层 | ChatWindow / MessageList / MessageBubble / InputArea / StreamText |
-| `@ai-chat/markdown`   | 富文本 | Markdown 渲染 + 代码块高亮（Shiki）                               |
-| `@ai-chat/multimodal` | 多模态 | 文件上传、图片预览（Phase 2 规划）                                |
-| `@ai-chat/agent`      | Agent  | 工具调用、思维链可视化（Phase 2 规划）                            |
+| 包名                      | 职责   | 说明                                                              |
+| ------------------------- | ------ | ----------------------------------------------------------------- |
+| `@aichatslate/core`       | 逻辑层 | ChatAdapter 接口、`useChat` composable、流式处理                  |
+| `@aichatslate/vue`        | 组件层 | ChatWindow / MessageList / MessageBubble / InputArea / StreamText |
+| `@aichatslate/markdown`   | 富文本 | Markdown 渲染 + 代码块高亮（Shiki）                               |
+| `@aichatslate/multimodal` | 多模态 | 文件上传、图片预览（Phase 2 规划）                                |
+| `@aichatslate/agent`      | Agent  | 工具调用、思维链可视化（Phase 2 规划）                            |
 
 只安装你需要的包即可，所有包均支持 tree-shaking。
 

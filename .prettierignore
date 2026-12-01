@@ -1,7 +1,10 @@
+/.agents/
+/.codex/
+/AGENTS.md
 node_modules
+.pnpm-store
 dist
 coverage
 pnpm-lock.yaml
 **/.vitepress/cache
-**/.vitepress/dist
 CHANGELOG.md

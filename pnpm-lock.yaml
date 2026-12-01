@@ -15,7 +15,7 @@ importers:
         specifier: ^9.18.0
         version: 9.39.5
       eslint:
-        specifier: ^9.18.0
+        specifier: ^9.22.0
         version: 9.39.5
       eslint-config-prettier:
         specifier: ^10.1.9
@@ -53,13 +53,13 @@ importers:
 
   packages/docs:
     devDependencies:
-      '@ai-chat/core':
+      '@aichatslate/core':
         specifier: workspace:*
         version: link:../core
-      '@ai-chat/markdown':
+      '@aichatslate/markdown':
         specifier: workspace:*
         version: link:../markdown
-      '@ai-chat/vue':
+      '@aichatslate/vue':
         specifier: workspace:*
         version: link:../vue
       vitepress:
@@ -108,7 +108,7 @@ importers:
 
   packages/vue:
     devDependencies:
-      '@ai-chat/core':
+      '@aichatslate/core':
         specifier: workspace:*
         version: link:../core
       '@vitejs/plugin-vue':

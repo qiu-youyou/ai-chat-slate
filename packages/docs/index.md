@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: ai-chat-ui
+  name: AI Chatslate
   text: 后端无关的 AI 聊天界面组件库
   tagline: Vue 3 + TypeScript 构建，快速搭建 ChatGPT / Claude 类对话产品
   actions:
