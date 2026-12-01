@@ -1,0 +1,78 @@
+# 组件一览
+
+所有组件来自 `@ai-chat/vue`。
+
+## ChatWindow
+
+布局容器，管理整体高度。消息区放在默认插槽，输入区放在 `footer` 插槽。
+
+| Prop     | 类型     | 默认值   | 说明                   |
+| -------- | -------- | -------- | ---------------------- |
+| `height` | `string` | `'100%'` | 容器高度，如 `'600px'` |
+
+插槽：`default`（消息区）、`footer`（输入区）。
+
+## MessageList
+
+消息列表，新消息与流式内容更新时自动滚动到底部。
+
+| Prop       | 类型        | 说明                                |
+| ---------- | ----------- | ----------------------------------- |
+| `messages` | `Message[]` | 消息数组（`useChat` 的 `messages`） |
+
+插槽：`default`（作用域：`message`、`index`），未提供时回退渲染 `MessageBubble`。
+
+> 虚拟滚动在路线图中，当前阶段为常规渲染。
+
+## MessageBubble
+
+单条消息气泡，按 `role` 区分样式（用户右对齐、助手左对齐）。
+
+| Prop      | 类型      | 说明     |
+| --------- | --------- | -------- |
+| `message` | `Message` | 消息对象 |
+
+插槽：`default`（内容）、`avatar`（头像）、`actions`（操作按钮，作用域：`message`）。
+
+## InputArea
+
+输入框 + 发送/停止按钮。
+
+| Prop          | 类型      | 默认值                                     | 说明                                          |
+| ------------- | --------- | ------------------------------------------ | --------------------------------------------- |
+| `disabled`    | `boolean` | `false`                                    | 流式响应期间置为 `true`，此时显示「停止」按钮 |
+| `placeholder` | `string`  | `'输入消息，Enter 发送，Shift+Enter 换行'` | 占位文案                                      |
+
+事件：`send(content)`、`abort()`。插槽：`prepend`（附件区域，Phase 2）。
+
+交互约定：`Enter` 发送、`Shift+Enter` 换行、输入法组合期间 `Enter` 不触发发送。
+
+## StreamText
+
+流式文本展示，附带打字机光标。
+
+| Prop         | 类型      | 默认值 | 说明             |
+| ------------ | --------- | ------ | ---------------- |
+| `stream`     | `string`  | —      | 当前已接收的文本 |
+| `showCursor` | `boolean` | `true` | 是否显示光标     |
+
+## Markdown 组件（@ai-chat/markdown）
+
+| 组件               | 说明                                                 |
+| ------------------ | ---------------------------------------------------- |
+| `MarkdownRenderer` | Markdown 渲染，代码块自动交给 `CodeBlock`            |
+| `CodeBlock`        | 代码块 + Shiki 语法高亮，`language` / `theme` 可配置 |
+
+## 状态共享
+
+`useChat` 返回组件级状态，不依赖 Pinia。多个对话各自独立创建实例即可；如需在组件树内共享，可使用 `provideChat` / `useChatContext`：
+
+```ts
+import { provideChat, useChatContext } from '@ai-chat/vue'
+
+// 上层组件 setup 中
+provideChat(chat)
+
+// 任意后代组件 setup 中
+const chat = useChatContext()
+```

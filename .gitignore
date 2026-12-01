@@ -1,0 +1,11 @@
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+*.log
+.DS_Store
+**/.vitepress/cache/
+**/.vitepress/dist/
+/.agents/skills/dependency-updater/typescript
+.env
+.env.*
