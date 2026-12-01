@@ -34,6 +34,24 @@
 
 插槽：`default`（内容）、`avatar`（头像）、`actions`（操作按钮，作用域：`message`）。
 
+## Button
+
+基于原生 `<button>`，按钮内容通过默认插槽传入。`variant` 支持 `primary`（默认）和 `secondary`，`disabled` 默认关闭。默认类型为 `button`，在表单中可显式指定 `type="submit"` 或 `type="reset"`。普通点击通过 `click` 事件传递原生 `MouseEvent`。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Button } from '@ai-chat/vue'
+
+const count = ref(0)
+</script>
+
+<template>
+  <Button @click="count++">点击次数：{{ count }}</Button>
+  <Button variant="secondary" :disabled="count === 0" @click="count = 0">重置</Button>
+</template>
+```
+
 ## InputArea
 
 输入框 + 发送/停止按钮。
