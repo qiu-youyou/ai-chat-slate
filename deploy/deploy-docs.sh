@@ -43,9 +43,6 @@ trap 'rmdir "$lock_dir"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-public_url=$(cat "$app_dir/public-url")
-[[ $public_url =~ ^https://[a-zA-Z0-9.\-]+$ ]] || die 'Set public-url to an HTTPS origin without a path.'
-
 docker_host=$(docker context inspect orbstack --format '{{.Endpoints.docker.Host}}')
 [[ $docker_host == unix://* ]] || die 'Expected a local OrbStack Docker socket.'
 unset DOCKER_CONTEXT DOCKER_AUTH_CONFIG
@@ -69,12 +66,17 @@ compose() {
     --file "$app_dir/releases/$revision/compose.yaml" "$@"
 }
 
-activate() {
+verify_revision() {
   local revision=$1
   local served_revision
-  compose "$revision" up --wait --wait-timeout 60 --no-build --pull never docs &&
-    served_revision=$(compose "$revision" exec -T docs wget -qO- http://127.0.0.1/__deploy.txt) &&
+  served_revision=$(compose "$revision" exec -T docs wget -qO- http://127.0.0.1/__deploy.txt) &&
     [[ $served_revision == "$revision" ]]
+}
+
+activate() {
+  local revision=$1
+  compose "$revision" up --wait --wait-timeout 60 --no-build --pull never docs &&
+    verify_revision "$revision"
 }
 
 restore() {
@@ -87,24 +89,6 @@ restore() {
     printf 'Stopped the unverified initial release.\n'
   fi
   rm -- "$pending_file"
-}
-
-public_smoke() {
-  local revision=$1 path attempt served_revision
-  for attempt in 1 2 3 4 5; do
-    if served_revision=$(curl --fail --silent --show-error --max-time 8 "$public_url/__deploy.txt") &&
-      [[ $served_revision == "$revision" ]]; then
-      for path in / /guide/getting-started /demo/playground; do
-        [[ $(curl --fail --silent --show-error --max-time 8 \
-          --output /dev/null --write-out '%{http_code}' "$public_url$path") == 200 ]] || return 1
-      done
-      return 0
-    fi
-    if [[ $attempt -lt 5 ]]; then
-      sleep 3
-    fi
-  done
-  return 1
 }
 
 require_main_head() {
@@ -152,20 +136,20 @@ else
 fi
 
 if [[ $target == "$current" ]]; then
-  public_smoke "$current" || die "Public verification failed for $current."
+  verify_revision "$current" || die "Local verification failed for $current."
 else
   printf '%s\n' "$target" > "$pending_file.new"
   mv -- "$pending_file.new" "$pending_file"
-  if activate "$target" && public_smoke "$target"; then
+  if activate "$target"; then
     printf '%s %s\n' "$target" "$current" > "$state_file.new"
     mv -- "$state_file.new" "$state_file"
     rm -- "$pending_file"
   else
-    printf 'Verification failed for %s.\n' "$target"
+    printf 'Local verification failed for %s.\n' "$target"
     restore "$target"
     exit 1
   fi
 fi
 
-printf 'Verified %s at %s.\n' "$target" "$public_url"
+printf 'Verified %s on M1.\n' "$target"
 printf 'deployed\n' >&3

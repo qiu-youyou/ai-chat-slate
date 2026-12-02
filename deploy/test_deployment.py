@@ -48,17 +48,12 @@ elif command == "docker":
         if "up" in args:
             live.write_text(os.environ["DOCS_REVISION"])
         elif "exec" in args:
-            print(live.read_text())
+            revision = live.read_text()
+            print("unexpected revision" if revision == os.environ.get("FAIL_PROBE") else revision)
         elif "stop" in args:
             live.write_text("")
 elif command == "curl":
-    if args[-1].endswith("/__deploy.txt"):
-        print(live.read_text())
-    elif os.environ.get("FAIL_PROBE") == live.read_text() and args[-1].endswith("/demo/playground"):
-        print("503")
-        sys.exit(22)
-    else:
-        print("200")
+    sys.exit("Deployment should not check public URLs")
 """
 
 
@@ -71,7 +66,6 @@ class DeploymentTest(unittest.TestCase):
         bin_dir.mkdir()
         self.script = bin_dir / "deploy-docs.sh"
         shutil.copyfile(ROOT / "deploy" / "deploy-docs.sh", self.script)
-        (self.app / "public-url").write_text("https://docs.example.test\n")
         (self.app / "docker-config").mkdir()
         (self.app / "docker-config" / "config.json").write_text("{}")
         fake = bin_dir / "fake"
@@ -110,7 +104,7 @@ class DeploymentTest(unittest.TestCase):
         self.assertEqual((self.app / "live").read_text(), FIRST)
         self.assertEqual((self.app / "deployed").read_text().split(), [FIRST, SECOND])
 
-    def test_failed_public_verification_keeps_previous_release(self):
+    def test_local_revision_mismatch_keeps_previous_release(self):
         baseline = self.deploy(FIRST)
         self.assertEqual(baseline.returncode, 0, baseline.stderr)
         result = self.deploy(SECOND, FAIL_PROBE=SECOND)
