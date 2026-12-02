@@ -25,7 +25,7 @@
 
 ## 环境要求
 
-- Node.js >= 20
+- 本仓库开发与 CI 使用 Node.js 22.22.2+（22.x）、24.15.0+（24.x）或 26+
 - pnpm 9.x（开发 monorepo）
 - Vue 3.5+（peer dependency）
 

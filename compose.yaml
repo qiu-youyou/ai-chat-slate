@@ -1,0 +1,20 @@
+name: ai-chat-slate
+
+services:
+  docs:
+    image: ai-chat-slate-docs:${DOCS_REVISION:?Set DOCS_REVISION}
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/__deploy.txt']
+      interval: 3s
+      timeout: 2s
+      retries: 5
+    networks:
+      gateway:
+        aliases:
+          - ai-chatslate-origin
+
+networks:
+  gateway:
+    external: true
+    name: home-gateway
