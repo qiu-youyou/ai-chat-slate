@@ -15,4 +15,8 @@ FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/packages/docs/.vitepress/dist/ /usr/share/nginx/html/
 
+ARG DOCS_REVISION=local
+LABEL org.opencontainers.image.revision=${DOCS_REVISION}
+RUN printf '%s\n' "$DOCS_REVISION" > /usr/share/nginx/html/__deploy.txt
+
 EXPOSE 80
