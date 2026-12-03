@@ -2,9 +2,12 @@ import { reactive, ref } from 'vue'
 import type {
   Attachment,
   ChatAdapter,
+  ChatError,
   ChatOptions,
   ChatState,
+  FinishInfo,
   Message,
+  ResponseChunk,
   StreamChunk,
 } from '../types'
 import { generateId } from '../utils/id'
@@ -18,7 +21,7 @@ import { generateId } from '../utils/id'
 export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatState {
   const messages = ref<Message[]>(options.initialMessages ? [...options.initialMessages] : [])
   const isStreaming = ref(false)
-  const error = ref<Error | null>(null)
+  const error = ref<ChatError | null>(null)
 
   let activeController: AbortController | null = null
   let activeStream: AsyncGenerator<StreamChunk> | null = null
@@ -44,15 +47,20 @@ export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatSt
 
   /** 中止当前流式请求：中止信号 + 尽力关闭 generator + 通知 adapter */
   function abort(): void {
-    if (!activeController) return
+    if (!activeController || activeController.signal.aborted) return
     activeController.abort()
 
     const stream = activeStream
     if (stream) {
-      void stream.return(undefined as never).catch(() => {})
+      void stream.return(undefined).catch(() => {})
     }
     if (activeRequestId) {
-      adapter.abort?.(activeRequestId)
+      // 本地已发出中止信号，远端取消失败不计入对话错误
+      try {
+        void Promise.resolve(adapter.abort?.(activeRequestId)).catch(() => {})
+      } catch {
+        // 同步抛错的适配器走同样的取消策略
+      }
     }
   }
 
@@ -64,10 +72,11 @@ export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatSt
   }
 
   async function runConversation(): Promise<void> {
+    const controller = new AbortController()
+    activeController = controller
+    activeRequestId = generateId('request')
     isStreaming.value = true
     error.value = null
-    activeController = new AbortController()
-    activeRequestId = generateId('request')
 
     // assistant 消息在收到第一个 chunk 时才加入列表，避免空占位
     const assistant = reactive<Message>({
@@ -88,26 +97,48 @@ export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatSt
       ? messages.value.slice(-options.maxHistory)
       : [...messages.value]
 
+    let finish: FinishInfo | undefined
     try {
+      const { conversationId, model, temperature, maxTokens } = options
       const stream = adapter.sendMessage({
         messages: history,
         requestId: activeRequestId,
-        signal: activeController.signal,
+        signal: controller.signal,
+        ...(conversationId !== undefined && { conversationId }),
+        ...(model !== undefined && { model }),
+        ...(temperature !== undefined && { temperature }),
+        ...(maxTokens !== undefined && { maxTokens }),
       })
       activeStream = stream
 
+      let info: FinishInfo = {}
       for await (const chunk of stream) {
-        if (chunk.type === 'done') break
+        if (controller.signal.aborted) break
+        if (chunk.type === 'done') {
+          const { finishReason, usage, metadata } = chunk
+          info = {
+            ...(finishReason !== undefined && { finishReason }),
+            ...(usage !== undefined && { usage }),
+            ...(metadata !== undefined && { metadata }),
+          }
+          break
+        }
         if (chunk.type === 'error') {
-          throw new Error(chunk.content || 'AI 服务返回错误')
+          const { code, retryable, metadata } = chunk
+          throw Object.assign(new Error(chunk.content || 'AI 服务返回错误'), {
+            ...(code !== undefined && { code }),
+            ...(retryable !== undefined && { retryable }),
+            ...(metadata !== undefined && { metadata }),
+          })
         }
         applyChunk(chunk, assistant, upsertAssistant)
         options.onResponse?.(chunk)
       }
+      if (!controller.signal.aborted) finish = info
     } catch (err) {
       const normalized = err instanceof Error ? err : new Error(String(err))
       // 用户主动中止不算错误
-      if (!activeController.signal.aborted) {
+      if (!controller.signal.aborted) {
         error.value = normalized
         options.onError?.(normalized)
       }
@@ -117,44 +148,65 @@ export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatSt
         const index = messages.value.indexOf(assistant)
         if (index !== -1) messages.value.splice(index, 1)
       }
-      isStreaming.value = false
       activeController = null
       activeStream = null
       activeRequestId = ''
+      isStreaming.value = false
     }
+    if (finish) options.onFinish?.(finish)
   }
 
-  return { messages, isStreaming, error, send, abort, clear }
+  const chat: ChatState = { messages, isStreaming, error, send, abort, clear }
+  if (adapter.getHistory) {
+    const getHistory = adapter.getHistory.bind(adapter)
+    chat.getHistory = (historyOptions = {}) => {
+      const conversationId = historyOptions.conversationId ?? options.conversationId
+      return getHistory(
+        conversationId === undefined ? historyOptions : { ...historyOptions, conversationId },
+      )
+    }
+  }
+  return chat
 }
 
 /** 将一个流式 chunk 应用到 assistant 消息上 */
-function applyChunk(chunk: StreamChunk, assistant: Message, upsert: () => void): void {
+function applyChunk(chunk: ResponseChunk, assistant: Message, upsert: () => void): void {
+  upsert()
   switch (chunk.type) {
-    case 'text': {
-      upsert()
+    case 'text':
       assistant.content += chunk.content
       break
-    }
     case 'thinking': {
-      upsert()
       const thinking = Array.isArray(assistant.metadata?.thinking)
-        ? (assistant.metadata.thinking as string[])
+        ? assistant.metadata.thinking
         : []
       assistant.metadata = { ...assistant.metadata, thinking: [...thinking, chunk.content] }
       break
     }
     case 'tool_call': {
-      upsert()
       const toolCalls = Array.isArray(assistant.metadata?.toolCalls)
-        ? (assistant.metadata.toolCalls as Array<{ content: string; metadata?: unknown }>)
+        ? [...assistant.metadata.toolCalls]
         : []
-      assistant.metadata = {
-        ...assistant.metadata,
-        toolCalls: [...toolCalls, { content: chunk.content, metadata: chunk.metadata }],
+      if (!chunk.toolCall) {
+        toolCalls.push({ content: chunk.content, metadata: chunk.metadata })
+      } else {
+        const { toolCall, metadata } = chunk
+        const index = toolCalls.findIndex((call) => call.id === toolCall.id)
+        const existing = toolCalls[index]
+        const previous = existing?.id === undefined ? undefined : existing
+        const name = toolCall.name ?? previous?.name
+        const mergedMetadata = metadata
+          ? { ...previous?.metadata, ...metadata }
+          : previous?.metadata
+        toolCalls[index === -1 ? toolCalls.length : index] = {
+          id: toolCall.id,
+          arguments: (previous?.arguments ?? '') + (toolCall.argumentsDelta ?? ''),
+          ...(name !== undefined && { name }),
+          ...(mergedMetadata !== undefined && { metadata: mergedMetadata }),
+        }
       }
+      assistant.metadata = { ...assistant.metadata, toolCalls }
       break
     }
-    default:
-      break
   }
 }
