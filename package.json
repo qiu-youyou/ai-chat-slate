@@ -59,6 +59,6 @@
       "eslint --fix",
       "prettier --write"
     ],
-    "!(*.{js,cjs,mjs,ts,tsx,mts,cts,vue})": "prettier --write --ignore-unknown"
+    "*.{json,jsonc,css,scss,less,html,md,mdx,yml,yaml}": "prettier --write"
   }
 }
