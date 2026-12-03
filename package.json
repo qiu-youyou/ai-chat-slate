@@ -5,6 +5,14 @@
   "type": "module",
   "description": "后端无关的 AI 聊天界面组件库（Vue 3 + TypeScript）",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qiu-youyou/ai-chat-slate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/qiu-youyou/ai-chat-slate/issues"
+  },
+  "homepage": "https://github.com/qiu-youyou/ai-chat-slate#readme",
   "packageManager": "pnpm@9.15.9",
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"

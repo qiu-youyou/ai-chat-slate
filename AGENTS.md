@@ -4,7 +4,9 @@
 
 AI Chatslate 是基于 Vue 3 和 TypeScript strict 的后端无关 AI 聊天组件库，使用 pnpm monorepo 管理。工具链版本以根目录和各包的 `package.json` 为准。
 
-当前 Phase 1 包含 `core`、`vue`、`markdown` 和文档站。Phase 2（多模态、Agent）和 Phase 3（商业化）的目录在相应阶段启动后创建。
+**仓库地址**：https://github.com/qiu-youyou/ai-chat-slate
+
+**当前阶段**：Phase 1 开发中，包含 `core`、`vue`、`markdown` 和文档站。Phase 2（多模态、Agent）和 Phase 3（商业化）的目录在相应阶段启动后创建。
 
 ## 包边界
 
@@ -38,14 +40,14 @@ AI Chatslate 是基于 Vue 3 和 TypeScript strict 的后端无关 AI 聊天组�
 - 新增库包沿用现有的 `tsconfig.json`、`tsconfig.build.json`、`vite.config.ts`、`vitest.config.ts`。各包 TS 配置继承 `tsconfig.base.json`，声明文件构建排除测试。
 - 库包保留 `"sideEffects": false` 和 `exports` 的 `types`、`import`、`require` 入口。`dist/` 不提交。
 - 三个库包独立发布到 npm，通过 [Changesets `fixed` 分组](.changeset/config.json) 同步升版。对外行为变更需配 changeset。
+- Git 提交信息遵循 Conventional Commits，不添加 Co-Authored-By 行（遵循项目 CLAUDE.md 规范）。
 
 ## Git 工作流规范
 
 1. **创建分支**。从远端仓库的最新默认分支创建工作分支。每个功能或独立变更使用一个分支，按用途命名为 `feature/xxx`、`fix/xxx`、`docs/xxx` 或 `refactor/xxx`，通过 PR 合入默认分支。[GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow)
-2. **核对 Issue 并提交**。开发和验证完成后，在提交前检查目标仓库的 GitHub Issues，核对对应 Issue 的编号、需求和验收条件。只提交本次任务相关改动，按 Conventional Commits 编写提交信息，使用模块名作为 scope，中文 subject 不超过 50 字，正文说明改动原因。没有匹配的 Issue 时，在 PR 说明中注明。
-3. **推送并创建 PR**。提交后推送当前分支到 GitHub，创建以仓库默认分支为目标的 PR。同一分支已有对应 PR 时，更新该 PR。PR 描述遵循仓库模板（如有），说明要解决的问题、主要改动、实际执行的验证及结果，以及尚未覆盖的验收项（如有）。
-4. **在 PR 描述中关联 Issue**。完整解决 Issue 时，使用 `Closes #编号` 或 `Fixes #编号`，使 Issue 在 PR 合入默认分支后自动关闭。部分完成或仅有关联时，引用 `#编号` 并说明关系。跨仓库引用使用 `owner/repo#编号`。[GitHub Issue 关联规则](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
-5. **评审、合并和清理**。在同一分支处理评审反馈并推送更新。满足仓库要求的评审和状态检查后合并 PR，合并后立即删除已合并的分支。
+2. **提交代码**。开发和验证完成后，只提交本次任务相关改动，按 Conventional Commits 编写提交信息，使用模块名作为 scope，中文 subject 不超过 50 字，正文说明改动原因。
+3. **推送并创建 PR**。提交后推送当前分支到 GitHub，创建以仓库默认分支为目标的 PR。同一分支已有对应 PR 时，更新该 PR。PR 描述遵循仓库模板（如有），说明要解决的问题、主要改动、实际执行的验证及结果，以及尚未覆盖的验收项（如有）。若存在相关 Issue，在描述中关联：完整解决时使用 `Closes #编号` 或 `Fixes #编号`，部分完成或仅相关时引用 `#编号` 并说明关系。跨仓库引用使用 `owner/repo#编号`。[GitHub Issue 关联规则](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
+4. **评审、合并和清理**。在同一分支处理评审反馈并推送更新。满足仓库要求的评审和状态检查后合并 PR，合并后立即删除已合并的分支。
 
 ## 常用命令
 
