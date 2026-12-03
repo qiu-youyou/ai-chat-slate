@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { useChat } from '../composables/useChat'
 import { createMockAdapter } from '../adapter/mockAdapter'
-import type { ChatAdapter, Message, SendMessageOptions, StreamChunk } from '../types'
+import type { ChatAdapter, Message, ResponseChunk, SendMessageOptions, StreamChunk } from '../types'
 
 /** 用一组固定 chunk 构造 adapter，并记录收到的请求选项 */
 function chunkAdapter(chunks: StreamChunk[], seen: SendMessageOptions[] = []): ChatAdapter {
@@ -58,19 +58,76 @@ describe('useChat', () => {
 
   it('error chunk 会写入 error 状态并触发 onError', async () => {
     const onError = vi.fn()
+    const onFinish = vi.fn()
     const adapter = chunkAdapter([
       { type: 'text', content: 'partial' },
-      { type: 'error', content: 'boom' },
+      {
+        type: 'error',
+        content: 'boom',
+        code: 429,
+        retryable: true,
+        metadata: { retryAfterSeconds: 10 },
+      },
     ])
-    const chat = useChat(adapter, { onError })
+    const chat = useChat(adapter, { onError, onFinish })
 
     await chat.send('q')
 
     expect(chat.error.value).toBeInstanceOf(Error)
-    expect(chat.error.value?.message).toBe('boom')
-    expect(onError).toHaveBeenCalledOnce()
+    expect(chat.error.value).toMatchObject({
+      message: 'boom',
+      code: 429,
+      retryable: true,
+      metadata: { retryAfterSeconds: 10 },
+    })
+    expect(onError).toHaveBeenCalledExactlyOnceWith(chat.error.value)
+    expect(onFinish).not.toHaveBeenCalled()
     // 已产出的部分内容保留
     expect(chat.messages.value[1]!.content).toBe('partial')
+  })
+
+  it('结束时单独回传结束原因、token 用量和元数据', async () => {
+    const onResponse = vi.fn<(chunk: ResponseChunk) => void>()
+    const onFinish = vi.fn(() => {
+      expect(chat.isStreaming.value).toBe(false)
+    })
+    const done = {
+      finishReason: 'length',
+      usage: { inputTokens: 6, outputTokens: 2, totalTokens: 8 },
+      metadata: { provider: 'demo' },
+    }
+    const chat = useChat(
+      chunkAdapter([
+        { type: 'text', content: 'partial' },
+        { type: 'done', ...done },
+        { type: 'text', content: 'ignored' },
+      ]),
+      { onResponse, onFinish },
+    )
+
+    await chat.send('q')
+
+    expect(onResponse).toHaveBeenCalledExactlyOnceWith({ type: 'text', content: 'partial' })
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith(done)
+  })
+
+  it('保留旧适配器 error chunk 中的自定义元数据', async () => {
+    const chat = useChat(
+      chunkAdapter([{ type: 'error', content: 'busy', metadata: { code: 'RATE_LIMIT' } }]),
+    )
+
+    await chat.send('q')
+
+    expect(chat.error.value).toMatchObject({ message: 'busy', metadata: { code: 'RATE_LIMIT' } })
+  })
+
+  it('generator 自然结束时也通知完成', async () => {
+    const onFinish = vi.fn()
+    const chat = useChat(chunkAdapter([{ type: 'text', content: 'answer' }]), { onFinish })
+
+    await chat.send('q')
+
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith({})
   })
 
   it('adapter 抛出异常时写入 error，且不残留空 assistant 消息', async () => {
@@ -135,6 +192,51 @@ describe('useChat', () => {
     expect(chat.messages.value).toHaveLength(7)
   })
 
+  it('将模型参数和会话标识传给 adapter，包括 temperature 为 0', async () => {
+    const seen: SendMessageOptions[] = []
+    const adapter = chunkAdapter([], seen)
+    const chat = useChat(adapter, {
+      conversationId: 'thread-1',
+      model: 'demo',
+      temperature: 0,
+      maxTokens: 200,
+    })
+
+    await chat.send('q')
+
+    expect(seen[0]).toMatchObject({
+      conversationId: 'thread-1',
+      model: 'demo',
+      temperature: 0,
+      maxTokens: 200,
+    })
+    expect(chat.getHistory).toBeUndefined()
+
+    await useChat(adapter).send('q')
+    expect(seen[1]).toStrictEqual({
+      messages: expect.any(Array),
+      requestId: expect.any(String),
+      signal: expect.any(AbortSignal),
+    })
+  })
+
+  it('历史查询默认使用当前会话，可显式指定其他会话', async () => {
+    const history = [makeMessage('assistant', 'history')]
+    const getHistory = vi.fn<NonNullable<ChatAdapter['getHistory']>>().mockResolvedValue(history)
+    const adapter = { ...chunkAdapter([]), getHistory }
+    const chat = useChat(adapter, { conversationId: 'current' })
+
+    await expect(chat.getHistory!({ limit: 2 })).resolves.toEqual(history)
+    await expect(chat.getHistory!({ conversationId: 'other' })).resolves.toEqual(history)
+    await expect(useChat(adapter).getHistory!()).resolves.toEqual(history)
+    expect(getHistory.mock.calls).toStrictEqual([
+      [{ conversationId: 'current', limit: 2 }],
+      [{ conversationId: 'other' }],
+      [{}],
+    ])
+    expect(chat.messages.value).toEqual([])
+  })
+
   it('流式进行中重复 send 会被忽略', async () => {
     const adapter = createMockAdapter({ reply: 'hello world', delay: 10 })
     const chat = useChat(adapter)
@@ -163,6 +265,29 @@ describe('useChat', () => {
       { content: 'search', metadata: { args: { q: 'x' } } },
     ])
     expect(assistant.content).toBe('answer')
+  })
+
+  it('按调用 ID 合并交错的工具参数片段', async () => {
+    const chat = useChat(
+      chunkAdapter([
+        {
+          type: 'tool_call',
+          toolCall: { id: 'a', name: 'search', argumentsDelta: '{"q":' },
+          metadata: { source: 'demo' },
+        },
+        { type: 'tool_call', toolCall: { id: 'b', name: 'weather' } },
+        { type: 'tool_call', toolCall: { id: 'a', argumentsDelta: '"x"}' } },
+        { type: 'tool_call', toolCall: { id: 'b', argumentsDelta: '{}' } },
+        { type: 'done' },
+      ]),
+    )
+
+    await chat.send('q')
+
+    expect(chat.messages.value[1]?.metadata?.toolCalls).toEqual([
+      { id: 'a', name: 'search', arguments: '{"q":"x"}', metadata: { source: 'demo' } },
+      { id: 'b', name: 'weather', arguments: '{}' },
+    ])
   })
 
   it('clear 清空消息与错误', async () => {
@@ -195,6 +320,60 @@ describe('useChat', () => {
 })
 
 describe('useChat 与 AbortSignal 协作', () => {
+  it.each(['同步抛错', '异步拒绝'] as const)('适配器取消%s时仍能清空对话', async (failure) => {
+    const abort = vi.fn(() => {
+      const error = new Error('remote abort failed')
+      if (failure === '同步抛错') throw error
+      return Promise.reject(error)
+    })
+    const onError = vi.fn()
+    const onFinish = vi.fn()
+    const chat = useChat(
+      { ...createMockAdapter({ reply: 'late reply' }), abort },
+      {
+        onError,
+        onFinish,
+      },
+    )
+
+    const pending = chat.send('q')
+    chat.clear()
+    await pending
+
+    expect(abort).toHaveBeenCalledOnce()
+    expect(chat.messages.value).toEqual([])
+    expect(chat.error.value).toBeNull()
+    expect(onError).not.toHaveBeenCalled()
+    expect(onFinish).not.toHaveBeenCalled()
+  })
+
+  it('清空后忽略仍在等待的流返回的片段', async () => {
+    let release!: () => void
+    const waiting = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const onResponse = vi.fn()
+    const onFinish = vi.fn()
+    const chat = useChat(
+      {
+        async *sendMessage() {
+          await waiting
+          yield { type: 'text', content: 'late' }
+        },
+      },
+      { onResponse, onFinish },
+    )
+
+    const pending = chat.send('q')
+    chat.clear()
+    release()
+    await pending
+
+    expect(chat.messages.value).toEqual([])
+    expect(onResponse).not.toHaveBeenCalled()
+    expect(onFinish).not.toHaveBeenCalled()
+  })
+
   it('abort 中止传给 adapter 的 signal，并调用 adapter.abort(requestId)', async () => {
     const abortCalls: string[] = []
     let received: SendMessageOptions | undefined

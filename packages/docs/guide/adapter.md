@@ -5,11 +5,11 @@
 ## 接口定义
 
 ```ts
-import type { ChatAdapter, SendMessageOptions, StreamChunk } from '@aichatslate/core'
+import type { HistoryOptions, Message, SendMessageOptions, StreamChunk } from '@aichatslate/core'
 
 interface ChatAdapter {
   sendMessage(options: SendMessageOptions): AsyncGenerator<StreamChunk>
-  abort?(requestId: string): void
+  abort?(requestId: string): void | Promise<void>
   getHistory?(options: HistoryOptions): Promise<Message[]>
 }
 ```
@@ -24,6 +24,14 @@ interface ChatAdapter {
 | `error`     | 流内错误（写入 `chat.error`）                     |
 | `done`      | 流结束标记                                        |
 
+`onResponse` 在助手消息更新后收到 `text`、`thinking` 和 `tool_call`。错误交给 `onError`，回调可读取 `error.code`、`error.retryable` 和 `error.metadata`。
+
+直接消费 `StreamChunk` 时，可以先依据 `type` 缩小范围，再读取对应字段。
+
+适配器可随 `done` 返回 `finishReason`、`usage` 和 `metadata`。显式结束和 generator 自然结束都会触发 `onFinish`，自然结束时回调收到空对象。错误和用户取消会跳过 `onFinish`。
+
+流式工具调用使用 `toolCall.id` 标识同一次调用，通常在首个片段提供 `toolCall.name`。`useChat` 按调用 ID 拼接 `argumentsDelta`，将累积的 JSON 文本存入 `message.metadata.toolCalls`。流式期间和中止后，参数可能仍是部分 JSON。旧格式的 `{ type: 'tool_call', content, metadata }` 会继续逐条追加。
+
 ## 对接自定义后端
 
 以自建 `/api/chat` 为例：
@@ -32,15 +40,27 @@ interface ChatAdapter {
 import type { ChatAdapter, SendMessageOptions, StreamChunk } from '@aichatslate/core'
 
 const myAdapter: ChatAdapter = {
-  async *sendMessage({ messages, signal }: SendMessageOptions): AsyncGenerator<StreamChunk> {
+  async *sendMessage({
+    messages,
+    signal,
+    conversationId,
+    model,
+    temperature,
+    maxTokens,
+  }: SendMessageOptions): AsyncGenerator<StreamChunk> {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages }),
-      signal,
+      body: JSON.stringify({ messages, conversationId, model, temperature, maxTokens }),
+      signal: signal ?? null,
     })
     if (!res.ok) {
-      yield { type: 'error', content: `请求失败：${res.status}` }
+      yield {
+        type: 'error',
+        content: `请求失败：${res.status}`,
+        code: res.status,
+        retryable: res.status === 429 || res.status >= 500,
+      }
       return
     }
 
@@ -54,7 +74,7 @@ const myAdapter: ChatAdapter = {
       if (text) yield { type: 'text', content: text }
     }
 
-    yield { type: 'done', content: '' }
+    yield { type: 'done' }
   },
 }
 ```
@@ -68,6 +88,14 @@ const myAdapter: ChatAdapter = {
 3. 若 adapter 实现了 `abort(requestId)`，也会被调用
 
 因此 **adapter 应把 `signal` 透传给底层请求**，这是响应中止的最可靠方式。
+
+远端取消可以异步执行。远端取消失败时，`useChat` 保留本地中止结果。
+
+## 模型参数与历史会话
+
+`useChat(adapter, options)` 把 `model`、`temperature`、`maxTokens` 和 `conversationId` 透传给 `adapter.sendMessage`。
+
+适配器实现 `getHistory` 后，可以通过 `await chat.getHistory?.({ limit: 20 })` 查询。显式传入的 `conversationId` 优先于 `useChat` 的会话配置。两处都省略时，由适配器使用已绑定的默认会话。需要会话 ID 的适配器应在无法确定会话时抛出错误。历史查询返回消息数组，调用方可决定何时加载到本地消息。
 
 ## 内置 mock 适配器
 

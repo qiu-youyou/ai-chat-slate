@@ -12,39 +12,94 @@ export interface Attachment {
   size?: number
 }
 
+/** 按调用 ID 累积的工具调用，参数保留为 JSON 文本 */
+export interface ToolCall {
+  id: string
+  name?: string
+  arguments: string
+  metadata?: Record<string, unknown>
+}
+
+/** 无调用 ID 的工具事件，沿用旧版适配器的消息结构 */
+export interface LegacyToolCall {
+  id?: never
+  content: string
+  metadata?: Record<string, unknown>
+}
+
+export interface MessageMetadata extends Record<string, unknown> {
+  thinking?: string[]
+  toolCalls?: Array<ToolCall | LegacyToolCall>
+}
+
 /** 对话消息 */
 export interface Message {
   id: string
   role: MessageRole
   content: string
   attachments?: Attachment[]
-  metadata?: Record<string, unknown>
+  metadata?: MessageMetadata
   createdAt: Date
 }
 
-/** 流式输出块的类型 */
-export type StreamChunkType = 'text' | 'tool_call' | 'thinking' | 'error' | 'done'
+export type ToolCallChunk = { type: 'tool_call'; metadata?: Record<string, unknown> } & (
+  | {
+      toolCall: {
+        id: string
+        /** 通常随首个片段提供 */
+        name?: string
+        argumentsDelta?: string
+      }
+      content?: string
+    }
+  | { toolCall?: never; content: string }
+)
 
-/**
- * 流式输出块。
- *
- * - `text`：普通文本增量
- * - `tool_call`：Agent 工具调用事件
- * - `thinking`：思维链内容
- * - `error`：流式过程中的错误信息
- * - `done`：流结束标记
- */
-export interface StreamChunk {
-  type: StreamChunkType
+/** 会更新助手消息并传给 onResponse 的事件 */
+export type ResponseChunk =
+  | { type: 'text'; content: string; metadata?: Record<string, unknown> }
+  | { type: 'thinking'; content: string; metadata?: Record<string, unknown> }
+  | ToolCallChunk
+
+export interface ErrorChunk {
+  type: 'error'
   content: string
+  code?: string | number
+  retryable?: boolean
   metadata?: Record<string, unknown>
 }
+
+export type ChatError = Error & Pick<ErrorChunk, 'code' | 'retryable' | 'metadata'>
+
+export interface TokenUsage {
+  inputTokens?: number
+  outputTokens?: number
+  totalTokens?: number
+}
+
+/** 后端提供的结束信息，generator 自然结束时各字段都可省略 */
+export interface FinishInfo {
+  finishReason?: string
+  usage?: TokenUsage
+  metadata?: Record<string, unknown>
+}
+
+export interface DoneChunk extends FinishInfo {
+  type: 'done'
+  /** 兼容旧版适配器传入的 content */
+  content?: string
+}
+
+export type StreamChunk = ResponseChunk | ErrorChunk | DoneChunk
+export type StreamChunkType = StreamChunk['type']
 
 /** 发送消息的选项 */
 export interface SendMessageOptions {
   messages: Message[]
   /** 本次请求的标识，由 useChat 生成，可用于 adapter.abort */
   requestId?: string
+  /** 可选的后端会话标识 */
+  conversationId?: string
   model?: string
   temperature?: number
   maxTokens?: number
@@ -53,6 +108,7 @@ export interface SendMessageOptions {
 
 /** 拉取历史会话的选项 */
 export interface HistoryOptions {
+  /** 省略时使用适配器已绑定的默认会话 */
   conversationId?: string
   limit?: number
 }
@@ -66,16 +122,21 @@ export interface HistoryOptions {
 export interface ChatAdapter {
   sendMessage(options: SendMessageOptions): AsyncGenerator<StreamChunk>
   /** 可选：中止指定请求（简单 adapter 可不实现，core 会同时通过 AbortSignal 中止） */
-  abort?(requestId: string): void
+  abort?(requestId: string): void | Promise<void>
   /** 可选：拉取历史会话 */
   getHistory?(options: HistoryOptions): Promise<Message[]>
 }
 
 /** useChat 的配置项 */
-export interface ChatOptions {
+export interface ChatOptions extends Pick<
+  SendMessageOptions,
+  'conversationId' | 'model' | 'temperature' | 'maxTokens'
+> {
   initialMessages?: Message[]
-  onError?: (error: Error) => void
-  onResponse?: (chunk: StreamChunk) => void
+  onError?: (error: ChatError) => void
+  onResponse?: (chunk: ResponseChunk) => void
+  /** 收到 done 或流自然结束时调用 */
+  onFinish?: (info: FinishInfo) => void
   /** 发送给 adapter 的历史消息条数上限（本地完整保留，仅裁剪发送上下文） */
   maxHistory?: number
 }
@@ -84,8 +145,10 @@ export interface ChatOptions {
 export interface ChatState {
   messages: Ref<Message[]>
   isStreaming: Ref<boolean>
-  error: Ref<Error | null>
+  error: Ref<ChatError | null>
   send: (content: string, attachments?: Attachment[]) => Promise<void>
   abort: () => void
   clear: () => void
+  /** 适配器支持历史查询时可用，默认使用 ChatOptions.conversationId */
+  getHistory?: (options?: HistoryOptions) => Promise<Message[]>
 }
