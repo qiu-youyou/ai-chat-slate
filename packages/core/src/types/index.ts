@@ -18,6 +18,9 @@ export interface ToolCall {
   name?: string
   arguments: string
   metadata?: Record<string, unknown>
+  result?: unknown
+  error?: string
+  duration?: number
 }
 
 /** 无调用 ID 的工具事件，沿用旧版适配器的消息结构 */
@@ -55,11 +58,20 @@ export type ToolCallChunk = { type: 'tool_call'; metadata?: Record<string, unkno
   | { toolCall?: never; content: string }
 )
 
+export type ToolResultChunk = {
+  type: 'tool_result'
+  toolCallId: string
+  content?: never
+  /** 执行耗时（毫秒） */
+  duration?: number
+} & ({ result: unknown; error?: never } | { error: string; result?: never })
+
 /** 会更新助手消息并传给 onResponse 的事件 */
 export type ResponseChunk =
   | { type: 'text'; content: string; metadata?: Record<string, unknown> }
   | { type: 'thinking'; content: string; metadata?: Record<string, unknown> }
   | ToolCallChunk
+  | ToolResultChunk
 
 export interface ErrorChunk {
   type: 'error'

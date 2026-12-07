@@ -43,3 +43,27 @@ describe('CodeBlock', () => {
     expect(wrapper.find('.ai-code-block__fallback').html()).toContain('&lt;script&gt;')
   })
 })
+
+it('文件标题独立于语言，复制源代码并只反馈一次', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  try {
+    const source = 'const a = 1  \n'
+    const wrapper = mount(CodeBlock, {
+      props: { code: source, language: 'js', filename: 'main.js', theme: 'github-light' },
+    })
+    expect(wrapper.get('.ai-code-block__lang').text()).toBe('main.js')
+    await vi.waitFor(() => expect(wrapper.find('.shiki.github-light').exists()).toBe(true))
+    await wrapper.get('button[aria-label="复制代码"]').trigger('click')
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(source)
+    expect(wrapper.emitted('copy')).toEqual([[true]])
+    expect(wrapper.get('[role="status"]').text()).toBe('已复制代码')
+    await wrapper.setProps({ theme: 'invalid-theme', copyFeedback: false })
+    await vi.waitFor(() => expect(wrapper.find('.ai-code-block__fallback').exists()).toBe(true))
+    expect(wrapper.find('[role="status"]').exists()).toBe(false)
+  } finally {
+    if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor)
+    else Reflect.deleteProperty(navigator, 'clipboard')
+  }
+})

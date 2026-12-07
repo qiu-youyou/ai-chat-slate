@@ -1,16 +1,16 @@
 ---
-aside: false
+layout: page
+sidebar: false
+footer: false
+title: Playground
+description: 浏览示例、切换会话或新建对话，体验本地流式回复。按 ⌘K 或 Ctrl+K 搜索会话。
 search: false
-pageClass: playground-page
-editLink: false
+head:
+  - [meta, { name: viewport, content: 'width=device-width, initial-scale=1, viewport-fit=cover' }]
 ---
 
 <script setup lang="ts">
 import PlaygroundDemo from './PlaygroundDemo.vue'
 </script>
-
-# Playground
-
-此示例也可从 [Playground](/playground) 打开。
 
 <PlaygroundDemo />

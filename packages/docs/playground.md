@@ -1,16 +1,16 @@
 ---
-aside: false
-pageClass: playground-page
+layout: page
+sidebar: false
+footer: false
+title: Playground
+description: 浏览示例、切换会话或新建对话，体验本地流式回复。按 ⌘K 或 Ctrl+K 搜索会话。
+search: false
+head:
+  - [meta, { name: viewport, content: 'width=device-width, initial-scale=1, viewport-fit=cover' }]
 ---
 
 <script setup lang="ts">
 import PlaygroundApp from './.vitepress/components/PlaygroundApp.vue'
 </script>
 
-# Playground
-
-发送一条消息，或选择示例查看逐段输出的文本、Markdown 和高亮代码。回复由本地适配器模拟。
-
 <PlaygroundApp />
-
-[使用自己的 ChatAdapter 接入后端](/guide/usage)

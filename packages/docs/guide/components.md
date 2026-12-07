@@ -6,6 +6,62 @@ search: false
 
 聊天组件由 `@aichatslate/vue` 提供，富文本组件由 `@aichatslate/markdown` 提供。
 
+## 组合聊天界面
+
+[打开 Playground](/playground) 查看会话、附件和工具结果的完整示例。以下组件由 `@aichatslate/vue` 具名导出。
+
+| 组件                                                                                                                                                            | 用法                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Conversation`、`ConversationContent`、`ConversationEmpty`、`ConversationScrollBtn`                                                                             | 用 `ConversationContent` 滚动消息。默认跟随底部，用户上翻后可用 `ConversationScrollBtn` 返回。根组件暴露 `scrollToTop()` 和 `scrollToBottom()`。 |
+| `Message`、`MessageContent`、`MessageActions`、`MessageAction`、`MessageAttachments`                                                                            | 为 `Message` 传入 `from`，通过 `avatar`、`header` 和 `actions` 插槽组合消息。使用 `MessageAction` 的 `label` 和 `pressed` 表达操作及选中状态。   |
+| `PromptInput`、`PromptInputHeader`、`PromptInputBody`、`PromptInputTextarea`、`PromptInputFooter`、`PromptInputTools`、`PromptInputButton`、`PromptInputSubmit` | 用 `v-model` 保存草稿，`status` 控制发送或停止。表单发出 `send(text, attachments?)` 与 `abort()`。                                               |
+| `Attachments`、`Attachment`、`AttachmentPreview`、`AttachmentInfo`、`AttachmentRemove`、`AttachmentEmpty`                                                       | 将 core 附件数据传给 `Attachment`，用 `Attachments layout` 选择 `inline`、`grid` 或 `list`。草稿场景可处理 `AttachmentRemove` 的 `remove` 事件。 |
+| `ToolCall`、`ToolCallHeader`、`ToolCallContent`、`ToolCallInput`、`ToolCallOutput`                                                                              | 将 `message.metadata.toolCalls` 中的单项传给 `ToolCall` 的 `toolCall`。使用调用 ID 作为 Vue key，参数和结果更新时保留展开状态。                  |
+| `Shimmer`                                                                                                                                                       | 在等首段输出时包裹提示文字。支持 `as` 和毫秒 `duration`，浏览器开启减少动态效果时静态显示。                                                      |
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { createMockAdapter, useChat } from '@aichatslate/core'
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollBtn,
+  Message,
+  MessageContent,
+  PromptInput,
+  PromptInputBody,
+  PromptInputFooter,
+  PromptInputSubmit,
+  PromptInputTextarea,
+} from '@aichatslate/vue'
+import '@aichatslate/vue/style.css'
+
+const draft = ref('')
+const { messages, isStreaming, send, abort } = useChat(createMockAdapter())
+</script>
+
+<template>
+  <Conversation style="height: 360px">
+    <ConversationContent>
+      <Message v-for="message in messages" :key="message.id" :from="message.role">
+        <MessageContent>{{ message.content }}</MessageContent>
+      </Message>
+    </ConversationContent>
+    <ConversationScrollBtn />
+  </Conversation>
+  <PromptInput
+    v-model="draft"
+    :status="isStreaming ? 'streaming' : 'ready'"
+    @send="send"
+    @abort="abort"
+  >
+    <PromptInputBody><PromptInputTextarea placeholder="输入消息…" /></PromptInputBody>
+    <PromptInputFooter><PromptInputSubmit /></PromptInputFooter>
+  </PromptInput>
+</template>
+```
+
 ## ChatWindow
 
 [查看实时示例与 API](/components/chat-window)
@@ -22,7 +78,7 @@ search: false
 
 [查看实时示例与 API](/components/message-list)
 
-消息列表。给列表设置可滚动高度后，新消息与流式内容更新时自动滚动到底部。
+消息列表。受到容器高度约束时，列表跟随底部更新。向上滚动可暂停跟随。
 
 | Prop       | 类型        | 说明                                |
 | ---------- | ----------- | ----------------------------------- |

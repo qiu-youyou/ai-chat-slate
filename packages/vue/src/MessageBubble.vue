@@ -1,35 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { Message } from '@aichatslate/core'
+import type { Message as ChatMessage } from '@aichatslate/core'
+import Message from './Message.vue'
+import MessageContent from './MessageContent.vue'
 
-const props = defineProps<{ message: Message }>()
-
-const roleLabel = computed(() => {
-  switch (props.message.role) {
-    case 'user':
-      return '你'
-    case 'assistant':
-      return 'AI'
-    default:
-      return '系统'
-  }
-})
+defineProps<{ message: ChatMessage }>()
 </script>
 
 <template>
-  <div class="ai-bubble" :class="`ai-bubble--${message.role}`">
-    <div class="ai-bubble__avatar">
-      <slot name="avatar">{{ roleLabel }}</slot>
-    </div>
-    <div class="ai-bubble__main">
-      <div class="ai-bubble__content">
-        <slot>{{ message.content }}</slot>
-      </div>
-      <div v-if="$slots.actions" class="ai-bubble__actions">
-        <slot name="actions" :message="message" />
-      </div>
-    </div>
-  </div>
+  <Message legacy :from="message.role" class="ai-bubble" :class="'ai-bubble--' + message.role">
+    <template v-if="$slots.avatar" #avatar><slot name="avatar" /></template>
+    <MessageContent legacy class="ai-bubble__content">
+      <slot>{{ message.content }}</slot>
+    </MessageContent>
+    <template v-if="$slots.actions" #actions>
+      <div class="ai-bubble__actions"><slot name="actions" :message="message" /></div>
+    </template>
+  </Message>
 </template>
 
 <style scoped>
@@ -39,7 +25,7 @@ const roleLabel = computed(() => {
   align-items: flex-start;
 }
 
-.ai-bubble__avatar {
+:deep(.ai-bubble__avatar) {
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -53,7 +39,7 @@ const roleLabel = computed(() => {
   border-radius: 50%;
 }
 
-.ai-bubble__main {
+:deep(.ai-bubble__main) {
   min-width: 0;
   max-width: 82%;
   display: flex;

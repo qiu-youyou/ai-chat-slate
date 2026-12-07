@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DefaultTheme from 'vitepress/theme'
-import PlaygroundApp from '../components/PlaygroundApp.vue'
+import PlaygroundPreview from '../components/PlaygroundPreview.vue'
 
 const { Layout } = DefaultTheme
 </script>
@@ -9,7 +9,7 @@ const { Layout } = DefaultTheme
   <Layout>
     <template #home-hero-image>
       <div class="home-chat-preview">
-        <PlaygroundApp preview />
+        <PlaygroundPreview />
       </div>
     </template>
   </Layout>
