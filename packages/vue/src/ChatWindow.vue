@@ -1,16 +1,19 @@
 <script setup lang="ts">
+import Conversation from './Conversation.vue'
+import ConversationContent from './ConversationContent.vue'
+
 withDefaults(defineProps<{ height?: string }>(), { height: '100%' })
 </script>
 
 <template>
-  <div class="ai-chat-window" :style="{ height }">
-    <div class="ai-chat-window__body">
+  <Conversation class="ai-chat-window" :style="{ height }">
+    <ConversationContent class="ai-chat-window__body" unbounded :log="false">
       <slot />
-    </div>
+    </ConversationContent>
     <div v-if="$slots.footer" class="ai-chat-window__footer">
       <slot name="footer" />
     </div>
-  </div>
+  </Conversation>
 </template>
 
 <style scoped>
@@ -29,7 +32,7 @@ withDefaults(defineProps<{ height?: string }>(), { height: '100%' })
 .ai-chat-window__body {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
+  --ai-chat-conversation-gutter: auto;
 }
 
 .ai-chat-window__footer {

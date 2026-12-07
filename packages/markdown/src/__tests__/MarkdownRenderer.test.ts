@@ -72,3 +72,11 @@ describe('MarkdownRenderer', () => {
     expect(wrapper.html()).toContain('新标题')
   })
 })
+
+it('围栏文件名与主题传给 CodeBlock', async () => {
+  const wrapper = mount(MarkdownRenderer, {
+    props: { content: '```ts src/main.ts\nconst a = 1\n```', theme: 'github-light' },
+  })
+  expect(wrapper.get('.ai-code-block__lang').text()).toBe('src/main.ts')
+  await vi.waitFor(() => expect(wrapper.find('.shiki.github-light').exists()).toBe(true))
+})

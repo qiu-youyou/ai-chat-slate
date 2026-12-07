@@ -41,6 +41,7 @@ export default defineConfig({
             { text: '快速开始', link: '/guide/getting-started' },
             { text: '安装', link: '/guide/installation' },
             { text: '使用指南', link: '/guide/usage' },
+            { text: '组件一览', link: '/guide/components' },
             { text: 'ChatAdapter', link: '/guide/adapter' },
             { text: '主题定制', link: '/guide/theming' },
           ],

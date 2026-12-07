@@ -154,12 +154,6 @@
   }
 }
 
-.playground-page .VPDoc:not(.has-sidebar) .container,
-.playground-page .VPDoc:not(.has-sidebar) .content,
-.playground-page .VPDoc .content-container {
-  max-width: 960px;
-}
-
 .demo-container {
   --ai-chat-bg: var(--vp-c-bg, #ffffff);
   --ai-chat-text-color: var(--vp-c-text-1, #1f2328);

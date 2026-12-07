@@ -16,21 +16,31 @@ interface ChatAdapter {
 
 `StreamChunk` 的 `type` 区分内容类别，UI 各取所需：
 
-| type        | 含义                                              |
-| ----------- | ------------------------------------------------- |
-| `text`      | 普通文本增量（拼接到助手消息）                    |
-| `tool_call` | 工具调用事件（写入 `message.metadata.toolCalls`） |
-| `thinking`  | 思维链内容（写入 `message.metadata.thinking`）    |
-| `error`     | 流内错误（写入 `chat.error`）                     |
-| `done`      | 流结束标记                                        |
+| type          | 含义                                              |
+| ------------- | ------------------------------------------------- |
+| `text`        | 普通文本增量（拼接到助手消息）                    |
+| `tool_call`   | 工具调用事件（写入 `message.metadata.toolCalls`） |
+| `tool_result` | 工具执行结果或错误（按调用 ID 更新同一项）        |
+| `thinking`    | 思维链内容（写入 `message.metadata.thinking`）    |
+| `error`       | 流内错误（写入 `chat.error`）                     |
+| `done`        | 流结束标记                                        |
 
-`onResponse` 在助手消息更新后收到 `text`、`thinking` 和 `tool_call`。错误交给 `onError`，回调可读取 `error.code`、`error.retryable` 和 `error.metadata`。
+`onResponse` 在助手消息更新后收到 `text`、`thinking`、`tool_call` 和 `tool_result`。错误交给 `onError`，回调可读取 `error.code`、`error.retryable` 和 `error.metadata`。
 
 直接消费 `StreamChunk` 时，可以先依据 `type` 缩小范围，再读取对应字段。
 
 适配器可随 `done` 返回 `finishReason`、`usage` 和 `metadata`。显式结束和 generator 自然结束都会触发 `onFinish`，自然结束时回调收到空对象。错误和用户取消会跳过 `onFinish`。
 
 流式工具调用使用 `toolCall.id` 标识同一次调用，通常在首个片段提供 `toolCall.name`。`useChat` 按调用 ID 拼接 `argumentsDelta`，将累积的 JSON 文本存入 `message.metadata.toolCalls`。流式期间和中止后，参数可能仍是部分 JSON。旧格式的 `{ type: 'tool_call', content, metadata }` 会继续逐条追加。
+
+工具结束时发送 `tool_result`，用同一个 ID 关联调用。成功写入 `result`，包括 `null`、`false` 和 `0`。失败写入 `error`，其余工具与回复可继续流式输出。可随结果附上毫秒耗时 `duration`。结果先到时创建该 ID 的记录，参数片段随后补入。
+
+```ts
+yield { type: 'tool_call', toolCall: { id: 'search-1', name: 'search', argumentsDelta: '{"q":' } }
+yield { type: 'tool_call', toolCall: { id: 'search-1', argumentsDelta: '"Vue"}' } }
+yield { type: 'tool_result', toolCallId: 'search-1', result: { count: 0 }, duration: 42 }
+yield { type: 'tool_result', toolCallId: 'search-2', error: '检索超时' }
+```
 
 ## 对接自定义后端
 

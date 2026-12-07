@@ -2,13 +2,22 @@
 import { computed } from 'vue'
 import MarkdownIt from 'markdown-it'
 import CodeBlock from './CodeBlock.vue'
+import { DEFAULT_THEME } from './highlighter'
 
-const props = defineProps<{ content: string }>()
+const props = withDefaults(
+  defineProps<{ content: string; theme?: string; copyFeedback?: boolean }>(),
+  {
+    copyFeedback: true,
+    theme: DEFAULT_THEME,
+  },
+)
+const emit = defineEmits<{ copy: [success: boolean] }>()
 
 // html: false —— 不解析内嵌 HTML，防止 XSS
 const md = new MarkdownIt({ html: false, linkify: true })
 
-type Block = { kind: 'html'; html: string } | { kind: 'code'; code: string; lang: string }
+type Block =
+  { kind: 'html'; html: string } | { kind: 'code'; code: string; lang: string; filename?: string }
 
 /**
  * 解析为块序列：fence 代码块交给 CodeBlock 组件渲染，
@@ -21,10 +30,12 @@ const blocks = computed<Block[]>(() => {
   while (i < tokens.length) {
     const token = tokens[i]!
     if (token.type === 'fence') {
+      const [, language, filename] = token.info.trim().match(/^(\S+)(?:\s+(.+))?$/) ?? []
       result.push({
         kind: 'code',
         code: token.content,
-        lang: (token.info || '').trim().split(/\s+/)[0] || 'text',
+        lang: language || 'text',
+        filename,
       })
       i += 1
     } else {
@@ -48,7 +59,17 @@ const blocks = computed<Block[]>(() => {
 <template>
   <div class="ai-markdown">
     <template v-for="(block, index) in blocks" :key="index">
-      <CodeBlock v-if="block.kind === 'code'" :code="block.code" :language="block.lang" />
+      <CodeBlock
+        v-if="block.kind === 'code'"
+        :code="block.code"
+        :language="block.lang"
+        :filename="block.filename"
+        :theme="theme"
+        :copy-feedback="copyFeedback"
+        @copy="emit('copy', $event)"
+      >
+        <template #icon><slot name="code-icon" /></template>
+      </CodeBlock>
       <!-- markdown-it 以 html:false 渲染，输出已转义 -->
       <div v-else class="ai-markdown-html" v-html="block.html" />
     </template>
@@ -57,8 +78,8 @@ const blocks = computed<Block[]>(() => {
 
 <style scoped>
 .ai-markdown {
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: var(--ai-chat-markdown-font-size, 14px);
+  line-height: var(--ai-chat-markdown-line-height, 1.7);
   word-break: break-word;
 }
 

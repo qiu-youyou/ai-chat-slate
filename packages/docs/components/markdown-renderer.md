@@ -5,7 +5,7 @@ const content = [
   '- 查看执行状态',
   '- [打开相关文档](https://example.com)',
   '',
-  '```ts',
+  '```ts status.ts',
   'const status = "done"',
   '```',
 ].join('\n')
@@ -34,27 +34,29 @@ const content = '**任务完成。** 你可以继续检查结果。'
 </template>
 ```
 
-流式回复时，可以把每次更新后的 `message.content` 传给组件。
+流式回复时，可以把每次更新后的 `message.content` 传给组件。围栏标记可写成 `ts status.ts`，其中 `ts` 用于高亮，`status.ts` 显示在标题栏。复制按钮读取围栏内的代码原文。
 
 ## API
 
 ### Props
 
-| 属性      | 类型     | 默认值 | 说明                     |
-| --------- | -------- | ------ | ------------------------ |
-| `content` | `string` | 必填   | 要渲染的 Markdown 字符串 |
+| 属性           | 类型      | 默认值        | 说明                     |
+| -------------- | --------- | ------------- | ------------------------ |
+| `content`      | `string`  | 必填          | 要渲染的 Markdown 字符串 |
+| `theme`        | `string`  | `github-dark` | 代码高亮主题             |
+| `copyFeedback` | `boolean` | `true`        | 宣读代码复制结果         |
 
 ### Events
 
-| 事件 | 参数 |
-| ---- | ---- |
-| —    | —    |
+| 事件   | 参数               |
+| ------ | ------------------ |
+| `copy` | `success: boolean` |
 
 ### Slots
 
-| 插槽 | 参数 |
-| ---- | ---- |
-| —    | —    |
+| 插槽        | 用途             |
+| ----------- | ---------------- |
+| `code-icon` | 代码标题左侧图标 |
 
 ### CSS Variables
 

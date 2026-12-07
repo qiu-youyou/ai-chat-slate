@@ -439,3 +439,61 @@ describe('useChat 与 AbortSignal 协作', () => {
     expect(chat.messages.value[1]!.content).toBe('a')
   })
 })
+
+describe('工具执行结果', () => {
+  it('按 ID 处理先到结果、交错片段、重复结果和旧事件', async () => {
+    const onResponse = vi.fn()
+    const onFinish = vi.fn()
+    const chat = useChat(
+      chunkAdapter([
+        { type: 'tool_result', toolCallId: 'a', result: null, duration: 0 },
+        { type: 'tool_call', toolCall: { id: 'b', name: 'lookup', argumentsDelta: '{"q":' } },
+        { type: 'tool_call', content: '旧版记录' },
+        { type: 'tool_call', toolCall: { id: 'a', name: 'check', argumentsDelta: '{}' } },
+        { type: 'tool_result', toolCallId: 'b', error: '超时' },
+        { type: 'tool_call', toolCall: { id: 'b', argumentsDelta: '1}' } },
+        { type: 'tool_result', toolCallId: 'b', result: false, duration: 12 },
+        { type: 'tool_result', toolCallId: 'c', result: 0 },
+        { type: 'tool_result', toolCallId: 'c', error: '结果已失效' },
+        { type: 'tool_call', toolCall: { id: 'd', name: 'pending' } },
+      ]),
+      { onResponse, onFinish },
+    )
+
+    await chat.send('运行工具')
+    expect(chat.messages.value).toHaveLength(2)
+    expect(chat.messages.value[1]?.metadata?.toolCalls).toEqual([
+      { id: 'a', name: 'check', arguments: '{}', result: null, duration: 0 },
+      { id: 'b', name: 'lookup', arguments: '{"q":1}', result: false, duration: 12 },
+      { content: '旧版记录', metadata: undefined },
+      { id: 'c', arguments: '', error: '结果已失效' },
+      { id: 'd', name: 'pending', arguments: '' },
+    ])
+    expect(onResponse).toHaveBeenCalledWith({ type: 'tool_result', toolCallId: 'c', result: 0 })
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith({})
+    expect(chat.error.value).toBeNull()
+  })
+
+  it('中止后保留已经收到的工具输出', async () => {
+    const onFinish = vi.fn()
+    const chat = useChat(
+      chunkAdapter([
+        { type: 'tool_result', toolCallId: 'a', result: 0 },
+        { type: 'text', content: '中止后不显示' },
+      ]),
+      {
+        onResponse(chunk) {
+          if (chunk.type === 'tool_result') chat.abort()
+        },
+        onFinish,
+      },
+    )
+    await chat.send('运行工具')
+    expect(chat.messages.value[1]).toMatchObject({
+      content: '',
+      metadata: { toolCalls: [{ id: 'a', arguments: '', result: 0 }] },
+    })
+    expect(chat.error.value).toBeNull()
+    expect(onFinish).not.toHaveBeenCalled()
+  })
+})

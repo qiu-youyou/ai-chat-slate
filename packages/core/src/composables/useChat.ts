@@ -183,27 +183,34 @@ function applyChunk(chunk: ResponseChunk, assistant: Message, upsert: () => void
       assistant.metadata = { ...assistant.metadata, thinking: [...thinking, chunk.content] }
       break
     }
-    case 'tool_call': {
+    case 'tool_call':
+    case 'tool_result': {
       const toolCalls = Array.isArray(assistant.metadata?.toolCalls)
         ? [...assistant.metadata.toolCalls]
         : []
-      if (!chunk.toolCall) {
+      if (chunk.type === 'tool_call' && !chunk.toolCall) {
         toolCalls.push({ content: chunk.content, metadata: chunk.metadata })
       } else {
-        const { toolCall, metadata } = chunk
-        const index = toolCalls.findIndex((call) => call.id === toolCall.id)
+        const id = chunk.type === 'tool_result' ? chunk.toolCallId : chunk.toolCall!.id
+        const index = toolCalls.findIndex((call) => call.id === id)
         const existing = toolCalls[index]
-        const previous = existing?.id === undefined ? undefined : existing
-        const name = toolCall.name ?? previous?.name
-        const mergedMetadata = metadata
-          ? { ...previous?.metadata, ...metadata }
-          : previous?.metadata
-        toolCalls[index === -1 ? toolCalls.length : index] = {
-          id: toolCall.id,
-          arguments: (previous?.arguments ?? '') + (toolCall.argumentsDelta ?? ''),
-          ...(name !== undefined && { name }),
-          ...(mergedMetadata !== undefined && { metadata: mergedMetadata }),
+        const call = existing?.id === undefined ? { id, arguments: '' } : { ...existing }
+        if (chunk.type === 'tool_result') {
+          if (chunk.error !== undefined) {
+            delete call.result
+            call.error = chunk.error
+          } else {
+            delete call.error
+            call.result = chunk.result
+          }
+          if (chunk.duration !== undefined) call.duration = chunk.duration
+        } else if (chunk.toolCall) {
+          const { name, argumentsDelta } = chunk.toolCall
+          if (name !== undefined) call.name = name
+          if (argumentsDelta !== undefined) call.arguments += argumentsDelta
+          if (chunk.metadata) call.metadata = { ...call.metadata, ...chunk.metadata }
         }
+        toolCalls[index === -1 ? toolCalls.length : index] = call
       }
       assistant.metadata = { ...assistant.metadata, toolCalls }
       break

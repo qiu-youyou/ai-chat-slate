@@ -22,7 +22,7 @@ const code = 'const greeting: string = "你好，AI Chatslate"\nconsole.log(gree
 ## 基础用法
 
 <DemoContainer class="code-demo">
-  <CodeBlock :code="code" language="typescript" :theme="isDark ? 'github-dark' : 'github-light'" />
+  <CodeBlock :code="code" language="typescript" filename="greeting.ts" :theme="isDark ? 'github-dark' : 'github-light'" />
 </DemoContainer>
 
 ```vue
@@ -34,7 +34,7 @@ const code = 'const greeting: string = "你好，AI Chatslate"'
 </script>
 
 <template>
-  <CodeBlock :code="code" language="typescript" theme="github-dark" />
+  <CodeBlock :code="code" language="typescript" filename="greeting.ts" theme="github-dark" />
 </template>
 ```
 
@@ -42,23 +42,25 @@ const code = 'const greeting: string = "你好，AI Chatslate"'
 
 ### Props
 
-| 属性       | 类型     | 默认值          | 说明                                 |
-| ---------- | -------- | --------------- | ------------------------------------ |
-| `code`     | `string` | 必填            | 要展示的代码                         |
-| `language` | `string` | `'text'`        | 语言标识，未加载的语言以纯文本显示   |
-| `theme`    | `string` | `'github-dark'` | 内置 `github-dark` 和 `github-light` |
+| 属性           | 类型      | 默认值          | 说明                                 |
+| -------------- | --------- | --------------- | ------------------------------------ |
+| `code`         | `string`  | 必填            | 要展示的代码                         |
+| `language`     | `string`  | `'text'`        | 语言标识，未加载的语言以纯文本显示   |
+| `filename`     | `string`  | 语言标识        | 标题栏显示的文件名                   |
+| `copyFeedback` | `boolean` | `true`          | 宣读复制结果。页面自行反馈时可关闭   |
+| `theme`        | `string`  | `'github-dark'` | 内置 `github-dark` 和 `github-light` |
 
 ### Events
 
-| 事件 | 参数 |
-| ---- | ---- |
-| —    | —    |
+| 事件   | 参数               |
+| ------ | ------------------ |
+| `copy` | `success: boolean` |
 
 ### Slots
 
-| 插槽 | 参数 |
-| ---- | ---- |
-| —    | —    |
+| 插槽   | 用途           |
+| ------ | -------------- |
+| `icon` | 文件名左侧图标 |
 
 ### CSS Variables
 

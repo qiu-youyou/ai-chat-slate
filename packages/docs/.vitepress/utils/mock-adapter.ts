@@ -1,53 +1,92 @@
 import { createMockAdapter } from '@aichatslate/core'
-import type { ChatAdapter } from '@aichatslate/core'
+import type { ChatAdapter, StreamChunk } from '@aichatslate/core'
 
-const examples = [
-  {
-    label: '流式文本',
-    prompt: '流式回复是怎么工作的？',
-    reply: '助手会逐段输出这条消息。useChat 会不断拼接收到的文本，等回复完成后恢复输入。',
-  },
-  {
-    label: 'Markdown',
-    prompt: '展示一条 Markdown 回复',
-    reply: [
-      '**Markdown 示例**',
-      '',
-      '- 聊天消息支持列表',
-      '- 也支持 `行内代码`',
-      '',
-      '> 内容会逐段渲染。',
-    ].join('\n'),
-  },
-  {
-    label: '代码高亮',
-    prompt: '展示 ChatAdapter 的最小实现',
-    reply: [
-      '用 `async *sendMessage` 逐段返回消息。',
-      '',
-      '```ts',
-      'const adapter: ChatAdapter = {',
-      '  async *sendMessage() {',
-      '    yield { type: "text", content: "你好！" }',
-      '  },',
-      '}',
-      '```',
-    ].join('\n'),
-  },
-]
+export const replyModes = ['标准回复', '深入分析'] as const
+export const models = ['Slate Mock', 'Slate Mock Fast'] as const
+export type ReplyMode = (typeof replyModes)[number]
+export type Model = (typeof models)[number]
 
-export const playgroundPrompts = examples.map(({ label, prompt }) => ({ label, prompt }))
+export function createPreviewAdapter(): ChatAdapter {
+  return createMockAdapter({
+    reply: '**消息已收到。** 你正在体验由本地适配器生成的流式回复。',
+    delay: 45,
+    chunkSize: 2,
+  })
+}
 
-export function createPlaygroundAdapter(preview: boolean): ChatAdapter {
+function waitForFirstChunk(signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason)
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', abort)
+      resolve()
+    }, 900)
+    function abort() {
+      clearTimeout(timer)
+      reject(signal?.reason)
+    }
+    signal?.addEventListener('abort', abort, { once: true })
+  })
+}
+
+export function createPlaygroundAdapter(
+  settings: () => { mode: ReplyMode; model: Model },
+): ChatAdapter {
   return {
-    sendMessage(options) {
-      const prompt = options.messages.at(-1)?.content
-      const example = examples.find((example) => example.prompt === prompt)
-      const reply = preview
-        ? '**消息已收到。** 你正在体验由本地适配器生成的流式回复。'
-        : (example?.reply ??
-          '这是一条 **模拟回复**。试试下方的示例，看看 Markdown 和代码高亮的效果。')
-      return createMockAdapter({ reply, delay: 45, chunkSize: 2 }).sendMessage(options)
+    async *sendMessage(options): AsyncGenerator<StreamChunk> {
+      const { mode, model } = settings()
+      const { signal, messages } = options
+      const user = messages.at(-1)
+      const failed = user?.content === '模拟错误'
+      await waitForFirstChunk(signal)
+
+      if (failed) {
+        yield {
+          type: 'error',
+          content: '本地适配器模拟请求失败',
+          code: 'DEMO_ERROR',
+          retryable: true,
+        }
+        return
+      }
+
+      if (mode === '深入分析') {
+        yield { type: 'thinking', content: '正在检查会话和输入区的状态…' }
+        yield {
+          type: 'tool_call',
+          toolCall: { id: 'layout', name: '检查输入区', argumentsDelta: '{"view":' },
+        }
+        yield {
+          type: 'tool_call',
+          toolCall: { id: 'files', name: '读取示例文件', argumentsDelta: '{}' },
+        }
+        const step = createMockAdapter({ reply: '"playground"}', delay: 480, chunkSize: 40 })
+        for await (const chunk of step.sendMessage(options)) {
+          if (chunk.type === 'text') {
+            yield { type: 'tool_call', toolCall: { id: 'layout', argumentsDelta: chunk.content } }
+          }
+        }
+        yield { type: 'tool_result', toolCallId: 'layout', result: { ready: true }, duration: 480 }
+        yield {
+          type: 'tool_result',
+          toolCallId: 'files',
+          result: user?.attachments?.map((file) => file.name) ?? [],
+          duration: 480,
+        }
+      }
+
+      const files = user?.attachments?.map((attachment) => attachment.name).join('、')
+      const adapter = createMockAdapter({
+        reply: [
+          '收到，这是一条 **本地模拟回复**。',
+          files ? ' 已附上示例附件：' + files + '。' : '',
+          '\n\n消息会逐段显示。你可以继续输入草稿，或在生成过程中停止回复。',
+          mode === '深入分析' ? '\n\n展开上方的活动摘要，可以查看本轮的工具参数和执行结果。' : '',
+        ].join(''),
+        delay: model === 'Slate Mock Fast' ? 18 : 65,
+        chunkSize: 3,
+      })
+      yield* adapter.sendMessage(options)
     },
   }
 }

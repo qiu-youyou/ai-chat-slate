@@ -59,7 +59,7 @@ onUnmounted(abort)
 | `model`           | `string`                         | 传给适配器的模型标识                                             |
 | `temperature`     | `number`                         | 传给适配器的采样温度                                             |
 | `maxTokens`       | `number`                         | 传给适配器的 token 数上限                                        |
-| `onResponse`      | `(chunk: ResponseChunk) => void` | 助手消息应用文本、思考或工具调用增量后触发                       |
+| `onResponse`      | `(chunk: ResponseChunk) => void` | 助手消息应用文本、思考、工具调用或工具结果后触发                 |
 | `onError`         | `(error: ChatError) => void`     | 请求或流式处理失败时触发                                         |
 | `onFinish`        | `(info: FinishInfo) => void`     | 收到 `done` 或流自然结束时触发，提供可选的结束原因、用量和元数据 |
 
