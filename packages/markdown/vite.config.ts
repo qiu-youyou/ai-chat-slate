@@ -14,7 +14,7 @@ export default defineConfig({
     rollupOptions: {
       // shiki 的细粒度导入（langs/*、themes/*、engine/*）全部保持 external，
       // 运行时从用户安装的 shiki 解析，避免语言数据被重复打包
-      external: [/^vue$/, /^markdown-it$/, /^shiki(\/.*)?$/],
+      external: [/^vue$/, /^markdown-it$/, /^shiki(\/.*)?$/, /^katex$/, /^dompurify$/],
     },
   },
 })

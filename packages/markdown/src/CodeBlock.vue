@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
-import { getHighlighter, DEFAULT_THEME } from './highlighter'
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import type { TokensResult, ThemedToken } from 'shiki/core'
+import { canHighlight, getHighlighter, DEFAULT_THEME } from './highlighter'
 
 const props = withDefaults(
   defineProps<{
@@ -9,16 +10,18 @@ const props = withDefaults(
     theme?: string
     filename?: string
     copyFeedback?: boolean
+    highlight?: boolean
   }>(),
   {
     language: 'text',
     filename: '',
     theme: DEFAULT_THEME,
     copyFeedback: true,
+    highlight: true,
   },
 )
 
-const highlightedHtml = ref<string | null>(null)
+const highlightResult = shallowRef<TokensResult | null>(null)
 const emit = defineEmits<{ copy: [success: boolean] }>()
 const copyStatus = ref('')
 let highlightVersion = 0
@@ -36,31 +39,49 @@ async function copyCode() {
   emit('copy', success)
 }
 
-async function highlight(): Promise<void> {
-  highlightedHtml.value = null
-  const version = ++highlightVersion
-  const rawLang = props.language.trim().toLowerCase()
-  try {
-    const highlighter = await getHighlighter()
-    const loaded = highlighter.getLoadedLanguages()
-    // 未预置的语言回退为纯文本，避免动态 import
-    const lang = rawLang && loaded.includes(rawLang) ? rawLang : 'text'
-    if (version === highlightVersion) {
-      highlightedHtml.value = highlighter.codeToHtml(props.code, { lang, theme: props.theme })
-    }
-  } catch {
-    // 高亮失败时回退纯文本展示
+function tokenStyle(token: ThemedToken) {
+  // Shiki Theme fontStyle uses flags for italic, bold, underline and strikethrough.
+  const fontStyle = Math.max(0, token.fontStyle ?? 0)
+  const textDecoration = [fontStyle & 4 ? 'underline' : '', fontStyle & 8 ? 'line-through' : '']
+    .filter(Boolean)
+    .join(' ')
+  return {
+    color: token.color,
+    fontStyle: fontStyle & 1 ? 'italic' : undefined,
+    fontWeight: fontStyle & 2 ? 'bold' : undefined,
+    textDecoration,
   }
 }
 
-onMounted(highlight)
+onMounted(() => {
+  watch(
+    () => [props.code, props.language, props.theme, props.highlight] as const,
+    async ([code, language, theme, enabled]) => {
+      highlightResult.value = null
+      const version = ++highlightVersion
+      const lang = language.trim().toLowerCase()
+      if (!enabled || !canHighlight(code, lang, theme)) return
 
-watch(
-  () => [props.code, props.language, props.theme],
-  () => {
-    void highlight()
-  },
-)
+      try {
+        const highlighter = await getHighlighter()
+        if (version === highlightVersion) {
+          highlightResult.value = highlighter.codeToTokens(code, {
+            lang,
+            theme,
+            // Long individual lines can block the JS regex engine even below the byte cap.
+            tokenizeMaxLineLength: 2048,
+          })
+        }
+      } catch {
+        // Keep the source readable if initialization or highlighting fails.
+      }
+    },
+    { immediate: true },
+  )
+})
+onBeforeUnmount(() => {
+  highlightVersion++
+})
 </script>
 
 <template>
@@ -89,8 +110,12 @@ watch(
       </button>
     </div>
     <div class="ai-code-block__body" tabindex="0" role="region" :aria-label="filename || language">
-      <!-- 高亮输出由 Shiki 生成，代码内容已转义 -->
-      <div v-if="highlightedHtml" class="ai-code-block__highlight" v-html="highlightedHtml" />
+      <div v-if="highlightResult" class="ai-code-block__highlight">
+        <pre
+          :class="['shiki', theme]"
+          :style="{ color: highlightResult.fg, backgroundColor: highlightResult.bg }"
+        ><code><template v-for="(line, index) in highlightResult.tokens" :key="index"><span class="line"><span v-for="token in line" :key="token.offset" :style="tokenStyle(token)">{{ token.content }}</span></span>{{ index + 1 < highlightResult.tokens.length ? '\n' : '' }}</template></code></pre>
+      </div>
       <pre v-else class="ai-code-block__fallback"><code>{{ code }}</code></pre>
     </div>
     <span v-if="copyFeedback" class="ai-code-block__status" role="status">{{ copyStatus }}</span>

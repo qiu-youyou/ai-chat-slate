@@ -1,77 +1,96 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import MarkdownIt from 'markdown-it'
+import { computed, h, onBeforeUnmount, ref, watch } from 'vue'
 import CodeBlock from './CodeBlock.vue'
+import MathFormula from './MathFormula.vue'
+import MermaidPreview from './MermaidPreview.vue'
 import { DEFAULT_THEME } from './highlighter'
+import { parseMarkdown, renderMarkdownNodes } from './markdown'
+import type { MarkdownBlock } from './markdown'
+import type { MathTokenMeta } from './math'
+import { canPreviewMermaid, resolvePreviewUrl } from './mermaid-preview'
 
 const props = withDefaults(
-  defineProps<{ content: string; theme?: string; copyFeedback?: boolean }>(),
+  defineProps<{
+    content: string
+    theme?: string
+    copyFeedback?: boolean
+    streaming?: boolean
+    linkBaseUrl?: string
+    imageOrigins?: readonly string[]
+    math?: boolean
+    mermaidPreviewUrl?: string
+  }>(),
   {
     copyFeedback: true,
     theme: DEFAULT_THEME,
+    streaming: false,
+    linkBaseUrl: '',
+    imageOrigins: () => [],
+    math: false,
+    mermaidPreviewUrl: '',
   },
 )
 const emit = defineEmits<{ copy: [success: boolean] }>()
 
-// html: false —— 不解析内嵌 HTML，防止 XSS
-const md = new MarkdownIt({ html: false, linkify: true })
+const source = ref(props.content)
+let frame: number | undefined
 
-type Block =
-  { kind: 'html'; html: string } | { kind: 'code'; code: string; lang: string; filename?: string }
+function cancelFrame() {
+  if (frame === undefined) return
+  cancelAnimationFrame(frame)
+  frame = undefined
+}
 
-/**
- * 解析为块序列：fence 代码块交给 CodeBlock 组件渲染，
- * 其余块级 token 组渲染为 HTML 片段。
- */
-const blocks = computed<Block[]>(() => {
-  const tokens = md.parse(props.content, {})
-  const result: Block[] = []
-  let i = 0
-  while (i < tokens.length) {
-    const token = tokens[i]!
-    if (token.type === 'fence') {
-      const [, language, filename] = token.info.trim().match(/^(\S+)(?:\s+(.+))?$/) ?? []
-      result.push({
-        kind: 'code',
-        code: token.content,
-        lang: language || 'text',
-        filename,
-      })
-      i += 1
-    } else {
-      const group = [token]
-      i += 1
-      // 连续非 fence 的块级 token 一起渲染（open/inline/close 不会跨越 fence）
-      while (i < tokens.length && tokens[i]!.type !== 'fence') {
-        group.push(tokens[i]!)
-        i += 1
-      }
-      const html = md.renderer.render(group, md.options, {})
-      if (html.trim()) {
-        result.push({ kind: 'html', html })
-      }
-    }
+watch([() => props.content, () => props.streaming], ([content, streaming]) => {
+  if (!streaming || typeof requestAnimationFrame === 'undefined') {
+    cancelFrame()
+    source.value = content
+  } else if (frame === undefined) {
+    const handle = requestAnimationFrame(() => {
+      if (frame !== handle) return
+      frame = undefined
+      source.value = props.content
+    })
+    frame = handle
   }
-  return result
 })
+onBeforeUnmount(cancelFrame)
+
+const blocks = computed(() => parseMarkdown(source.value, { math: props.math }))
+const previewUrl = computed(() => resolvePreviewUrl(props.mermaidPreviewUrl))
+const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' }> }) =>
+  renderMarkdownNodes(block.tokens, props, ({ content, meta }) =>
+    h(MathFormula, { tex: content, ...(meta as unknown as MathTokenMeta) }),
+  )
 </script>
 
 <template>
   <div class="ai-markdown">
-    <template v-for="(block, index) in blocks" :key="index">
-      <CodeBlock
-        v-if="block.kind === 'code'"
-        :code="block.code"
-        :language="block.lang"
-        :filename="block.filename"
-        :theme="theme"
-        :copy-feedback="copyFeedback"
-        @copy="emit('copy', $event)"
-      >
-        <template #icon><slot name="code-icon" /></template>
-      </CodeBlock>
-      <!-- markdown-it 以 html:false 渲染，输出已转义 -->
-      <div v-else class="ai-markdown-html" v-html="block.html" />
+    <template v-for="block in blocks" :key="block.key">
+      <template v-if="block.kind === 'code'">
+        <CodeBlock
+          :code="block.code"
+          :language="block.language"
+          :filename="block.filename"
+          :theme="theme"
+          :copy-feedback="copyFeedback"
+          :highlight="block.closed"
+          @copy="emit('copy', $event)"
+        >
+          <template #icon><slot name="code-icon" /></template>
+        </CodeBlock>
+        <MermaidPreview
+          v-if="
+            previewUrl &&
+            block.closed &&
+            block.language.toLowerCase() === 'mermaid' &&
+            canPreviewMermaid(block.code)
+          "
+          :source="block.code"
+          :url="previewUrl"
+        />
+      </template>
+      <div v-else class="ai-markdown-html"><RenderNodes :block="block" /></div>
     </template>
   </div>
 </template>
@@ -80,6 +99,8 @@ const blocks = computed<Block[]>(() => {
 .ai-markdown {
   font-size: var(--ai-chat-markdown-font-size, 14px);
   line-height: var(--ai-chat-markdown-line-height, 1.7);
+  min-width: 0;
+  max-width: 100%;
   word-break: break-word;
 }
 
@@ -166,6 +187,19 @@ const blocks = computed<Block[]>(() => {
   );
   background: var(--ai-chat-system-bubble-bg, #f9fafb);
   border-radius: 4px;
+}
+
+.ai-markdown-html :deep(pre) {
+  overflow-x: auto;
+}
+
+.ai-markdown-html :deep(pre > code) {
+  padding: 0;
+}
+
+.ai-markdown-html :deep(img) {
+  max-width: 100%;
+  height: auto;
 }
 
 .ai-markdown-html :deep(hr) {

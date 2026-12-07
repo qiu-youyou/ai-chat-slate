@@ -1,7 +1,7 @@
 import { reactive, shallowReactive } from 'vue'
 import { useChat } from '@aichatslate/core'
 import type { Attachment, ChatState, Message } from '@aichatslate/core'
-import { createPlaygroundAdapter } from './mock-adapter'
+import { createPlaygroundAdapter, richTextExample } from './mock-adapter'
 import type { Model, ReplyMode } from './mock-adapter'
 
 export type Feedback = 'like' | 'dislike'
@@ -48,6 +48,7 @@ const examples = [
     '流式输出时怎么决定要不要自动滚动？',
     '用户停留在底部时可以跟随输出。向上滚动后保留阅读位置，并提供一个“回到最新消息”的入口。',
   ],
+  ['rich-text', '公式和图示', '今天', '演示如何渲染消息中的公式和流程图。', richTextExample],
   [
     'release',
     '整理组件库发布清单',

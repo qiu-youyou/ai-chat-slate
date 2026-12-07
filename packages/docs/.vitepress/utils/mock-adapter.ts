@@ -6,12 +6,30 @@ export const models = ['Slate Mock', 'Slate Mock Fast'] as const
 export type ReplyMode = (typeof replyModes)[number]
 export type Model = (typeof models)[number]
 
+export const richTextExample = [
+  '相邻两条消息的间距为 $g = 8$ 像素。',
+  '',
+  '从发送消息到展示回复的流程如下。',
+  '',
+  '```mermaid reply-flow',
+  'flowchart LR',
+  '  A[发送消息] --> B[接收片段] --> C[显示回复]',
+  '```',
+].join('\n')
+
 export function createPreviewAdapter(): ChatAdapter {
-  return createMockAdapter({
+  const plain = createMockAdapter({
     reply: '**消息已收到。** 你正在体验由本地适配器生成的流式回复。',
     delay: 45,
     chunkSize: 2,
   })
+  const rich = createMockAdapter({ reply: richTextExample, delay: 45, chunkSize: 3 })
+  return {
+    sendMessage(options) {
+      const adapter = options.messages.at(-1)?.content.trim() === '富文本' ? rich : plain
+      return adapter.sendMessage(options)
+    },
+  }
 }
 
 function waitForFirstChunk(signal?: AbortSignal): Promise<void> {
@@ -77,12 +95,17 @@ export function createPlaygroundAdapter(
 
       const files = user?.attachments?.map((attachment) => attachment.name).join('、')
       const adapter = createMockAdapter({
-        reply: [
-          '收到，这是一条 **本地模拟回复**。',
-          files ? ' 已附上示例附件：' + files + '。' : '',
-          '\n\n消息会逐段显示。你可以继续输入草稿，或在生成过程中停止回复。',
-          mode === '深入分析' ? '\n\n展开上方的活动摘要，可以查看本轮的工具参数和执行结果。' : '',
-        ].join(''),
+        reply:
+          user?.content.trim() === '富文本'
+            ? richTextExample
+            : [
+                '收到，这是一条 **本地模拟回复**。',
+                files ? ' 已附上示例附件：' + files + '。' : '',
+                '\n\n消息会逐段显示。你可以继续输入草稿，或在生成过程中停止回复。',
+                mode === '深入分析'
+                  ? '\n\n展开上方的活动摘要，可以查看本轮的工具参数和执行结果。'
+                  : '',
+              ].join(''),
         delay: model === 'Slate Mock Fast' ? 18 : 65,
         chunkSize: 3,
       })
