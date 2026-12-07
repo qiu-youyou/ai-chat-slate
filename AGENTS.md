@@ -1,6 +1,6 @@
 # AGENTS.md
 
-后端无关 AI 聊天组件库，Vue 3 + TypeScript strict monorepo，pnpm 管理。
+后端无关 AI 聊天界面组件库 Monorepo，Vue 3 + TypeScript strict monorepo，pnpm 管理。
 
 GitHub：https://github.com/qiu-youyou/ai-chat-slate
 
@@ -41,6 +41,13 @@ GitHub：https://github.com/qiu-youyou/ai-chat-slate
 - 库包保留 `"sideEffects": false` 和 exports 的 `types`、`import`、`require` 入口。
 - 三库包独立发布 npm，通过 Changesets `fixed` 分组同步升版。
 - Conventional Commits，中文 subject 不超 50 字，body 说明改动原因。
+
+### CSS/UI 经验
+
+- 同一区域多个交互元素（按钮/输入框/列表项）用固定 `height` 保持高度一致，不依赖 padding 撑开
+- hover 显示/隐藏元素用 `visibility: hidden/visible` 而非 `display: none/flex`，避免布局跳动
+- 需兼容明暗主题的 hover 背景用中性 `rgba(128,128,128,0.15)`，不用 white/black 系 rgba
+- 主题相关的颜色值（focus 背景、active 状态等）必须用 CSS Variables，不硬编码具体色值
 
 ## Git 工作流
 
