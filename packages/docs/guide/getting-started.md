@@ -1,45 +1,39 @@
 # 快速开始
 
-## 环境要求
-
-- Node.js >= 20
-- Vue 3.5+
-- 包管理器：pnpm / npm / yarn 均可
+AI Chatslate 是一套 Vue 3 聊天组件。用 `useChat` 管理消息和流式状态，用 `ChatAdapter` 把后端响应转成前端可以消费的消息增量。
 
 ## 安装
 
+包发布后，在 Vue 项目中安装聊天核心和组件。
+
 ```bash
-pnpm add @aichatslate/core @aichatslate/vue @aichatslate/markdown
+pnpm add @aichatslate/core @aichatslate/vue
 ```
 
-引入组件样式（`@aichatslate/core` 纯逻辑无样式，无需引入）：
+包发布前，可以在仓库中运行 `pnpm install` 和 `pnpm dev`，直接体验 [Playground](/playground)。需要把包接入另一个项目时，参照[从源码安装](/guide/installation#从源码安装)。
 
-```ts
-import '@aichatslate/vue/style.css'
-import '@aichatslate/markdown/style.css'
-```
+如果要渲染 Markdown，再安装 `@aichatslate/markdown`。各包的职责和样式入口见[安装](/guide/installation)。
 
 ## 最小示例
 
-```vue
-<script setup>
-import { useChat, createMockAdapter } from '@aichatslate/core'
-import { ChatWindow, MessageList, MessageBubble, InputArea, StreamText } from '@aichatslate/vue'
-import { MarkdownRenderer } from '@aichatslate/markdown'
+把下面的代码放入 Vue 项目的 `App.vue`。发送一条消息，内置 mock 会逐段返回回复。停止按钮会中止当前流。
 
-// 开发阶段可先用内置 mock 适配器，替换为你的 adapter 即可接入真实后端
-const adapter = createMockAdapter()
+```vue
+<script setup lang="ts">
+import { onUnmounted } from 'vue'
+import { createMockAdapter, useChat } from '@aichatslate/core'
+import { ChatWindow, InputArea, MessageList } from '@aichatslate/vue'
+import '@aichatslate/vue/style.css'
+
+const adapter = createMockAdapter({ reply: '你好，我正在逐段输出这条回复。' })
 const { messages, isStreaming, send, abort } = useChat(adapter)
+
+onUnmounted(abort)
 </script>
 
 <template>
-  <ChatWindow height="600px">
-    <MessageList :messages="messages" v-slot="{ message }">
-      <MessageBubble :message="message">
-        <StreamText v-if="message.role === 'assistant'" :stream="message.content" />
-        <template v-else>{{ message.content }}</template>
-      </MessageBubble>
-    </MessageList>
+  <ChatWindow height="420px">
+    <MessageList :messages="messages" style="max-height: 100%; overflow-y: auto" />
     <template #footer>
       <InputArea :disabled="isStreaming" @send="send" @abort="abort" />
     </template>
@@ -47,31 +41,4 @@ const { messages, isStreaming, send, abort } = useChat(adapter)
 </template>
 ```
 
-## 流式渲染 Markdown
-
-当助手回复包含 Markdown 时，用 `MarkdownRenderer` 渲染，流式过程中同样可用：
-
-```vue
-<MessageBubble :message="message">
-  <MarkdownRenderer v-if="message.role === 'assistant'" :content="message.content" />
-</MessageBubble>
-```
-
-## 主题定制
-
-所有组件样式基于 CSS 变量，在 `:root` 覆盖即可：
-
-```css
-:root {
-  --ai-chat-bg: #fafafa;
-  --ai-chat-primary: #10b981;
-  --ai-chat-bubble-radius: 8px;
-  --ai-chat-bubble-bg: #f1f5f9;
-  --ai-chat-user-bubble-bg: #10b981;
-  --ai-chat-user-bubble-text-color: #ffffff;
-}
-```
-
-## TypeScript
-
-所有包自带类型声明（`dist/*.d.ts`），`Message`、`StreamChunk`、`ChatAdapter` 等核心类型均可从 `@aichatslate/core` 导入，严格模式友好。
+[在 Playground 中体验完整对话](/playground)，或按[使用指南](/guide/usage)替换 mock 并接入后端。

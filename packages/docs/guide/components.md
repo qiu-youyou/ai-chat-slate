@@ -1,8 +1,14 @@
+---
+search: false
+---
+
 # 组件一览
 
-所有组件来自 `@aichatslate/vue`。
+聊天组件由 `@aichatslate/vue` 提供，富文本组件由 `@aichatslate/markdown` 提供。
 
 ## ChatWindow
+
+[查看实时示例与 API](/components/chat-window)
 
 布局容器，管理整体高度。消息区放在默认插槽，输入区放在 `footer` 插槽。
 
@@ -14,7 +20,9 @@
 
 ## MessageList
 
-消息列表，新消息与流式内容更新时自动滚动到底部。
+[查看实时示例与 API](/components/message-list)
+
+消息列表。给列表设置可滚动高度后，新消息与流式内容更新时自动滚动到底部。
 
 | Prop       | 类型        | 说明                                |
 | ---------- | ----------- | ----------------------------------- |
@@ -26,6 +34,8 @@
 
 ## MessageBubble
 
+[查看实时示例与 API](/components/message-bubble)
+
 单条消息气泡，按 `role` 区分样式（用户右对齐、助手左对齐）。
 
 | Prop      | 类型      | 说明     |
@@ -36,12 +46,14 @@
 
 ## Button
 
+[查看实时示例与 API](/components/button)
+
 基于原生 `<button>`，按钮内容通过默认插槽传入。`variant` 支持 `primary`（默认）和 `secondary`，`disabled` 默认关闭。默认类型为 `button`，在表单中可显式指定 `type="submit"` 或 `type="reset"`。普通点击通过 `click` 事件传递原生 `MouseEvent`。
 
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Button } from '@ai-chat/vue'
+import { Button } from '@aichatslate/vue'
 
 const count = ref(0)
 </script>
@@ -53,6 +65,8 @@ const count = ref(0)
 ```
 
 ## InputArea
+
+[查看实时示例与 API](/components/input-area)
 
 输入框 + 发送/停止按钮。
 
@@ -67,6 +81,8 @@ const count = ref(0)
 
 ## StreamText
 
+[查看实时示例与 API](/components/stream-text)
+
 流式文本展示，附带打字机光标。
 
 | Prop         | 类型      | 默认值 | 说明             |
@@ -75,6 +91,8 @@ const count = ref(0)
 | `showCursor` | `boolean` | `true` | 是否显示光标     |
 
 ## Markdown 组件（@aichatslate/markdown）
+
+[MarkdownRenderer](/components/markdown-renderer) · [CodeBlock](/components/code-block)
 
 | 组件               | 说明                                                 |
 | ------------------ | ---------------------------------------------------- |

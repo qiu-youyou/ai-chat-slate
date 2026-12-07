@@ -1,8 +1,9 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
-// config.ts 位于 packages/docs/.vitepress/ 内，向上一级到 packages/
+// config.ts 位于 packages/docs/.vitepress/ 内，向上两级到 packages/
 const packagesDir = fileURLToPath(new URL('../../', import.meta.url))
+const repository = 'https://github.com/qiu-youyou/ai-chat-slate'
 
 /**
  * dev / 文档构建直接引用各包源码（src），无需先构建库包。
@@ -18,6 +19,7 @@ export default defineConfig({
   title: 'AI Chatslate',
   description: '后端无关的 AI 聊天界面组件库（Vue 3 + TypeScript）',
   lang: 'zh-CN',
+  head: [['link', { rel: 'icon', href: '/favicon.ico' }]],
   vite: {
     resolve: {
       alias: srcAliases,
@@ -25,8 +27,10 @@ export default defineConfig({
   },
   themeConfig: {
     nav: [
-      { text: '指南', link: '/guide/introduction', activeMatch: '/guide/' },
-      { text: 'Playground', link: '/demo/playground' },
+      { text: '指南', link: '/guide/getting-started', activeMatch: '^/guide/' },
+      { text: '组件', link: '/components/chat-window', activeMatch: '^/components/' },
+      { text: 'Composables', link: '/composables/use-chat', activeMatch: '^/composables/' },
+      { text: 'Playground', link: '/playground', activeMatch: '^/(demo/)?playground' },
     ],
     sidebar: {
       '/guide/': [
@@ -35,11 +39,72 @@ export default defineConfig({
           items: [
             { text: '介绍', link: '/guide/introduction' },
             { text: '快速开始', link: '/guide/getting-started' },
-            { text: '组件一览', link: '/guide/components' },
-            { text: '对接后端（ChatAdapter）', link: '/guide/adapter' },
+            { text: '安装', link: '/guide/installation' },
+            { text: '使用指南', link: '/guide/usage' },
+            { text: 'ChatAdapter', link: '/guide/adapter' },
+            { text: '主题定制', link: '/guide/theming' },
           ],
         },
       ],
+      '/components/': [
+        {
+          text: 'Vue 组件',
+          items: [
+            { text: 'ChatWindow', link: '/components/chat-window' },
+            { text: 'MessageList', link: '/components/message-list' },
+            { text: 'MessageBubble', link: '/components/message-bubble' },
+            { text: 'InputArea', link: '/components/input-area' },
+            { text: 'StreamText', link: '/components/stream-text' },
+            { text: 'Button', link: '/components/button' },
+          ],
+        },
+        {
+          text: 'Markdown 组件',
+          items: [
+            { text: 'MarkdownRenderer', link: '/components/markdown-renderer' },
+            { text: 'CodeBlock', link: '/components/code-block' },
+            { text: 'LatexBlock（规划中）', link: '/components/latex-block' },
+          ],
+        },
+      ],
+      '/composables/': [
+        {
+          text: 'Composables',
+          items: [{ text: 'useChat', link: '/composables/use-chat' }],
+        },
+      ],
     },
+    search: {
+      provider: 'local',
+      options: {
+        translations: {
+          button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
+          modal: {
+            displayDetails: '显示详情',
+            resetButtonTitle: '清空搜索',
+            backButtonTitle: '关闭搜索',
+            noResultsText: '找不到结果',
+            footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' },
+          },
+        },
+      },
+    },
+    socialLinks: [{ icon: 'github', link: repository }],
+    editLink: {
+      pattern: `${repository}/edit/main/packages/docs/:path`,
+      text: '在 GitHub 上编辑此页',
+    },
+    footer: {
+      message: '基于 MIT 许可证开源',
+      copyright: 'AI Chatslate',
+    },
+    skipToContentLabel: '跳转到正文',
+    outline: { label: '本页目录' },
+    docFooter: { prev: '上一页', next: '下一页' },
+    sidebarMenuLabel: '文档菜单',
+    returnToTopLabel: '返回顶部',
+    darkModeSwitchLabel: '外观',
+    lightModeSwitchTitle: '切换到亮色模式',
+    darkModeSwitchTitle: '切换到暗色模式',
   },
 })

@@ -3,23 +3,29 @@ layout: home
 
 hero:
   name: AI Chatslate
-  text: 后端无关的 AI 聊天界面组件库
-  tagline: Vue 3 + TypeScript 构建，快速搭建 ChatGPT / Claude 类对话产品
+  text: |-
+    为 Vue 应用构建
+    流式 AI 对话
+  tagline: 用可组合的 Vue 3 组件完成聊天界面，再通过 ChatAdapter 接入你的 AI 后端。
   actions:
     - theme: brand
       text: 快速开始
       link: /guide/getting-started
     - theme: alt
-      text: Playground
-      link: /demo/playground
+      text: 浏览组件
+      link: /components/chat-window
 
 features:
-  - title: 后端无关
-    details: 通过 ChatAdapter 接口适配任意后端（OpenAI、Claude、自建 API），UI 与逻辑完全解耦
-  - title: 流式体验
-    details: AsyncGenerator 驱动的流式输出，打字机效果、中止控制开箱即用
-  - title: 富文本渲染
-    details: Markdown、代码块语法高亮（Shiki），Latex 公式规划中
-  - title: 主题定制
-    details: 全部样式基于 CSS Variables，零外部 CSS 依赖
+  - title: 对话状态与后端接入
+    details: 用 <code>useChat</code> 接收文本增量、管理消息、中止请求。通过 <code>ChatAdapter</code> 接入自己的后端。
+    link: /guide/usage
+    linkText: 阅读使用指南
+  - title: 可组合的聊天组件
+    details: 组合聊天窗口、消息列表与输入框。用插槽替换消息内容，用 CSS 变量调整主题。
+    link: /components/chat-window
+    linkText: 浏览 Vue 组件
+  - title: Markdown 与代码高亮
+    details: 流式渲染列表、引用和表格，使用 Shiki 为助手回复中的代码块添加语法高亮。
+    link: /components/markdown-renderer
+    linkText: 浏览 Markdown 组件
 ---
