@@ -5,7 +5,7 @@ description: 检查或批量更新 pnpm 项目的 npm 依赖。适用于“检�
 
 # 检查与更新 pnpm 依赖
 
-确定目标项目根目录，在该目录执行本 Skill 的 `scripts/update-dependencies.mjs`。使用 Node.js 18+ 和项目的 pnpm。
+确定目标项目根目录，在该目录执行本 Skill 的 `scripts/update-dependencies.mjs`。使用 Node.js 22+ 和项目的 pnpm。
 
 - 检查依赖：`node <Skill目录>/scripts/update-dependencies.mjs check`
 - 更新依赖：`node <Skill目录>/scripts/update-dependencies.mjs update`

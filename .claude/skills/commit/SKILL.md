@@ -12,7 +12,7 @@ description: 创建本地 Git 提交。暂存改动、生成提交信息、执�
 1. **检查改动**：`git status --short` 查看工作区和暂存区状态
 2. **暂存文件**：用 `git add -- <路径>` 暂存属于本次任务的改动。暂存区为空时才执行，已有暂存内容时跳过
 3. **检查问题**：`git diff --cached --check` 检查空白符错误和敏感信息
-4. **生成提交信息**：按 `type(scope): 中文主题` 格式，scope 用模块名，主题不超过 50 字，正文说明改动原因
+4. **生成提交信息**：按 `type(scope): 中文主题` 格式，scope 用模块名（如 `commit`、`create-pr`、`dependency-updater`），主题不超过 50 字，正文说明改动原因
 5. **执行提交**：`git commit -m "..."` 完成提交，让 hooks 正常运行
 
 ## 精简原则

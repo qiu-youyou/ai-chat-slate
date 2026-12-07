@@ -1,3 +1,4 @@
+/* global process, console, structuredClone */
 import { execFile, spawn } from 'node:child_process'
 import { readFile, readdir, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -6,7 +7,8 @@ import { promisify } from 'node:util'
 
 const exec = promisify(execFile)
 const fields = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']
-const versionPattern = /^([~^]?)(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[\da-z-]+(?:\.[\da-z-]+)*)?(?:\+[\da-z-]+(?:\.[\da-z-]+)*)?$/i
+const versionPattern =
+  /^([~^]?)(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[\da-z-]+(?:\.[\da-z-]+)*)?(?:\+[\da-z-]+(?:\.[\da-z-]+)*)?$/i
 const packagePattern = /^(?:@[a-z\d._~-]+\/)?[a-z\d][a-z\d._~-]*$/i
 const root = process.cwd()
 const lockfile = join(root, 'pnpm-lock.yaml')
@@ -22,12 +24,15 @@ async function readOptional(path) {
 
 async function readManifests() {
   const paths = ['package.json']
-  const directories = await readdir(join(root, 'packages'), { withFileTypes: true })
-    .catch((error) => {
+  const directories = await readdir(join(root, 'packages'), { withFileTypes: true }).catch(
+    (error) => {
       if (error.code !== 'ENOENT') throw error
       return []
-    })
-  for (const directory of directories.filter((entry) => entry.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+    },
+  )
+  for (const directory of directories
+    .filter((entry) => entry.isDirectory())
+    .sort((a, b) => a.name.localeCompare(b.name))) {
     paths.push(join('packages', directory.name, 'package.json'))
   }
 
@@ -63,7 +68,12 @@ async function getLatest(name) {
     let latest
     for (const value of Array.isArray(versions) ? versions : [versions]) {
       const version = typeof value === 'string' && value.match(versionPattern)
-      if (version && !version[1] && !version[5] && (!latest || compareVersions(version, latest) > 0)) {
+      if (
+        version &&
+        !version[1] &&
+        !version[5] &&
+        (!latest || compareVersions(version, latest) > 0)
+      ) {
         latest = version
       }
     }
@@ -82,7 +92,8 @@ async function scan(manifests) {
         const version = typeof current === 'string' && current.match(versionPattern)
         let reason
         if (!packagePattern.test(name)) reason = '不支持的 npm 包名'
-        else if (typeof current === 'string' && current.startsWith('workspace:')) reason = 'workspace 引用'
+        else if (typeof current === 'string' && current.startsWith('workspace:'))
+          reason = 'workspace 引用'
         else if (field !== 'peerDependencies' && !version) reason = '非常规版本声明'
         if (!groups.has(name)) groups.set(name, [])
         groups.get(name).push({ manifest, field, current, version, reason })
@@ -93,11 +104,13 @@ async function scan(manifests) {
   const names = [...groups.keys()].sort()
   const pending = names.filter((name) => groups.get(name).some((entry) => !entry.reason))
   const resolved = new Map()
-  await Promise.all(Array.from({ length: Math.min(6, pending.length) }, async () => {
-    for (let name = pending.shift(); name !== undefined; name = pending.shift()) {
-      resolved.set(name, await getLatest(name))
-    }
-  }))
+  await Promise.all(
+    Array.from({ length: Math.min(6, pending.length) }, async () => {
+      for (let name = pending.shift(); name !== undefined; name = pending.shift()) {
+        resolved.set(name, await getLatest(name))
+      }
+    }),
+  )
 
   const updates = new Map()
   for (const name of names) {
@@ -162,7 +175,9 @@ async function writeUpdates(updates, touched) {
 }
 
 function install(frozen = false) {
-  const flags = frozen ? ['--frozen-lockfile'] : ['--no-frozen-lockfile', '--strict-peer-dependencies']
+  const flags = frozen
+    ? ['--frozen-lockfile']
+    : ['--no-frozen-lockfile', '--strict-peer-dependencies']
   console.log(`运行 pnpm install ${flags.join(' ')}`)
   const child = spawn('pnpm', ['install', ...flags, '--reporter=ndjson'], { cwd: root })
   const result = { started: false, writing: false }
@@ -179,25 +194,40 @@ function install(frozen = false) {
       if (entry.level === 'error') {
         result.error = entry
       }
-      if (['pnpm:link', 'pnpm:lifecycle', 'pnpm:root', 'pnpm:summary'].includes(entry.name)
-        || (entry.name === 'pnpm:stage' && ['resolution_done', 'importing_started', 'importing_done'].includes(entry.stage))) {
+      if (
+        ['pnpm:link', 'pnpm:lifecycle', 'pnpm:root', 'pnpm:summary'].includes(entry.name) ||
+        (entry.name === 'pnpm:stage' &&
+          ['resolution_done', 'importing_started', 'importing_done'].includes(entry.stage))
+      ) {
         result.writing = true
       }
     })
     return new Promise((resolve) => reader.once('close', resolve))
   })
-  child.once('spawn', () => { result.started = true })
-  child.once('error', (error) => { result.spawnError = error.code })
-  const completion = new Promise((resolve) => child.once('close', (code, signal) => {
-    result.ok = code === 0
-    result.status = result.error?.code ?? result.error?.err?.code ?? result.spawnError ?? signal ?? `退出码 ${code}`
-    resolve()
-  }))
+  child.once('spawn', () => {
+    result.started = true
+  })
+  child.once('error', (error) => {
+    result.spawnError = error.code
+  })
+  const completion = new Promise((resolve) =>
+    child.once('close', (code, signal) => {
+      result.ok = code === 0
+      result.status =
+        result.error?.code ??
+        result.error?.err?.code ??
+        result.spawnError ??
+        signal ??
+        `退出码 ${code}`
+      resolve()
+    }),
+  )
   return Promise.all([...streams, completion]).then(() => result)
 }
 
 function locateConflict(error, updates) {
-  if ((error?.code ?? error?.err?.code) !== 'ERR_PNPM_PEER_DEP_ISSUES' || !error.issuesByProjects) return []
+  if ((error?.code ?? error?.err?.code) !== 'ERR_PNPM_PEER_DEP_ISSUES' || !error.issuesByProjects)
+    return []
   const names = new Set()
   const selected = (name, version) => updates.get(name)?.some((entry) => entry.target === version)
 
@@ -261,8 +291,8 @@ async function apply(updates) {
     const result = await install()
     installationStarted ||= result.started
     // An unrecognized failure may have written files before emitting a known stage.
-    writesPossible ||= result.started
-      && (result.writing || result.status !== 'ERR_PNPM_PEER_DEP_ISSUES')
+    writesPossible ||=
+      result.started && (result.writing || result.status !== 'ERR_PNPM_PEER_DEP_ISSUES')
     if (!result.ok) console.error(`安装失败（${result.status}）`)
     return result
   }
