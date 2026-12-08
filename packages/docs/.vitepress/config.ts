@@ -81,22 +81,35 @@ export default defineConfig({
       '/components/': [
         {
           text: '对话容器',
-          items: [{ text: 'Conversation', link: '/components/conversation' }],
-        },
-        {
-          text: '消息组件',
-          items: [{ text: 'Message', link: '/components/message' }],
-        },
-        {
-          text: '输入组件',
-          items: [{ text: 'PromptInput', link: '/components/prompt-input' }],
-        },
-        {
-          text: '附件与工具调用',
           items: [
+            { text: 'Conversation', link: '/components/conversation' },
+            { text: 'ConversationScrollBtn', link: '/components/conversation-scroll-btn' },
+          ],
+        },
+        {
+          text: '消息展示',
+          items: [
+            { text: 'Message', link: '/components/message' },
+            { text: 'MessageActions', link: '/components/message-actions' },
+          ],
+        },
+        {
+          text: 'AI 过程展示',
+          items: [{ text: 'ToolCall', link: '/components/tool-call' }],
+        },
+        {
+          text: '输入与附件',
+          items: [
+            { text: 'PromptInput', link: '/components/prompt-input' },
             { text: 'Attachments', link: '/components/attachments' },
-            { text: 'ToolCall', link: '/components/tool-call' },
+          ],
+        },
+        {
+          text: '基础元素',
+          items: [
+            { text: 'Button', link: '/components/button' },
             { text: 'Shimmer', link: '/components/shimmer' },
+            { text: 'StreamText', link: '/components/stream-text' },
           ],
         },
         {
@@ -104,22 +117,6 @@ export default defineConfig({
           items: [
             { text: 'MarkdownRenderer', link: '/components/markdown-renderer' },
             { text: 'CodeBlock', link: '/components/code-block' },
-            { text: 'LaTeX 公式', link: '/components/latex-block' },
-          ],
-        },
-        {
-          text: '交互组件',
-          items: [{ text: 'Button', link: '/components/button' }],
-        },
-        {
-          text: '旧版组件',
-          collapsed: true,
-          items: [
-            { text: 'ChatWindow', link: '/components/chat-window' },
-            { text: 'MessageList', link: '/components/message-list' },
-            { text: 'MessageBubble', link: '/components/message-bubble' },
-            { text: 'InputArea', link: '/components/input-area' },
-            { text: 'StreamText', link: '/components/stream-text' },
           ],
         },
       ],
