@@ -1,0 +1,19 @@
+.slate-palette {
+  color-scheme: light;
+  --paper: #fff;
+  --ink: #222239;
+  --muted: #626178;
+  --accent: #5144a7;
+  --tint: #eeebfb;
+  --code: #f8f7fc;
+}
+
+.slate-palette[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #1e1d29;
+  --ink: #efedf6;
+  --muted: #b6b2c7;
+  --accent: #b8a9ff;
+  --tint: #332a4c;
+  --code: #242233;
+}

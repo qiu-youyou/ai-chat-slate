@@ -11,23 +11,55 @@ import type { MermaidPreviewResult } from '../src/mermaid-preview'
 const diagram = document.querySelector('#diagram')!
 const purifier = createDOMPurify(window)
 
-mermaid.initialize({
-  startOnLoad: false,
-  securityLevel: 'strict',
-  htmlLabels: false,
-  suppressErrorRendering: true,
-  maxTextSize: MERMAID_MAX_BYTES,
-  maxEdges: MERMAID_MAX_EDGES,
-  flowchart: { useMaxWidth: false },
-  sequence: { useMaxWidth: false },
-})
+const darkMode = matchMedia('(prefers-color-scheme: dark)')
+let renderId = 0
 
-async function render(source: unknown): Promise<MermaidPreviewResult> {
+async function render(source: unknown, dark: boolean): Promise<MermaidPreviewResult> {
   if (typeof source !== 'string' || !canPreviewMermaid(source)) {
     return { type: 'error', reason: 'invalid-source' }
   }
   try {
-    const { svg } = await mermaid.render('mermaid-diagram', source)
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    const styles = getComputedStyle(document.documentElement)
+    const background = styles.getPropertyValue('--paper').trim()
+    const text = styles.getPropertyValue('--ink').trim()
+    const node = styles.getPropertyValue('--tint').trim()
+    const accent = styles.getPropertyValue('--accent').trim()
+    const muted = styles.getPropertyValue('--muted').trim()
+    const surface = styles.getPropertyValue('--code').trim()
+
+    mermaid.initialize({
+      theme: 'base',
+      look: 'classic',
+      themeVariables: {
+        darkMode: dark,
+        background,
+        primaryColor: node,
+        primaryBorderColor: accent,
+        primaryTextColor: text,
+        secondaryColor: node,
+        secondaryBorderColor: accent,
+        tertiaryColor: surface,
+        textColor: text,
+        lineColor: accent,
+        arrowheadColor: accent,
+        edgeLabelBackground: surface,
+        actorLineColor: muted,
+        signalColor: accent,
+        noteBkgColor: surface,
+        noteBorderColor: accent,
+        noteTextColor: text,
+      },
+      startOnLoad: false,
+      securityLevel: 'strict',
+      htmlLabels: false,
+      suppressErrorRendering: true,
+      maxTextSize: MERMAID_MAX_BYTES,
+      maxEdges: MERMAID_MAX_EDGES,
+      flowchart: { useMaxWidth: false },
+      sequence: { useMaxWidth: false },
+    })
+    const { svg } = await mermaid.render('mermaid-diagram-' + ++renderId, source)
     const fragment = purifier.sanitize(svg, {
       USE_PROFILES: { svg: true },
       FORBID_TAGS: ['a', 'image', 'foreignobject', 'animate', 'animatemotion', 'set'],
@@ -59,10 +91,29 @@ function receive(event: MessageEvent<unknown>) {
 
   window.removeEventListener('message', receive)
   const port = event.ports[0]!
-  void render(data.source).then((result) => {
-    port.postMessage(result)
-    port.close()
-  })
+  const source = data.source
+  const initialTheme = 'theme' in data ? data.theme : undefined
+  let theme = initialTheme === 'light' || initialTheme === 'dark' ? initialTheme : undefined
+  const isDark = () => (theme === undefined ? darkMode.matches : theme === 'dark')
+  let dark = isDark()
+  let rendering = render(source, dark)
+
+  function updateTheme() {
+    // Mermaid configuration is shared within this frame. Wait for the current SVG to finish.
+    rendering = rendering.then((result) => {
+      if (result.type === 'error' || dark === isDark()) return result
+      dark = isDark()
+      return render(source, dark)
+    })
+  }
+
+  void rendering.then((result) => port.postMessage(result))
+  port.onmessage = ({ data }: MessageEvent<unknown>) => {
+    if (data !== undefined && data !== 'light' && data !== 'dark') return
+    theme = data
+    updateTheme()
+  }
+  darkMode.addEventListener('change', updateTheme)
 }
 
 window.addEventListener('message', receive)

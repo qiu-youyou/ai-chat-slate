@@ -346,7 +346,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="slate-playground" :data-theme="theme">
+  <div class="slate-playground slate-palette" :data-theme="theme">
     <PlaygroundIcons />
     <a
       class="skip-link"
@@ -685,4 +685,5 @@ onUnmounted(() => {
   </div>
 </template>
 
+<style scoped src="../../../markdown/preview/default-palette.css"></style>
 <style scoped src="./playground.css"></style>

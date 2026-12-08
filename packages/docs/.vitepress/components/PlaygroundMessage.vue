@@ -100,6 +100,7 @@ function copyReply() {
             :copy-feedback="false"
             :streaming="streaming"
             :mermaid-preview-url="withBase('/mermaid-preview.html')"
+            :mermaid-theme="theme"
             math
             @copy="emit('copyCode', $event)"
           >

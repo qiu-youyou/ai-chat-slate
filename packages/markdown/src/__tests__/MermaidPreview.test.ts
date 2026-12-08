@@ -10,7 +10,11 @@ const url = '/demo/mermaid-preview.html'
 
 class FakeChannel {
   static instances: FakeChannel[] = []
-  port1 = { onmessage: null as ((event: { data: unknown }) => void) | null, close: vi.fn() }
+  port1 = {
+    onmessage: null as ((event: { data: unknown }) => void) | null,
+    close: vi.fn(),
+    postMessage: vi.fn(),
+  }
   port2 = { close: vi.fn() }
 
   constructor() {
@@ -83,9 +87,11 @@ describe('MermaidPreview', () => {
     await iframe.trigger('load')
     const channel = FakeChannel.instances[0]!
     expect(postMessage).toHaveBeenCalledOnce()
-    expect(postMessage).toHaveBeenCalledWith({ type: 'aichatslate:mermaid:init', source }, '*', [
-      channel.port2,
-    ])
+    expect(postMessage).toHaveBeenCalledWith(
+      { type: 'aichatslate:mermaid:init', source, theme: undefined },
+      '*',
+      [channel.port2],
+    )
     channel.port1.onmessage?.({ data: { type: 'ready' } })
     await wrapper.vm.$nextTick()
     expect(button.text()).toBe('收起图示')
@@ -94,6 +100,25 @@ describe('MermaidPreview', () => {
     expect(button.attributes('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(button.element)
     expect(wrapper.find('iframe').exists()).toBe(false)
+  })
+
+  it('主题切换后通过已有通道更新已展开的图示', async () => {
+    const wrapper = mountPreview()
+    await wrapper.setProps({ theme: 'light' })
+    await wrapper.get('button').trigger('click')
+    const iframe = wrapper.get('iframe')
+    const postMessage = vi.spyOn(iframe.element.contentWindow!, 'postMessage')
+    await iframe.trigger('load')
+    const { port1, port2 } = FakeChannel.instances[0]!
+    expect(postMessage).toHaveBeenCalledWith(
+      { type: 'aichatslate:mermaid:init', source, theme: 'light' },
+      '*',
+      [port2],
+    )
+    port1.onmessage?.({ data: { type: 'ready' } })
+    await wrapper.setProps({ theme: 'dark' })
+    expect(port1.postMessage).toHaveBeenCalledWith('dark')
+    expect(wrapper.get('iframe').element).toBe(iframe.element)
   })
 
   it('忽略协议外的数据，5 秒后关闭通道并提示超时', async () => {

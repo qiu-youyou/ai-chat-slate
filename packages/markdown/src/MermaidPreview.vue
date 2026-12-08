@@ -8,7 +8,7 @@ import {
   resolvePreviewUrl,
 } from './mermaid-preview'
 
-const props = defineProps<{ source: string; url: string }>()
+const props = defineProps<{ source: string; url: string; theme?: 'light' | 'dark' }>()
 const previewUrl = computed(() => resolvePreviewUrl(props.url))
 const eligible = computed(() => previewUrl.value && canPreviewMermaid(props.source))
 
@@ -63,7 +63,9 @@ function sendSource(event: Event) {
       }
     }
     // The trusted configured page runs with an opaque origin, so use its current window and port.
-    target.postMessage({ type: MERMAID_INIT, source: props.source }, '*', [channel.port2])
+    target.postMessage({ type: MERMAID_INIT, source: props.source, theme: props.theme }, '*', [
+      channel.port2,
+    ])
   } catch {
     current?.channel?.port2.close()
     close('无法加载图示预览')
@@ -71,6 +73,10 @@ function sendSource(event: Event) {
 }
 
 watch([() => props.source, () => props.url], () => close(), { flush: 'sync' })
+watch(
+  () => props.theme,
+  (theme) => current?.channel?.port1.postMessage(theme),
+)
 onBeforeUnmount(() => close())
 </script>
 

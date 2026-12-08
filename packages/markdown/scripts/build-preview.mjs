@@ -5,7 +5,10 @@ import { build } from 'vite'
 
 const dist = new URL('../dist/', import.meta.url)
 const entry = fileURLToPath(new URL('../preview/main.ts', import.meta.url))
-const template = await readFile(new URL('../preview/mermaid-preview.html', import.meta.url), 'utf8')
+const [template, palette] = await Promise.all([
+  readFile(new URL('../preview/mermaid-preview.html', import.meta.url), 'utf8'),
+  readFile(new URL('../preview/default-palette.css', import.meta.url), 'utf8'),
+])
 
 const result = await build({
   configFile: false,
@@ -32,6 +35,7 @@ const hash = createHash('sha256').update(script).digest('base64')
 const notices = license.source.replaceAll('-->', '--&gt;').replaceAll('--!>', '--!&gt;')
 const html = template
   .replace('__SCRIPT_HASH__', hash)
+  .replace('<!-- __PREVIEW_PALETTE__ -->', () => `<style>\n${palette}</style>`)
   .replace('<!-- __PREVIEW_SCRIPT__ -->', () => `<script>${script}</script>`)
 
 await mkdir(dist, { recursive: true })
