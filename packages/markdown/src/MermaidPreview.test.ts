@@ -26,6 +26,7 @@ const wrappers: VueWrapper[] = []
 
 function mountPreview(props = { source, url }) {
   vi.stubGlobal('MessageChannel', FakeChannel)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   const wrapper = mount(MermaidPreview, { props, attachTo: document.body })
   wrappers.push(wrapper)
   return wrapper
@@ -36,6 +37,7 @@ afterEach(() => {
   FakeChannel.instances.length = 0
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 describe('MermaidPreview', () => {

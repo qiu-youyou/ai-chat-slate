@@ -4,6 +4,11 @@ export const MERMAID_MAX_BYTES = 8 * 1024
 export const MERMAID_MAX_EDGES = 100
 export const MERMAID_TIMEOUT_MS = 5000
 export const MERMAID_INIT = 'aichatslate:mermaid:init'
+export const MERMAID_ACCENT = 'aichatslate:mermaid:accent'
+
+export function isMermaidAccent(value: unknown): value is string {
+  return typeof value === 'string' && /^#[a-f\d]{6}$/i.test(value)
+}
 
 export type MermaidPreviewResult =
   { type: 'ready' } | { type: 'error'; reason: 'invalid-source' | 'invalid-diagram' }

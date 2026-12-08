@@ -2,6 +2,8 @@ import createDOMPurify from 'dompurify'
 import mermaid from 'mermaid'
 import {
   canPreviewMermaid,
+  isMermaidAccent,
+  MERMAID_ACCENT,
   MERMAID_INIT,
   MERMAID_MAX_BYTES,
   MERMAID_MAX_EDGES,
@@ -14,7 +16,26 @@ const purifier = createDOMPurify(window)
 const darkMode = matchMedia('(prefers-color-scheme: dark)')
 let renderId = 0
 
-async function render(source: unknown, dark: boolean): Promise<MermaidPreviewResult> {
+function tintAccent(accent: string, paper: string, weight: number) {
+  return (
+    '#' +
+    [1, 3, 5]
+      .map((index) => {
+        const front = Number.parseInt(accent.slice(index, index + 2), 16)
+        const back = Number.parseInt(paper.slice(index, index + 2), 16)
+        return Math.round(front * weight + back * (1 - weight))
+          .toString(16)
+          .padStart(2, '0')
+      })
+      .join('')
+  )
+}
+
+async function render(
+  source: unknown,
+  dark: boolean,
+  accentOverride?: string,
+): Promise<MermaidPreviewResult> {
   if (typeof source !== 'string' || !canPreviewMermaid(source)) {
     return { type: 'error', reason: 'invalid-source' }
   }
@@ -23,8 +44,10 @@ async function render(source: unknown, dark: boolean): Promise<MermaidPreviewRes
     const styles = getComputedStyle(document.documentElement)
     const background = styles.getPropertyValue('--paper').trim()
     const text = styles.getPropertyValue('--ink').trim()
-    const node = styles.getPropertyValue('--tint').trim()
-    const accent = styles.getPropertyValue('--accent').trim()
+    const node = accentOverride
+      ? tintAccent(accentOverride, background, dark ? 0.24 : 0.12)
+      : styles.getPropertyValue('--tint').trim()
+    const accent = accentOverride ?? styles.getPropertyValue('--accent').trim()
     const muted = styles.getPropertyValue('--muted').trim()
     const surface = styles.getPropertyValue('--code').trim()
 
@@ -95,25 +118,40 @@ function receive(event: MessageEvent<unknown>) {
   const initialTheme = 'theme' in data ? data.theme : undefined
   let theme = initialTheme === 'light' || initialTheme === 'dark' ? initialTheme : undefined
   const isDark = () => (theme === undefined ? darkMode.matches : theme === 'dark')
+  let accent = 'accent' in data && isMermaidAccent(data.accent) ? data.accent : undefined
   let dark = isDark()
-  let rendering = render(source, dark)
+  let renderedAccent = accent
+  let rendering = render(source, dark, renderedAccent)
 
-  function updateTheme() {
+  function updatePalette() {
     // Mermaid configuration is shared within this frame. Wait for the current SVG to finish.
     rendering = rendering.then((result) => {
-      if (result.type === 'error' || dark === isDark()) return result
+      if (result.type === 'error' || (dark === isDark() && renderedAccent === accent)) return result
       dark = isDark()
-      return render(source, dark)
+      renderedAccent = accent
+      return render(source, dark, renderedAccent)
     })
   }
 
   void rendering.then((result) => port.postMessage(result))
   port.onmessage = ({ data }: MessageEvent<unknown>) => {
-    if (data !== undefined && data !== 'light' && data !== 'dark') return
-    theme = data
-    updateTheme()
+    if (data === undefined || data === 'light' || data === 'dark') {
+      theme = data
+    } else if (
+      typeof data === 'object' &&
+      data !== null &&
+      'type' in data &&
+      data.type === MERMAID_ACCENT &&
+      'accent' in data &&
+      (data.accent === undefined || isMermaidAccent(data.accent))
+    ) {
+      accent = data.accent
+    } else {
+      return
+    }
+    updatePalette()
   }
-  darkMode.addEventListener('change', updateTheme)
+  darkMode.addEventListener('change', updatePalette)
 }
 
 window.addEventListener('message', receive)

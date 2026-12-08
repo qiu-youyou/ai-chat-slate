@@ -61,6 +61,8 @@ cp "$(node -p "require.resolve('@ai-chat/markdown/mermaid-preview.html')")" publ
 
 仅顶层闭合的 `mermaid` 围栏支持预览。图源上限为 8 KiB，支持 `flowchart`、`graph` 和 `sequenceDiagram`。点击「预览图示」后才请求预览页。图示在隔离 iframe 内渲染，预览失败或超时后仍能阅读和复制源码。
 
+图示默认跟随聊天主题的主色。可以设置 `--ai-chat-diagram-accent` 单独调整图示配色，图源中通过 `style`、`classDef` 或 `linkStyle` 声明的颜色优先。升级后请同步更新部署的 `mermaid-preview.html`。
+
 在 [Playground](/playground) 选择「公式和图示」，或发送「富文本」体验流式生成。公式的启用方式见 [LaTeX 公式](/components/latex-block)。
 
 ## API

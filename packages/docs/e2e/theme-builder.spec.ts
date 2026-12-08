@@ -112,3 +112,91 @@ test('窄屏可直接跳到可操作的聊天预览', async ({ page }) => {
   await expect(preview.getByText('移动端预览')).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
+
+test.describe('Mermaid 配色', () => {
+  test.beforeEach(async ({ page }) => {
+    // Keep these checks independent of the preview server's compression of the large iframe document.
+    const html = await readFile(new URL('../.vitepress/dist/mermaid-preview.html', import.meta.url))
+    await page.route('**/mermaid-preview.html', (route) =>
+      route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }),
+    )
+  })
+
+  test('已展开的 Mermaid 图示跟随主色和独立的图表强调色', async ({ page }) => {
+    await page.goto('/theme-builder')
+    await page.getByRole('button', { name: '预览图示', exact: true }).click()
+
+    const diagram = page.frameLocator('iframe[title="Mermaid 图示预览"]')
+    const node = diagram.locator('.node rect').first()
+    const edge = diagram.locator('.flowchart-link').first()
+    await expect(node).toHaveCSS('stroke', 'rgb(98, 101, 241)')
+    const path = await edge.getAttribute('d')
+
+    const search = page.getByRole('searchbox', { name: '搜索变量' })
+    await search.fill('--ai-chat-color-accent-500')
+    const primary = page.getByRole('textbox', { name: '主色', exact: true })
+    await primary.fill('#0f766e')
+    await expect(node).toHaveCSS('fill', 'rgb(226, 239, 238)')
+    await expect(edge).toHaveCSS('stroke', 'rgb(15, 118, 110)')
+    await expect(edge).toHaveAttribute('d', path!)
+
+    await search.fill('--ai-chat-diagram-accent')
+    await page.getByRole('textbox', { name: '图表强调色', exact: true }).fill('#b45309')
+    await expect(node).toHaveCSS('stroke', 'rgb(180, 83, 9)')
+    await search.fill('--ai-chat-color-accent-500')
+    await primary.fill('#7c3aed')
+    await expect(edge).toHaveCSS('stroke', 'rgb(180, 83, 9)')
+    await search.fill('--ai-chat-diagram-accent')
+    await page.getByRole('button', { name: '恢复图表强调色默认值', exact: true }).click()
+    await expect(edge).toHaveCSS('stroke', 'rgb(124, 58, 237)')
+  })
+
+  test('图源声明的 Mermaid 颜色优先于主题默认色', async ({ page }) => {
+    await page.goto('/theme-builder')
+    await page.evaluate(() => {
+      const frame = document.createElement('iframe')
+      frame.title = '显式配色图示'
+      frame.sandbox.add('allow-scripts')
+      frame.src = '/mermaid-preview.html'
+      frame.addEventListener(
+        'load',
+        () => {
+          const channel = new MessageChannel()
+          frame.contentWindow!.postMessage(
+            {
+              type: 'aichatslate:mermaid:init',
+              theme: 'light',
+              accent: '#0f766e',
+              source: [
+                'flowchart LR',
+                '  A[布艺] --> B[器皿]',
+                '  classDef featured fill:#ffeeaa,stroke:#aa5500',
+                '  class A featured',
+                '  linkStyle 0 stroke:#cc1177',
+              ].join('\n'),
+            },
+            '*',
+            [channel.port2],
+          )
+        },
+        { once: true },
+      )
+      document.body.append(frame)
+    })
+
+    const diagram = page.frameLocator('iframe[title="显式配色图示"]')
+    await expect(diagram.locator('.node.featured > rect.label-container')).toHaveCSS(
+      'fill',
+      'rgb(255, 238, 170)',
+    )
+    await expect(diagram.locator('.node.featured > rect.label-container')).toHaveCSS(
+      'stroke',
+      'rgb(170, 85, 0)',
+    )
+    await expect(diagram.locator('.node:not(.featured) > rect.label-container')).toHaveCSS(
+      'stroke',
+      'rgb(15, 118, 110)',
+    )
+    await expect(diagram.locator('.flowchart-link')).toHaveCSS('stroke', 'rgb(204, 17, 119)')
+  })
+})

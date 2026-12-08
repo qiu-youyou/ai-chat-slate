@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   canPreviewMermaid,
   isMermaidPreviewResult,
+  MERMAID_ACCENT,
   MERMAID_INIT,
   MERMAID_TIMEOUT_MS,
   resolvePreviewUrl,
@@ -15,7 +16,42 @@ const eligible = computed(() => previewUrl.value && canPreviewMermaid(props.sour
 const iframeUrl = ref('')
 const frame = ref<HTMLIFrameElement | null>(null)
 const status = ref('')
-let current: { timer: ReturnType<typeof setTimeout>; channel?: MessageChannel } | undefined
+const accentProbe = ref<HTMLElement | null>(null)
+let current:
+  | {
+      timer: ReturnType<typeof setTimeout>
+      channel?: MessageChannel
+      accent?: string
+    }
+  | undefined
+
+function readAccent() {
+  if (!accentProbe.value) return
+  const color = getComputedStyle(accentProbe.value).color
+  if (!/^(?:rgba?|color|(?:ok)?(?:lab|lch))\(/i.test(color) || color === 'rgba(0, 0, 0, 0)') return
+
+  // Resolve CSS Color 4 values to sRGB hex for Mermaid's theme variables.
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1
+  const context = canvas.getContext('2d')
+  if (!context) return
+  context.fillStyle = 'transparent'
+  context.fillStyle = color
+  context.fillRect(0, 0, 1, 1)
+  const channels = context.getImageData(0, 0, 1, 1).data
+  if (channels[3] === 0) return
+  return (
+    '#' + Array.from(channels.slice(0, 3), (value) => value.toString(16).padStart(2, '0')).join('')
+  )
+}
+
+function syncAccent() {
+  if (!current?.channel) return
+  const accent = readAccent()
+  if (current.accent === accent) return
+  current.accent = accent
+  current.channel.port1.postMessage({ type: MERMAID_ACCENT, accent })
+}
 
 function close(message = '') {
   if (current) {
@@ -52,6 +88,7 @@ function sendSource(event: Event) {
   try {
     const channel = new MessageChannel()
     request.channel = channel
+    request.accent = readAccent()
     channel.port1.onmessage = ({ data }: MessageEvent<unknown>) => {
       if (current !== request || !isMermaidPreviewResult(data)) return
       clearTimeout(request.timer)
@@ -63,9 +100,16 @@ function sendSource(event: Event) {
       }
     }
     // The trusted configured page runs with an opaque origin, so use its current window and port.
-    target.postMessage({ type: MERMAID_INIT, source: props.source, theme: props.theme }, '*', [
-      channel.port2,
-    ])
+    target.postMessage(
+      {
+        type: MERMAID_INIT,
+        source: props.source,
+        theme: props.theme,
+        ...(request.accent && { accent: request.accent }),
+      },
+      '*',
+      [channel.port2],
+    )
   } catch {
     current?.channel?.port2.close()
     close('无法加载图示预览')
@@ -97,6 +141,12 @@ onBeforeUnmount(() => close())
       :aria-busy="Boolean(status)"
       :style="{ colorScheme: theme }"
     >
+      <span
+        ref="accentProbe"
+        class="ai-mermaid-preview__accent"
+        aria-hidden="true"
+        @transitionend="syncAccent"
+      />
       <iframe
         ref="frame"
         class="ai-mermaid-preview__frame"
@@ -150,6 +200,17 @@ onBeforeUnmount(() => close())
   border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color, #e5e7eb));
   border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
   background: var(--ai-chat-diagram-bg, var(--_ai-chat-diagram-bg, Canvas));
+}
+
+.ai-mermaid-preview__accent {
+  position: absolute;
+  visibility: hidden;
+  color: var(
+    --ai-chat-diagram-accent,
+    var(--ai-chat-primary, var(--_ai-chat-diagram-accent, var(--_ai-chat-primary, transparent)))
+  );
+  /* Observe computed palette changes without polling or pushing host CSS into the frame. */
+  transition: color 1ms step-end;
 }
 
 .ai-mermaid-preview__frame {

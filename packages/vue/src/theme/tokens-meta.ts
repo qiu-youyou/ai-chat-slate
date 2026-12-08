@@ -299,6 +299,7 @@ export const tokenGroups: TokenGroup[] = [
       token('code-header-height', '代码栏高度', 'size', '44px'),
       token('code-padding', '代码区内边距', 'padding', '12px 14px'),
       token('code-font-family', '代码字体', 'font', 'var(--ai-chat-font-mono)'),
+      token('diagram-accent', '图表强调色', 'color', 'var(--ai-chat-primary)'),
       token('diagram-bg', '图表背景', 'color', 'var(--ai-chat-color-bg-primary)'),
     ],
   },

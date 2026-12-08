@@ -204,6 +204,7 @@
     --_ai-chat-code-header-height: 44px;
     --_ai-chat-code-padding: 12px 14px;
     --_ai-chat-code-font-family: var(--ai-chat-font-mono);
+    --_ai-chat-diagram-accent: var(--ai-chat-primary, var(--_ai-chat-primary));
     --_ai-chat-diagram-bg: var(--ai-chat-color-bg-primary, var(--_ai-chat-color-bg-primary));
   }
 }
