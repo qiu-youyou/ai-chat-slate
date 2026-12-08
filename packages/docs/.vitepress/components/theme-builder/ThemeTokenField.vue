@@ -23,10 +23,15 @@ const pickerValue = computed(() => {
   return '#6265f1'
 })
 const pixels = computed(() => /^(\d+(?:\.\d+)?)px$/.exec(props.value ?? props.resolved)?.[1])
+const isBreakpoint = computed(() => props.token.type === 'breakpoint')
 const hasSlider = computed(
-  () => pixels.value !== undefined && /radius|font-size|avatar-size/.test(props.token.key),
+  () =>
+    pixels.value !== undefined &&
+    (isBreakpoint.value || /radius|font-size|avatar-size/.test(props.token.key)),
 )
-const sliderMax = computed(() => Math.max(48, Number(pixels.value)))
+const sliderMax = computed(() =>
+  Math.max(isBreakpoint.value ? Number.parseInt(baseline.value, 10) * 2 : 48, Number(pixels.value)),
+)
 
 function reset() {
   invalid.value = false
@@ -95,7 +100,7 @@ watch(
         v-if="hasSlider"
         class="token-field__slider"
         type="range"
-        min="0"
+        :min="isBreakpoint ? 1 : 0"
         :max="sliderMax"
         :value="pixels"
         :aria-label="`${token.label}滑块`"

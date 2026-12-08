@@ -18,6 +18,8 @@ const lightScope = ":root:not([data-theme='dark']), [data-theme='light']"
 const darkScope = "[data-theme='dark']"
 
 export function validTokenValue(token: ThemeToken, value: string) {
+  if (token.type === 'breakpoint') return /^[1-9]\d{0,4}px$/.test(value)
+  if (token.type === 'duration' && !/^(?:\d+(?:\.\d+)?|\.\d+)(?:ms|s)$/.test(value)) return false
   return (
     value.length <= 500 &&
     !/^(?:initial|inherit|unset|revert(?:-layer)?)$/i.test(value) &&

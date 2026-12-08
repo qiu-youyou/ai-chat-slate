@@ -58,7 +58,13 @@ defineExpose({ focus })
   flex-direction: column;
   min-height: 100%;
   width: min(
-    calc(100% - var(--ai-chat-conversation-inset, var(--_ai-chat-conversation-inset))),
+    calc(
+      100% -
+        var(
+          --ai-chat-conversation-inset,
+          var(--_ai-chat-responsive-inset, var(--_ai-chat-conversation-inset))
+        )
+    ),
     var(--ai-chat-content-width, var(--_ai-chat-content-width))
   );
   margin: 0 auto;

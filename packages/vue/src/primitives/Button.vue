@@ -40,6 +40,10 @@ const emit = defineEmits<{
   font: inherit;
   font-size: 14px;
   cursor: pointer;
+  transition:
+    filter var(--ai-chat-duration-fast, 0.12s) var(--ai-chat-easing, ease),
+    color var(--ai-chat-duration-fast, 0.12s) var(--ai-chat-easing, ease),
+    background-color var(--ai-chat-duration-fast, 0.12s) var(--ai-chat-easing, ease);
 }
 
 .ai-button--primary {
@@ -65,5 +69,10 @@ const emit = defineEmits<{
 .ai-button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-button {
+    transition: none;
+  }
 }
 </style>

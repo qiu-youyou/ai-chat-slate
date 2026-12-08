@@ -116,6 +116,57 @@ test('按令牌层级分组，展开后可同时使用数值框和滑块', async
   await expect(page.getByRole('textbox', { name: '对话背景', exact: true })).toBeVisible()
 })
 
+test('动画、响应式断点和状态色在真实预览中生效', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/theme-builder')
+  const preview = page.locator('.theme-preview')
+  const search = page.getByRole('searchbox', { name: '搜索变量' })
+  await expect(preview).toHaveAttribute('data-ai-chat-size', 'md')
+
+  await search.fill('--ai-chat-breakpoint-lg')
+  await page.getByRole('textbox', { name: 'lg 起始宽度', exact: true }).fill('800px')
+  await expect(preview).toHaveAttribute('data-ai-chat-size', 'lg')
+  await page.getByLabel('预览宽度').selectOption('sm')
+  await expect(preview).toHaveCSS('width', '480px')
+  await expect(preview).toHaveAttribute('data-ai-chat-size', 'sm')
+  await expect(preview.locator('article.ai-message--assistant')).toHaveAttribute(
+    'data-layout',
+    'stacked',
+  )
+
+  await search.fill('原始·动画')
+  await page.getByRole('textbox', { name: '动画 快', exact: true }).fill('0.3s')
+  await page.getByRole('textbox', { name: '动画 常规', exact: true }).fill('0.8s')
+  await page.getByRole('textbox', { name: '缓动函数', exact: true }).fill('linear')
+  const motion = page.getByRole('button', { name: '预览动画', exact: true })
+  await motion.click()
+  await expect(motion).toHaveAttribute('aria-pressed', 'true')
+  await expect(motion.locator('i')).toHaveCSS('transition-duration', '0.8s')
+  await expect(preview.getByRole('button', { name: '清空' })).toHaveCSS(
+    'transition-duration',
+    '0.3s, 0.3s, 0.3s',
+  )
+  await expect(motion.locator('i')).toHaveCSS('transition-timing-function', 'linear')
+
+  await search.fill('--ai-chat-color-error')
+  await page.getByRole('textbox', { name: '错误色', exact: true }).fill('#7c3aed')
+  await expect(preview.getByText('错误', { exact: true })).toHaveCSS('color', 'rgb(124, 58, 237)')
+  await page.getByRole('button', { name: '查看 CSS', exact: true }).click()
+  const css = await page.getByRole('textbox', { name: '主题 CSS 源码' }).inputValue()
+  expect(css).toContain('--ai-chat-breakpoint-lg: 800px;')
+  expect(css).toContain('--ai-chat-duration-normal: 0.8s;')
+  expect(css).toContain('--ai-chat-color-error: #7c3aed;')
+
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: '恢复默认', exact: true }).click()
+  await page.getByLabel('预览宽度').selectOption('auto')
+  await expect(preview).toHaveAttribute('data-ai-chat-size', 'md')
+  await page.addStyleTag({ content: css })
+  await expect(preview).toHaveAttribute('data-ai-chat-size', 'lg')
+  await expect(motion.locator('i')).toHaveCSS('transition-duration', '0.8s')
+  await expect(preview.getByText('错误', { exact: true })).toHaveCSS('color', 'rgb(124, 58, 237)')
+})
+
 test('窄屏可直接跳到可操作的聊天预览', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/theme-builder')

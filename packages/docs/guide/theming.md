@@ -53,6 +53,12 @@ setTheme('system')
 </script>
 ```
 
+## 动画、断点和状态色
+
+- `--ai-chat-duration-fast` 和 `--ai-chat-duration-normal` 分别控制按钮交互和对话外观切换过渡，`--ai-chat-easing` 控制缓动。浏览器的减少动态效果设置优先。
+- `--ai-chat-breakpoint-sm`、`-md`、`-lg`、`-xl` 是从小到大排列的起始宽度，默认是 480、640、1024、1280px。挂载后的 `Conversation` 根据自身宽度应用尺寸档位，配置器可以切换预览宽度。断点应按顺序递增。
+- `StatusBadge` 的 `tone` 可选 `error`、`warning` 或 `success`，分别使用 `--ai-chat-color-error`、`--ai-chat-color-warning` 和 `--ai-chat-color-success`。
+
 ## 手动覆盖变量
 
 <DemoContainer style="--ai-chat-primary: #0f766e; --ai-chat-button-radius: 999px">
