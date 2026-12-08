@@ -1,0 +1,55 @@
+.composer__hint {
+  margin-top: 7px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+.composer__hint kbd {
+  font-weight: 650;
+}
+.composer-area {
+  min-width: 0;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+.composer-align {
+  width: min(calc(100% - var(--editor-inset)), var(--measure));
+  margin: 0 auto;
+}
+.attach {
+  padding: 0;
+}
+.model-short {
+  display: none;
+}
+.error {
+  padding: 0 2px 8px;
+  color: var(--error);
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .composer__hint .keyboard-hint {
+    display: none;
+  }
+  .composer-align :deep(.ai-prompt-input) {
+    padding: 7px;
+  }
+  .composer-align :deep(.ai-prompt-input__tools),
+  .composer-align :deep(.ai-prompt-input__footer) {
+    gap: 3px;
+  }
+  .composer-align :deep(.ai-prompt-input__button) {
+    gap: 4px;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 390px) {
+  .model-name,
+  .composer-align :deep(.chevron) {
+    display: none;
+  }
+  .model-short {
+    display: inline;
+  }
+}

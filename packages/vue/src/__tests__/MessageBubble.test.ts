@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { Message } from '@aichatslate/core'
-import MessageBubble from '../MessageBubble.vue'
+import { MessageBubble } from '../index'
 
 function makeMessage(role: Message['role'], content: string): Message {
   return { id: 'm1', role, content, createdAt: new Date() }
@@ -12,6 +12,7 @@ describe('MessageBubble', () => {
   it('根据 role 应用样式类', () => {
     const user = mount(MessageBubble, { props: { message: makeMessage('user', 'hi') } })
     expect(user.find('.ai-bubble--user').exists()).toBe(true)
+    expect(user.element.tagName).toBe('DIV')
 
     const assistant = mount(MessageBubble, { props: { message: makeMessage('assistant', 'hi') } })
     expect(assistant.find('.ai-bubble--assistant').exists()).toBe(true)

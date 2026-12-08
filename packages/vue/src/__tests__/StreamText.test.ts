@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import StreamText from '../StreamText.vue'
+import { StreamText } from '../index'
 
 describe('StreamText', () => {
   it('渲染流式文本内容', () => {

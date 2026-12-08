@@ -352,13 +352,18 @@ describe('useChat 与 AbortSignal 协作', () => {
     const waiting = new Promise<void>((resolve) => {
       release = resolve
     })
+    const onClosed = vi.fn()
     const onResponse = vi.fn()
     const onFinish = vi.fn()
     const chat = useChat(
       {
         async *sendMessage() {
-          await waiting
-          yield { type: 'text', content: 'late' }
+          try {
+            await waiting
+            yield { type: 'text', content: 'late' }
+          } finally {
+            onClosed()
+          }
         },
       },
       { onResponse, onFinish },
@@ -366,8 +371,10 @@ describe('useChat 与 AbortSignal 协作', () => {
 
     const pending = chat.send('q')
     chat.clear()
-    release()
+    expect(chat.isStreaming.value).toBe(false)
     await pending
+    release()
+    await vi.waitFor(() => expect(onClosed).toHaveBeenCalledOnce())
 
     expect(chat.messages.value).toEqual([])
     expect(onResponse).not.toHaveBeenCalled()
@@ -401,10 +408,74 @@ describe('useChat 与 AbortSignal 协作', () => {
     // signal 立即置位，requestId 透传给 adapter.abort
     expect(received!.signal?.aborted).toBe(true)
     expect(abortCalls).toEqual([received!.requestId])
-    // 已知边界：不响应 signal 的挂起请求无法被强制终止（故意的，不做强杀）
-    expect(chat.isStreaming.value).toBe(true)
-    // pending 永不 resolve，不 await（避免挂死测试）
-    void pending
+    expect(chat.isStreaming.value).toBe(false)
+    await pending
+    expect(chat.messages.value[1]!.content).toBe('a')
+  })
+
+  it.each(['迟到的片段', '迟到的异常'] as const)('停止后可立即重新发送，且忽略%s', async (late) => {
+    let releaseFirst!: () => void
+    const firstWaiting = new Promise<void>((resolve) => {
+      releaseFirst = resolve
+    })
+    let releaseSecond!: () => void
+    const secondWaiting = new Promise<void>((resolve) => {
+      releaseSecond = resolve
+    })
+    const firstClosed = vi.fn()
+    const onResponse = vi.fn()
+    const onError = vi.fn()
+    const onFinish = vi.fn()
+    const chat = useChat(
+      {
+        async *sendMessage({ messages }) {
+          if (messages.at(-1)?.content === 'first') {
+            try {
+              await firstWaiting
+              if (late === '迟到的异常') throw new Error(late)
+              yield { type: 'text', content: late }
+            } finally {
+              firstClosed()
+            }
+            return
+          }
+          yield { type: 'text', content: 'new' }
+          await secondWaiting
+          yield { type: 'text', content: ' reply' }
+          yield { type: 'done', finishReason: 'stop' }
+        },
+      },
+      { onResponse, onError, onFinish },
+    )
+
+    const first = chat.send('first')
+    chat.abort()
+    const second = chat.send('second')
+    try {
+      expect(chat.messages.value.map((message) => message.content)).toEqual(['first', 'second'])
+      await first
+      expect(firstClosed).not.toHaveBeenCalled()
+      releaseFirst()
+      await vi.waitFor(() => expect(firstClosed).toHaveBeenCalledOnce())
+      expect(chat.isStreaming.value).toBe(true)
+      expect(chat.messages.value.map((message) => message.content)).toEqual([
+        'first',
+        'second',
+        'new',
+      ])
+      expect(chat.error.value).toBeNull()
+      expect(onError).not.toHaveBeenCalled()
+      expect(onFinish).not.toHaveBeenCalled()
+    } finally {
+      releaseFirst()
+      releaseSecond()
+      await second
+    }
+
+    expect(chat.messages.value.at(-1)?.content).toBe('new reply')
+    expect(onResponse.mock.calls.map(([chunk]) => chunk.content)).toEqual(['new', ' reply'])
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith({ finishReason: 'stop' })
+    expect(chat.isStreaming.value).toBe(false)
   })
 
   it('响应 signal 的 adapter 中止后保留已收到的内容', async () => {

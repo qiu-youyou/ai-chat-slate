@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 import { mount } from '@vue/test-utils'
-import ChatWindow from '../ChatWindow.vue'
+import { ChatWindow } from '../index'
 
 describe('ChatWindow', () => {
   it('渲染默认插槽与 footer 插槽', () => {

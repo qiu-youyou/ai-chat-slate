@@ -1,10 +1,12 @@
 import { h, nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import Conversation from '../Conversation.vue'
-import ConversationContent from '../ConversationContent.vue'
-import ConversationEmpty from '../ConversationEmpty.vue'
-import ConversationScrollBtn from '../ConversationScrollBtn.vue'
+import {
+  Conversation,
+  ConversationContent,
+  ConversationEmpty,
+  ConversationScrollBtn,
+} from '../index'
 
 describe('Conversation', () => {
   it('预载时留在顶部，跟随底部，上翻后保留位置并允许回到底部', async () => {

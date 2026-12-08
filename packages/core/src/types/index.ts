@@ -158,7 +158,9 @@ export interface ChatState {
   messages: Ref<Message[]>
   isStreaming: Ref<boolean>
   error: Ref<ChatError | null>
+  /** 等待当前请求完成或在本地取消 */
   send: (content: string, attachments?: Attachment[]) => Promise<void>
+  /** 立即结束本地流式状态，并尽力取消适配器请求 */
   abort: () => void
   clear: () => void
   /** 适配器支持历史查询时可用，默认使用 ChatOptions.conversationId */

@@ -1,6 +1,6 @@
-import type { ChatAdapter, SendMessageOptions, StreamChunk } from '../types'
-import { createAbortError } from '../utils/errors'
-import { sleepInterruptible } from '../utils/sleep'
+import type { ChatAdapter, SendMessageOptions, StreamChunk } from '../types/index.js'
+import { createAbortError } from '../utils/errors.js'
+import { sleepInterruptible } from '../utils/sleep.js'
 
 export interface MockAdapterOptions {
   /** 模拟回复的完整内容 */

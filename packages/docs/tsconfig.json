@@ -10,6 +10,12 @@
   "vueCompilerOptions": {
     "vitePressExtensions": [".md"]
   },
-  "include": [".vitepress/**/*.ts", ".vitepress/**/*.vue", "**/*.md"],
+  "include": [
+    ".vitepress/**/*.ts",
+    ".vitepress/**/*.vue",
+    "**/*.md",
+    "e2e/**/*.ts",
+    "playwright.config.ts"
+  ],
   "exclude": [".vitepress/cache", ".vitepress/dist", "node_modules"]
 }

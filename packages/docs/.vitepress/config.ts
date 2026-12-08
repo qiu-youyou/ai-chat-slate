@@ -18,6 +18,10 @@ const repository = 'https://github.com/qiu-youyou/ai-chat-slate'
  */
 const srcAliases = [
   { find: /^@aichatslate\/markdown\/math\.css$/, replacement: mathCss },
+  {
+    find: /^@aichatslate\/vue\/style\.css$/,
+    replacement: `${packagesDir}vue/src/styles/tokens.css`,
+  },
   { find: /^@aichatslate\/core$/, replacement: `${packagesDir}core/src/index.ts` },
   { find: /^@aichatslate\/vue$/, replacement: `${packagesDir}vue/src/index.ts` },
   { find: /^@aichatslate\/markdown$/, replacement: `${packagesDir}markdown/src/index.ts` },

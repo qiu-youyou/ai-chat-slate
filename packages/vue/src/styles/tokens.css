@@ -1,0 +1,54 @@
+:root,
+:host {
+  /* Keep default values separate so public theme variables inherit from the host. */
+  --_ai-chat-bg: #fff;
+  --_ai-chat-text-color: #1f2328;
+  --_ai-chat-muted-color: #6b7280;
+  --_ai-chat-border-color: #e5e7eb;
+  --_ai-chat-primary: #6265f1;
+  --_ai-chat-on-accent: #fff;
+  --_ai-chat-hover-bg: rgba(128, 128, 128, 0.15);
+  --_ai-chat-active-bg: #eef2ff;
+  --_ai-chat-radius: 12px;
+  --_ai-chat-gap: 12px;
+
+  --_ai-chat-button-radius: 8px;
+
+  --_ai-chat-content-width: 744px;
+  --_ai-chat-conversation-gutter: stable both-edges;
+  --_ai-chat-conversation-inset: 48px;
+
+  --_ai-chat-avatar-bg: var(--_ai-chat-primary);
+  --_ai-chat-avatar-text-color: var(--_ai-chat-on-accent);
+  --_ai-chat-message-avatar-size: 36px;
+  --_ai-chat-user-message-width: 596px;
+  --_ai-chat-bubble-bg: #f3f4f6;
+  --_ai-chat-bubble-radius: var(--_ai-chat-radius);
+  --_ai-chat-user-bubble-bg: var(--_ai-chat-primary);
+  --_ai-chat-user-bubble-text-color: var(--_ai-chat-on-accent);
+  --_ai-chat-message-user-bg: #edf3ff;
+  --_ai-chat-message-user-text-color: #203b67;
+  --_ai-chat-user-bubble-border-color: #dbeafe;
+  --_ai-chat-user-bubble-radius: 17px 17px 5px 17px;
+  --_ai-chat-system-bubble-bg: #f9fafb;
+  --_ai-chat-system-text-color: var(--_ai-chat-muted-color);
+
+  --_ai-chat-input-bg: var(--_ai-chat-system-bubble-bg);
+  --_ai-chat-input-border-color: #ced8e8;
+  --_ai-chat-input-radius: var(--_ai-chat-radius);
+  --_ai-chat-prompt-input-radius: 19px;
+  --_ai-chat-input-shadow: 0 0 transparent;
+  --_ai-chat-input-focus-bg: var(--_ai-chat-message-user-bg);
+  --_ai-chat-textarea-min-height: 46px;
+  --_ai-chat-textarea-font-size: 16px;
+  --_ai-chat-send-radius: var(--_ai-chat-radius);
+  --_ai-chat-send-bg: #2858d6;
+  --_ai-chat-send-hover-bg: #2049b9;
+  --_ai-chat-send-disabled-bg: var(--_ai-chat-border-color);
+  --_ai-chat-send-disabled-color: var(--_ai-chat-muted-color);
+
+  --_ai-chat-attachment-bg: #f5f7fb;
+  --_ai-chat-attachment-color: #43358f;
+  --_ai-chat-tool-bg: #f0f4fa;
+  --_ai-chat-tool-header-height: 44px;
+}

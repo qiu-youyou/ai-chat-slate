@@ -2,16 +2,18 @@ import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import { describe, expect, it } from 'vitest'
 import type { Attachment, ToolCall as ToolCallData } from '@aichatslate/core'
-import Message from '../Message.vue'
-import MessageContent from '../MessageContent.vue'
-import MessageActions from '../MessageActions.vue'
-import MessageAction from '../MessageAction.vue'
-import MessageAttachments from '../MessageAttachments.vue'
-import ToolCall from '../ToolCall.vue'
-import ToolCallHeader from '../ToolCallHeader.vue'
-import ToolCallContent from '../ToolCallContent.vue'
-import ToolCallInput from '../ToolCallInput.vue'
-import ToolCallOutput from '../ToolCallOutput.vue'
+import {
+  Message,
+  MessageContent,
+  MessageActions,
+  MessageAction,
+  MessageAttachments,
+  ToolCall,
+  ToolCallHeader,
+  ToolCallContent,
+  ToolCallInput,
+  ToolCallOutput,
+} from '../index'
 
 describe('消息和附件', () => {
   it('继承角色布局并渲染有名称和状态的操作', async () => {

@@ -9,8 +9,15 @@ import type {
   Message,
   ResponseChunk,
   StreamChunk,
-} from '../types'
-import { generateId } from '../utils/id'
+} from '../types/index.js'
+import { generateId } from '../utils/id.js'
+
+interface ChatRequest {
+  id: string
+  controller: AbortController
+  resolveCancellation: () => void
+  stream?: AsyncGenerator<StreamChunk>
+}
 
 /**
  * 聊天逻辑 composable：管理消息列表、流式状态、错误与中止。
@@ -23,13 +30,32 @@ export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatSt
   const isStreaming = ref(false)
   const error = ref<ChatError | null>(null)
 
-  let activeController: AbortController | null = null
-  let activeStream: AsyncGenerator<StreamChunk> | null = null
-  let activeRequestId = ''
+  let activeRequest: ChatRequest | undefined
 
-  /** 发送一条用户消息并等待整轮流式响应完成 */
+  function isCurrent(request: ChatRequest): boolean {
+    return activeRequest === request && !request.controller.signal.aborted
+  }
+
+  function release(request: ChatRequest): void {
+    if (activeRequest !== request) return
+    activeRequest = undefined
+    isStreaming.value = false
+  }
+
+  /** 发送一条用户消息，等待流式响应完成或本地取消 */
   async function send(content: string, attachments?: Attachment[]): Promise<void> {
-    if (isStreaming.value) return
+    if (activeRequest) return
+
+    let resolveCancellation!: () => void
+    const cancellation = new Promise<void>((resolve) => {
+      resolveCancellation = resolve
+    })
+    const request: ChatRequest = {
+      id: generateId('request'),
+      controller: new AbortController(),
+      resolveCancellation,
+    }
+    activeRequest = request
 
     const userMessage: Message = {
       id: generateId('user'),
@@ -41,44 +67,45 @@ export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatSt
       userMessage.attachments = [...attachments]
     }
     messages.value.push(userMessage)
+    if (!isCurrent(request)) return
 
-    await runConversation()
+    isStreaming.value = true
+    if (!isCurrent(request)) return
+    error.value = null
+    await Promise.race([runConversation(request), cancellation])
   }
 
-  /** 中止当前流式请求：中止信号 + 尽力关闭 generator + 通知 adapter */
-  function abort(): void {
-    if (!activeController || activeController.signal.aborted) return
-    activeController.abort()
-
-    const stream = activeStream
-    if (stream) {
-      void stream.return(undefined).catch(() => {})
+  function closeStream(stream: ChatRequest['stream']): void {
+    try {
+      void stream?.return(undefined).catch(() => {})
+    } catch {
+      // 关闭流失败不影响本地取消。
     }
-    if (activeRequestId) {
-      // 本地已发出中止信号，远端取消失败不计入对话错误
+  }
+
+  function cancel(clearMessages: boolean): void {
+    const request = activeRequest
+    const shouldCancel = request !== undefined && isCurrent(request)
+    if (shouldCancel) {
+      request.controller.abort()
+      request.resolveCancellation()
+      closeStream(request.stream)
       try {
-        void Promise.resolve(adapter.abort?.(activeRequestId)).catch(() => {})
+        void Promise.resolve(adapter.abort?.(request.id)).catch(() => {})
       } catch {
-        // 同步抛错的适配器走同样的取消策略
+        // 远端取消失败不计入对话错误。
       }
     }
+    if (clearMessages) {
+      messages.value = []
+      error.value = null
+    }
+    if (shouldCancel) release(request)
   }
 
-  /** 清空消息与错误（若正在流式响应，先中止） */
-  function clear(): void {
-    if (isStreaming.value) abort()
-    messages.value = []
-    error.value = null
-  }
+  async function runConversation(request: ChatRequest): Promise<void> {
+    if (!isCurrent(request)) return
 
-  async function runConversation(): Promise<void> {
-    const controller = new AbortController()
-    activeController = controller
-    activeRequestId = generateId('request')
-    isStreaming.value = true
-    error.value = null
-
-    // assistant 消息在收到第一个 chunk 时才加入列表，避免空占位
     const assistant = reactive<Message>({
       id: generateId('assistant'),
       role: 'assistant',
@@ -86,12 +113,6 @@ export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatSt
       createdAt: new Date(),
     })
     let assistantAdded = false
-    const upsertAssistant = () => {
-      if (!assistantAdded) {
-        messages.value.push(assistant)
-        assistantAdded = true
-      }
-    }
 
     const history = options.maxHistory
       ? messages.value.slice(-options.maxHistory)
@@ -102,18 +123,22 @@ export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatSt
       const { conversationId, model, temperature, maxTokens } = options
       const stream = adapter.sendMessage({
         messages: history,
-        requestId: activeRequestId,
-        signal: controller.signal,
+        requestId: request.id,
+        signal: request.controller.signal,
         ...(conversationId !== undefined && { conversationId }),
         ...(model !== undefined && { model }),
         ...(temperature !== undefined && { temperature }),
         ...(maxTokens !== undefined && { maxTokens }),
       })
-      activeStream = stream
+      if (!isCurrent(request)) {
+        closeStream(stream)
+        return
+      }
+      request.stream = stream
 
       let info: FinishInfo = {}
       for await (const chunk of stream) {
-        if (controller.signal.aborted) break
+        if (!isCurrent(request)) break
         if (chunk.type === 'done') {
           const { finishReason, usage, metadata } = chunk
           info = {
@@ -131,32 +156,34 @@ export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatSt
             ...(metadata !== undefined && { metadata }),
           })
         }
-        applyChunk(chunk, assistant, upsertAssistant)
-        options.onResponse?.(chunk)
+        applyChunk(chunk, assistant)
+        if (!assistantAdded && (assistant.content !== '' || assistant.metadata)) {
+          assistantAdded = true
+          messages.value.push(assistant)
+        }
+        if (isCurrent(request)) options.onResponse?.(chunk)
       }
-      if (!controller.signal.aborted) finish = info
+      if (isCurrent(request)) finish = info
     } catch (err) {
-      const normalized = err instanceof Error ? err : new Error(String(err))
-      // 用户主动中止不算错误
-      if (!controller.signal.aborted) {
+      if (isCurrent(request)) {
+        const normalized = err instanceof Error ? err : new Error(String(err))
         error.value = normalized
-        options.onError?.(normalized)
+        if (isCurrent(request)) options.onError?.(normalized)
       }
     } finally {
-      // 中止且没有任何输出时，移除空的 assistant 占位
-      if (assistantAdded && assistant.content === '' && !assistant.metadata) {
-        const index = messages.value.indexOf(assistant)
-        if (index !== -1) messages.value.splice(index, 1)
-      }
-      activeController = null
-      activeStream = null
-      activeRequestId = ''
-      isStreaming.value = false
+      release(request)
     }
     if (finish) options.onFinish?.(finish)
   }
 
-  const chat: ChatState = { messages, isStreaming, error, send, abort, clear }
+  const chat: ChatState = {
+    messages,
+    isStreaming,
+    error,
+    send,
+    abort: () => cancel(false),
+    clear: () => cancel(true),
+  }
   if (adapter.getHistory) {
     const getHistory = adapter.getHistory.bind(adapter)
     chat.getHistory = (historyOptions = {}) => {
@@ -170,8 +197,7 @@ export function useChat(adapter: ChatAdapter, options: ChatOptions = {}): ChatSt
 }
 
 /** 将一个流式 chunk 应用到 assistant 消息上 */
-function applyChunk(chunk: ResponseChunk, assistant: Message, upsert: () => void): void {
-  upsert()
+function applyChunk(chunk: ResponseChunk, assistant: Message): void {
   switch (chunk.type) {
     case 'text':
       assistant.content += chunk.content

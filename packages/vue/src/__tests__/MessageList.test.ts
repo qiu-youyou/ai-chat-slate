@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { h, nextTick, reactive } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { Message } from '@aichatslate/core'
-import MessageList from '../MessageList.vue'
+import { MessageList } from '../index'
 
 const messages: Message[] = [
   { id: '1', role: 'user', content: 'hello', createdAt: new Date() },

@@ -2,10 +2,7 @@ import { h, ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import type { Attachment } from '@aichatslate/core'
-import PromptInput from '../PromptInput.vue'
-import PromptInputTextarea from '../PromptInputTextarea.vue'
-import PromptInputSubmit from '../PromptInputSubmit.vue'
-import PromptInputButton from '../PromptInputButton.vue'
+import { PromptInput, PromptInputTextarea, PromptInputSubmit, PromptInputButton } from '../index'
 
 const file: Attachment = {
   type: 'file',
@@ -49,6 +46,7 @@ describe('PromptInput', () => {
   it('只提交有效文本，保留同一轮附件并清空草稿', async () => {
     const { wrapper, draft, send, input } = mountPrompt()
     expect(wrapper.get('.ai-prompt-input__button').attributes('type')).toBe('button')
+    expect(wrapper.get('.ai-prompt-input__submit').attributes('type')).toBe('submit')
     expect(input.attributes('style')).toContain('max-height: 90px')
     await input.setValue('  ')
     await wrapper.get('form').trigger('submit')

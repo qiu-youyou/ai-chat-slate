@@ -11,6 +11,7 @@ import {
 import { CodeBlock, MarkdownRenderer } from '@aichatslate/markdown'
 import DemoContainer from '../components/DemoContainer.vue'
 import DocsLayout from './DocsLayout.vue'
+import '@aichatslate/vue/style.css'
 import './style.css'
 
 const components = {

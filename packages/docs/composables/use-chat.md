@@ -75,4 +75,4 @@ onUnmounted(abort)
 | `clear`       | `() => void`                                                     | 中止当前流并清空消息和错误                             |
 | `getHistory`  | `(options?: HistoryOptions) => Promise<Message[]>`               | 适配器实现历史查询时可用，返回结果由调用方决定如何加载 |
 
-收到首个增量后才插入助手消息。主动取消保留当时收到的内容，错误和取消均跳过 `onFinish`。
+收到首个增量后才插入助手消息。主动取消保留当时收到的内容，并立即恢复发送。错误和取消均跳过 `onFinish`。

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import InputArea from '../InputArea.vue'
+import { InputArea } from '../index'
 
 function mountArea(props: Record<string, unknown> = {}) {
   return mount(InputArea, { props })
@@ -42,8 +42,11 @@ describe('InputArea', () => {
 
   it('点击发送按钮发送', async () => {
     const wrapper = mountArea()
+    expect(wrapper.element.tagName).toBe('DIV')
     await wrapper.find('textarea').setValue('hello')
-    await wrapper.find('.ai-input-area__send').trigger('click')
+    const send = wrapper.get('.ai-input-area__send')
+    expect(send.attributes('type')).toBe('button')
+    await send.trigger('click')
     expect(wrapper.emitted('send')).toEqual([['hello']])
   })
 

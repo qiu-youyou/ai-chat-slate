@@ -1,4 +1,4 @@
-import { createAbortError } from './errors'
+import { createAbortError } from './errors.js'
 
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))

@@ -1,0 +1,101 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import PromptInputTextarea from './PromptInputTextarea.vue'
+import PromptInputSubmit from './PromptInputSubmit.vue'
+import { providePromptInput } from './promptInputContext'
+
+const props = withDefaults(defineProps<{ disabled?: boolean; placeholder?: string }>(), {
+  disabled: false,
+  placeholder: '输入消息，Enter 发送，Shift+Enter 换行',
+})
+const emit = defineEmits<{ send: [content: string]; abort: [] }>()
+const draft = ref('')
+const disabled = computed(() => props.disabled)
+const { submit } = providePromptInput(
+  { draft, streaming: disabled, disabled, submission: 'manual' },
+  (text) => emit('send', text),
+  () => emit('abort'),
+)
+</script>
+
+<template>
+  <div
+    class="ai-prompt-input ai-prompt-input--legacy ai-input-area"
+    :class="{ 'ai-input-area--disabled': disabled }"
+    @submit.prevent="submit"
+  >
+    <div v-if="$slots.prepend" class="ai-input-area__prepend"><slot name="prepend" /></div>
+    <PromptInputTextarea
+      class="ai-input-area__textarea"
+      :placeholder="placeholder"
+      :max-height="200"
+    />
+    <PromptInputSubmit />
+  </div>
+</template>
+
+<style scoped>
+.ai-input-area {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: var(--ai-chat-input-bg, var(--_ai-chat-input-bg));
+  border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color));
+  border-radius: var(--ai-chat-input-radius, var(--_ai-chat-input-radius));
+  padding: 8px;
+}
+
+.ai-input-area__prepend {
+  align-self: center;
+  display: flex;
+  gap: 8px;
+}
+
+:deep(.ai-input-area__textarea) {
+  flex: 1 1 auto;
+  min-height: 40px;
+  max-height: 200px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ai-chat-text-color, var(--_ai-chat-text-color));
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+}
+
+:deep(.ai-input-area__textarea):focus-visible {
+  outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary));
+  outline-offset: -1px;
+  border-radius: 8px;
+}
+
+:deep(.ai-input-area__send),
+:deep(.ai-input-area__stop) {
+  flex-shrink: 0;
+  min-width: 64px;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+:deep(.ai-input-area__send) {
+  color: var(--ai-chat-send-text-color, var(--_ai-chat-on-accent));
+  background: var(--ai-chat-primary, var(--_ai-chat-primary));
+}
+
+:deep(.ai-input-area__send):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:deep(.ai-input-area__stop) {
+  color: var(--ai-chat-text-color, var(--_ai-chat-text-color));
+  background: var(--ai-chat-border-color, var(--_ai-chat-border-color));
+}
+</style>

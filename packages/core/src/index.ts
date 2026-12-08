@@ -1,4 +1,4 @@
-export * from './types'
-export { useChat } from './composables/useChat'
-export { createMockAdapter } from './adapter/mockAdapter'
-export type { MockAdapterOptions } from './adapter/mockAdapter'
+export * from './types/index.js'
+export { useChat } from './composables/useChat.js'
+export { createMockAdapter } from './adapter/mockAdapter.js'
+export type { MockAdapterOptions } from './adapter/mockAdapter.js'
