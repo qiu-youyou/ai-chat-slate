@@ -110,8 +110,6 @@ packages/<pkg>/package.json
 
 ## 与 Codex 共享项目配置
 
-Claude Code 负责拆任务、审阅和集成。Codex 从 `AGENTS.md` 读取本文件和规则索引，在独立 worktree 内执行分配的任务。
-
 - 新增技能放到 `.claude/skills/<名称>/SKILL.md`，用 YAML frontmatter 声明 `name` 和 `description`。脚本和参考资料放在同一技能目录。
 - 新增规则放到 `.claude/rules/`。用 YAML frontmatter 的 `paths` 列表限定作用范围。修改规则正文或已有技能内容后，两端直接读取源文件。
 - 项目会话 hook 配置在 `.claude/settings.json`。共享脚本放在 `.claude/hooks/`，按需为 Codex 增加适配入口。各客户端的权限按需配置。
