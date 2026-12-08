@@ -106,3 +106,41 @@ packages/<pkg>/package.json
 - 单元测试用 Vitest，放在对应模块的 `.test.ts` 文件旁
 - 组件测试用 `@vue/test-utils`
 - `pnpm test` 从根目录跑所有包的测试
+
+## 与 Codex 共享项目配置
+
+Claude Code 负责拆任务、审阅和集成。Codex 从 `AGENTS.md` 读取本文件和规则索引，在独立 worktree 内执行分配的任务。
+
+- 新增技能放到 `.claude/skills/<名称>/SKILL.md`，用 YAML frontmatter 声明 `name` 和 `description`。脚本和参考资料放在同一技能目录。
+- 新增规则放到 `.claude/rules/`。用 YAML frontmatter 的 `paths` 列表限定作用范围。修改规则正文或已有技能内容后，两端直接读取源文件。
+- 项目会话 hook 配置在 `.claude/settings.json`。共享脚本放在 `.claude/hooks/`，按需为 Codex 增加适配入口。各客户端的权限按需配置。
+- 新增、移动技能或规则，修改规则的 `paths` 或调整 hook 后，运行 `pnpm agents:sync` 和 `pnpm agents:check`。提交生成的 `.agents/skills/`、`.agents/rules-index.md` 和 `.codex/hooks.json`。移除或改名技能时，确认后同时移除旧软链接。
+- 提交和推送继续使用仓库的 Git hooks，CI 会检查配置是否同步。
+
+### 添加或修改项目 hook
+
+在 `.claude/hooks/codex-map.json` 中给每个 Claude handler 增加一条映射。`claude.event` 和 `claude.matcher` 对应原事件和匹配器，未填写匹配器时用空字符串。`claude.hook` 填写完整的原 handler 对象。
+
+```json
+[
+  {
+    "claude": {
+      "event": "SessionStart",
+      "matcher": "",
+      "hook": {
+        "type": "command",
+        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\""
+      }
+    },
+    "codex": {
+      "event": "SessionStart",
+      "hook": {
+        "type": "command",
+        "command": "node \"$(git rev-parse --show-toplevel)/.claude/hooks/session-start.mjs\""
+      }
+    }
+  }
+]
+```
+
+仅供 Claude 使用的 hook 将 `codex` 写为 `null`。启用双端 hook 前，核对 Codex 事件、匹配器、输入及返回行为，再到新会话验证。Codex 加载项目 hooks 需要信任项目并完成对应审批。

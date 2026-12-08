@@ -30,6 +30,8 @@
     "clean": "pnpm -r exec rm -rf dist",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish",
+    "agents:sync": "node scripts/sync-agents.mjs sync",
+    "agents:check": "node scripts/sync-agents.mjs check",
     "prepare": "simple-git-hooks"
   },
   "devDependencies": {
@@ -47,7 +49,8 @@
     "simple-git-hooks": "^2.14.0",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged",
