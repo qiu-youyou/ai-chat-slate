@@ -80,6 +80,8 @@ describe('MermaidPreview', () => {
     button.element.focus()
     await button.trigger('click')
     const iframe = wrapper.get('iframe')
+    const viewport = wrapper.get('.ai-mermaid-preview__viewport')
+    expect(viewport.attributes('aria-busy')).toBe('true')
     expect(iframe.attributes('sandbox')).toBe('allow-scripts')
     expect(iframe.attributes('title')).toBe('Mermaid 图示预览')
     expect(button.attributes('aria-expanded')).toBe('true')
@@ -92,8 +94,10 @@ describe('MermaidPreview', () => {
       '*',
       [channel.port2],
     )
+    expect(viewport.attributes('aria-busy')).toBe('true')
     channel.port1.onmessage?.({ data: { type: 'ready' } })
     await wrapper.vm.$nextTick()
+    expect(viewport.attributes('aria-busy')).toBe('false')
     expect(button.text()).toBe('收起图示')
     await button.trigger('click')
     expect(channel.port1.close).toHaveBeenCalledOnce()

@@ -91,16 +91,22 @@ onBeforeUnmount(() => close())
       {{ iframeUrl ? '收起图示' : '预览图示' }}
     </button>
     <span v-if="status" class="ai-mermaid-preview__status" role="status">{{ status }}</span>
-    <iframe
+    <div
       v-if="iframeUrl"
-      ref="frame"
-      class="ai-mermaid-preview__frame"
-      :src="iframeUrl"
-      title="Mermaid 图示预览"
-      sandbox="allow-scripts"
-      referrerpolicy="no-referrer"
-      @load="sendSource"
-    />
+      class="ai-mermaid-preview__viewport"
+      :aria-busy="Boolean(status)"
+      :style="{ colorScheme: theme }"
+    >
+      <iframe
+        ref="frame"
+        class="ai-mermaid-preview__frame"
+        :src="iframeUrl"
+        title="Mermaid 图示预览"
+        sandbox="allow-scripts"
+        referrerpolicy="no-referrer"
+        @load="sendSource"
+      />
+    </div>
   </div>
 </template>
 
@@ -136,14 +142,24 @@ onBeforeUnmount(() => close())
   color: var(--ai-chat-muted-color, #6b7280);
 }
 
-.ai-mermaid-preview__frame {
-  display: block;
+.ai-mermaid-preview__viewport {
   box-sizing: border-box;
-  width: 100%;
   height: 320px;
   margin-top: 8px;
+  overflow: hidden;
   border: 1px solid var(--ai-chat-border-color, #e5e7eb);
   border-radius: var(--ai-chat-bubble-radius, 12px);
-  background: var(--ai-chat-diagram-bg, #fff);
+  background: var(--ai-chat-diagram-bg, Canvas);
+}
+
+.ai-mermaid-preview__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ai-mermaid-preview__viewport[aria-busy='true'] .ai-mermaid-preview__frame {
+  visibility: hidden;
 }
 </style>
