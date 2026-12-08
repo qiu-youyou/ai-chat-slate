@@ -1,36 +1,54 @@
 # MessageActions
 
-消息操作按钮组，提供复制、编辑、删除等预设操作。
+消息操作按钮组，提供复制、重试、删除等操作。
 
 ## 基础用法
 
+<DemoContainer>
+  <Message from="assistant">
+    <MessageContent>这是一条 AI 回复的消息。鼠标悬停显示操作按钮。</MessageContent>
+    <MessageActions>
+      <MessageAction title="复制">📋</MessageAction>
+      <MessageAction title="重试">🔄</MessageAction>
+      <MessageAction title="删除">🗑️</MessageAction>
+    </MessageActions>
+  </Message>
+</DemoContainer>
+
 ```vue
-<script setup>
-import { Message, MessageActions } from '@ai-chat/vue'
+<script setup lang="ts">
+import { Message, MessageContent, MessageActions, MessageAction } from '@ai-chat/vue'
 </script>
 
 <template>
-  <Message role="assistant">
-    <template #default>
-      <div>消息内容</div>
-    </template>
-    <template #actions>
-      <MessageActions @copy="handleCopy" @retry="handleRetry" @delete="handleDelete" />
-    </template>
+  <Message from="assistant">
+    <MessageContent>消息内容</MessageContent>
+    <MessageActions>
+      <MessageAction title="复制" @click="handleCopy">📋</MessageAction>
+      <MessageAction title="重试" @click="handleRetry">🔄</MessageAction>
+    </MessageActions>
   </Message>
 </template>
 ```
 
-## Props
+## API
 
-| 属性    | 类型       | 默认值                        | 说明           |
-| ------- | ---------- | ----------------------------- | -------------- |
-| actions | `string[]` | `['copy', 'retry', 'delete']` | 显示的操作按钮 |
+### MessageActions
 
-## Events
+作为操作按钮容器，通常配合 `MessageAction` 使用。
 
-| 事件   | 参数 | 说明     |
+| 插槽名  | 说明         |
+| ------- | ------------ |
+| default | 操作按钮列表 |
+
+### MessageAction
+
+单个操作按钮组件。
+
+| 属性  | 类型     | 默认值 | 说明     |
+| ----- | -------- | ------ | -------- |
+| title | `string` | -      | 按钮提示 |
+
+| 事件名 | 参数 | 说明     |
 | ------ | ---- | -------- |
-| copy   | -    | 点击复制 |
-| retry  | -    | 点击重试 |
-| delete | -    | 点击删除 |
+| click  | -    | 点击按钮 |
