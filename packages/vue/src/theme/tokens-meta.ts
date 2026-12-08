@@ -49,7 +49,7 @@ export const tokenGroups: TokenGroup[] = [
   },
   {
     layer: 'primitive',
-    label: '中性色阶',
+    label: '中性灰阶',
     tokens: [
       token('neutral-0', '白色', 'color', '#ffffff'),
       token('neutral-50', '灰阶 50', 'color', '#f9fafb'),
@@ -67,17 +67,23 @@ export const tokenGroups: TokenGroup[] = [
   },
   {
     layer: 'primitive',
-    label: '圆角与字体',
+    label: '圆角',
     tokens: [
       token('radius-sm', '小圆角', 'size', '8px'),
       token('radius-md', '中圆角', 'size', '12px'),
       token('radius-lg', '大圆角', 'size', '19px'),
+    ],
+  },
+  {
+    layer: 'primitive',
+    label: '字体',
+    tokens: [
       token('font-mono', '等宽字体', 'font', 'ui-monospace, SFMono-Regular, Consolas, monospace'),
     ],
   },
   {
     layer: 'semantic',
-    label: '品牌与交互',
+    label: '强调',
     tokens: [
       token(
         'color-accent',
@@ -107,19 +113,11 @@ export const tokenGroups: TokenGroup[] = [
         'var(--ai-chat-neutral-0)',
         'var(--ai-chat-neutral-950)',
       ),
-      token('color-hover', '悬停背景', 'color', 'rgb(128 128 128 / 15%)'),
-      token(
-        'color-active',
-        '选中背景',
-        'color',
-        'color-mix(in srgb, var(--ai-chat-color-accent) 10%, var(--ai-chat-neutral-0))',
-        'color-mix(in srgb, var(--ai-chat-color-accent) 23%, var(--ai-chat-neutral-900))',
-      ),
     ],
   },
   {
     layer: 'semantic',
-    label: '表面与文字',
+    label: '背景',
     tokens: [
       token(
         'color-bg-primary',
@@ -149,6 +147,12 @@ export const tokenGroups: TokenGroup[] = [
         'var(--ai-chat-neutral-50)',
         'var(--ai-chat-neutral-950)',
       ),
+    ],
+  },
+  {
+    layer: 'semantic',
+    label: '文本',
+    tokens: [
       token('color-text-primary', '主要文字', 'color', '#1f2328', 'var(--ai-chat-neutral-50)'),
       token(
         'color-text-secondary',
@@ -157,6 +161,12 @@ export const tokenGroups: TokenGroup[] = [
         'var(--ai-chat-neutral-500)',
         'var(--ai-chat-neutral-300)',
       ),
+    ],
+  },
+  {
+    layer: 'semantic',
+    label: '边框',
+    tokens: [
       token(
         'color-border',
         '通用边框',
@@ -165,6 +175,26 @@ export const tokenGroups: TokenGroup[] = [
         'var(--ai-chat-neutral-700)',
       ),
       token(
+        'color-border-accent',
+        '气泡边框',
+        'color',
+        'color-mix(in srgb, var(--ai-chat-color-accent) 20%, var(--ai-chat-neutral-0))',
+        'color-mix(in srgb, var(--ai-chat-color-accent) 44%, var(--ai-chat-neutral-900))',
+      ),
+    ],
+  },
+  {
+    layer: 'semantic',
+    label: '输入',
+    tokens: [
+      token('color-border-input', '输入区边框', 'color', '#ced8e8', 'var(--ai-chat-neutral-600)'),
+    ],
+  },
+  {
+    layer: 'semantic',
+    label: '消息',
+    tokens: [
+      token(
         'color-bubble-subtle',
         '浅色气泡',
         'color',
@@ -172,14 +202,26 @@ export const tokenGroups: TokenGroup[] = [
         'color-mix(in srgb, var(--ai-chat-color-accent) 24%, var(--ai-chat-neutral-900))',
       ),
       token('color-on-subtle', '浅色气泡文字', 'color', '#203b67', 'var(--ai-chat-neutral-50)'),
+    ],
+  },
+  {
+    layer: 'semantic',
+    label: '交互',
+    tokens: [
+      token('color-hover', '悬停背景', 'color', 'rgb(128 128 128 / 15%)'),
       token(
-        'color-border-accent',
-        '气泡边框',
+        'color-active',
+        '选中背景',
         'color',
-        'color-mix(in srgb, var(--ai-chat-color-accent) 20%, var(--ai-chat-neutral-0))',
-        'color-mix(in srgb, var(--ai-chat-color-accent) 44%, var(--ai-chat-neutral-900))',
+        'color-mix(in srgb, var(--ai-chat-color-accent) 10%, var(--ai-chat-neutral-0))',
+        'color-mix(in srgb, var(--ai-chat-color-accent) 23%, var(--ai-chat-neutral-900))',
       ),
-      token('color-border-input', '输入区边框', 'color', '#ced8e8', 'var(--ai-chat-neutral-600)'),
+    ],
+  },
+  {
+    layer: 'semantic',
+    label: '附件与工具',
+    tokens: [
       token(
         'color-attachment-surface',
         '附件背景',

@@ -6,6 +6,7 @@ import {
   type ThemeMode,
   type ThemePresetKey,
   type ThemeToken,
+  type TokenLayer,
 } from '@ai-chat/vue'
 import { withBase } from 'vitepress'
 import PlaygroundIcon from '../PlaygroundIcon.vue'
@@ -25,18 +26,27 @@ import {
 const storageKey = 'ai-chatslate-theme-builder-v1'
 const widthKey = storageKey + '-width'
 const labels = { light: '亮色', dark: '暗色' }
+const layerLabels: Record<TokenLayer, string> = {
+  primitive: '原始',
+  semantic: '语义',
+  component: '组件',
+}
 const presetKeys = Object.keys(themePresets) as ThemePresetKey[]
 const draft = ref(emptyDraft())
 const mode = ref<ThemeMode>('light')
 const search = ref('')
 const query = computed(() => search.value.trim().toLowerCase())
-const openGroups = ref([tokenGroups[0].label])
+const groups = tokenGroups.map((group) => ({
+  ...group,
+  title: `${layerLabels[group.layer]}·${group.label}`,
+}))
+const openGroups = ref([groups[0].title])
 const shownGroups = computed(() =>
-  tokenGroups
+  groups
     .map((group) => ({
       ...group,
       tokens: group.tokens.filter((token) =>
-        `${group.label} ${token.label} ${token.key}`.toLowerCase().includes(query.value),
+        `${group.title} ${token.label} ${token.key}`.toLowerCase().includes(query.value),
       ),
     }))
     .filter(({ tokens }) => tokens.length),
@@ -292,14 +302,14 @@ function resizeWithKeyboard(event: KeyboardEvent) {
         <div class="builder-groups">
           <details
             v-for="group in shownGroups"
-            :key="group.label"
+            :key="group.title"
             class="builder-group"
-            :open="!!query || openGroups.includes(group.label)"
-            @toggle="groupToggled($event, group.label)"
+            :open="!!query || openGroups.includes(group.title)"
+            @toggle="groupToggled($event, group.title)"
           >
             <summary>
               <PlaygroundIcon name="chevron" />
-              <span>{{ group.label }}</span>
+              <span>{{ group.title }}</span>
               <span class="builder-group__count">{{ group.tokens.length }}</span>
             </summary>
             <div class="builder-group__fields">

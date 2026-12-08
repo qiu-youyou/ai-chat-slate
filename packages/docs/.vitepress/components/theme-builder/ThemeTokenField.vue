@@ -52,20 +52,22 @@ watch(
 
 <template>
   <div class="token-field">
-    <div class="token-field__label">
-      <label :for="id">{{ token.label }}</label>
-      <button
-        v-if="value !== undefined || invalid"
-        type="button"
-        class="token-field__reset"
-        :aria-label="`恢复${token.label}默认值`"
-        @click="reset"
-      >
-        恢复
-      </button>
+    <div class="token-field__identity">
+      <div class="token-field__label">
+        <label :for="id">{{ token.label }}</label>
+        <button
+          v-if="value !== undefined || invalid"
+          type="button"
+          class="token-field__reset"
+          :aria-label="`恢复${token.label}默认值`"
+          @click="reset"
+        >
+          恢复
+        </button>
+      </div>
+      <code class="token-field__key">{{ token.key }}</code>
     </div>
-    <code class="token-field__key">{{ token.key }}</code>
-    <div class="token-field__controls">
+    <div class="token-field__controls" :class="{ 'token-field__controls--slider': hasSlider }">
       <label
         v-if="token.type === 'color'"
         class="token-field__swatch"
@@ -89,17 +91,17 @@ watch(
         :aria-describedby="invalid ? id + '-error' : undefined"
         @input="edit(($event.target as HTMLInputElement).value)"
       />
+      <input
+        v-if="hasSlider"
+        class="token-field__slider"
+        type="range"
+        min="0"
+        :max="sliderMax"
+        :value="pixels"
+        :aria-label="`${token.label}滑块`"
+        @input="edit(($event.target as HTMLInputElement).value + 'px')"
+      />
     </div>
-    <input
-      v-if="hasSlider"
-      class="token-field__slider"
-      type="range"
-      min="0"
-      :max="sliderMax"
-      :value="pixels"
-      :aria-label="`${token.label}滑块`"
-      @input="edit(($event.target as HTMLInputElement).value + 'px')"
-    />
     <small v-if="invalid" :id="id + '-error'" class="token-field__error">
       CSS 值无效，预览仍使用上一个有效值。
     </small>

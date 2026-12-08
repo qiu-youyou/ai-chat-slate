@@ -101,6 +101,21 @@ test('桌面配置器铺满文档导航下方的视口', async ({ page }) => {
   }
 })
 
+test('按令牌层级分组，展开后可同时使用数值框和滑块', async ({ page }) => {
+  await page.goto('/theme-builder')
+  await page.getByText('原始·圆角', { exact: true }).click()
+  const radius = page.getByRole('textbox', { name: '小圆角', exact: true })
+  const slider = page.getByRole('slider', { name: '小圆角滑块', exact: true })
+  await expect(radius).toBeVisible()
+  await expect(slider).toBeVisible()
+  await expect(page.getByRole('textbox', { name: '等宽字体', exact: true })).toBeHidden()
+  await slider.press('ArrowRight')
+  await expect(radius).toHaveValue('9px')
+
+  await page.getByRole('searchbox', { name: '搜索变量' }).fill('语义·背景')
+  await expect(page.getByRole('textbox', { name: '对话背景', exact: true })).toBeVisible()
+})
+
 test('窄屏可直接跳到可操作的聊天预览', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/theme-builder')
