@@ -118,28 +118,28 @@ onBeforeUnmount(() => close())
 }
 
 .ai-mermaid-preview__button {
-  min-height: var(--ai-chat-code-header-height, 44px);
+  min-height: var(--ai-chat-code-header-height, var(--_ai-chat-code-header-height, 44px));
   padding: 0 12px;
-  border: 1px solid var(--ai-chat-border-color, #e5e7eb);
-  border-radius: var(--ai-chat-bubble-radius, 12px);
-  background: var(--ai-chat-system-bubble-bg, #f9fafb);
+  border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color, #e5e7eb));
+  border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
+  background: var(--ai-chat-system-bubble-bg, var(--_ai-chat-system-bubble-bg, #f9fafb));
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
 .ai-mermaid-preview__button:hover {
-  background: var(--ai-chat-hover-bg, rgba(128, 128, 128, 0.15));
+  background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg, rgba(128, 128, 128, 0.15)));
 }
 
 .ai-mermaid-preview__button:focus-visible {
-  outline: 2px solid var(--ai-chat-primary, #6366f1);
+  outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary, #6366f1));
   outline-offset: 2px;
 }
 
 .ai-mermaid-preview__status {
   margin-inline-start: 8px;
-  color: var(--ai-chat-muted-color, #6b7280);
+  color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color, #6b7280));
 }
 
 .ai-mermaid-preview__viewport {
@@ -147,9 +147,9 @@ onBeforeUnmount(() => close())
   height: 320px;
   margin-top: 8px;
   overflow: hidden;
-  border: 1px solid var(--ai-chat-border-color, #e5e7eb);
-  border-radius: var(--ai-chat-bubble-radius, 12px);
-  background: var(--ai-chat-diagram-bg, Canvas);
+  border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color, #e5e7eb));
+  border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
+  background: var(--ai-chat-diagram-bg, var(--_ai-chat-diagram-bg, Canvas));
 }
 
 .ai-mermaid-preview__frame {

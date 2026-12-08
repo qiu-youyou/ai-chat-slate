@@ -1,54 +1,209 @@
-:root,
-:host {
-  /* Keep default values separate so public theme variables inherit from the host. */
-  --_ai-chat-bg: #fff;
-  --_ai-chat-text-color: #1f2328;
-  --_ai-chat-muted-color: #6b7280;
-  --_ai-chat-border-color: #e5e7eb;
-  --_ai-chat-primary: #6265f1;
-  --_ai-chat-on-accent: #fff;
-  --_ai-chat-hover-bg: rgba(128, 128, 128, 0.15);
-  --_ai-chat-active-bg: #eef2ff;
-  --_ai-chat-radius: 12px;
-  --_ai-chat-gap: 12px;
+@layer ai-chat.tokens {
+  :root,
+  :host {
+    /* Primitive palette, radii and typography. */
+    --ai-chat-color-accent-500: #6265f1;
+    --ai-chat-color-accent-600: #2858d6;
+    --ai-chat-color-accent-400: #818cf8;
 
-  --_ai-chat-button-radius: 8px;
+    --ai-chat-neutral-0: #ffffff;
+    --ai-chat-neutral-50: #f9fafb;
+    --ai-chat-neutral-100: #f3f4f6;
+    --ai-chat-neutral-200: #e5e7eb;
+    --ai-chat-neutral-300: #d1d5db;
+    --ai-chat-neutral-400: #9ca3af;
+    --ai-chat-neutral-500: #6b7280;
+    --ai-chat-neutral-600: #4b5563;
+    --ai-chat-neutral-700: #374151;
+    --ai-chat-neutral-800: #232936;
+    --ai-chat-neutral-900: #181c26;
+    --ai-chat-neutral-950: #11151e;
 
-  --_ai-chat-content-width: 744px;
-  --_ai-chat-conversation-gutter: stable both-edges;
-  --_ai-chat-conversation-inset: 48px;
+    --ai-chat-radius-sm: 8px;
+    --ai-chat-radius-md: 12px;
+    --ai-chat-radius-lg: 19px;
+    --ai-chat-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
 
-  --_ai-chat-avatar-bg: var(--_ai-chat-primary);
-  --_ai-chat-avatar-text-color: var(--_ai-chat-on-accent);
-  --_ai-chat-message-avatar-size: 36px;
-  --_ai-chat-user-message-width: 596px;
-  --_ai-chat-bubble-bg: #f3f4f6;
-  --_ai-chat-bubble-radius: var(--_ai-chat-radius);
-  --_ai-chat-user-bubble-bg: var(--_ai-chat-primary);
-  --_ai-chat-user-bubble-text-color: var(--_ai-chat-on-accent);
-  --_ai-chat-message-user-bg: #edf3ff;
-  --_ai-chat-message-user-text-color: #203b67;
-  --_ai-chat-user-bubble-border-color: #dbeafe;
-  --_ai-chat-user-bubble-radius: 17px 17px 5px 17px;
-  --_ai-chat-system-bubble-bg: #f9fafb;
-  --_ai-chat-system-text-color: var(--_ai-chat-muted-color);
+  :where([data-theme='light']) {
+    color-scheme: light;
+  }
 
-  --_ai-chat-input-bg: var(--_ai-chat-system-bubble-bg);
-  --_ai-chat-input-border-color: #ced8e8;
-  --_ai-chat-input-radius: var(--_ai-chat-radius);
-  --_ai-chat-prompt-input-radius: 19px;
-  --_ai-chat-input-shadow: 0 0 transparent;
-  --_ai-chat-input-focus-bg: var(--_ai-chat-message-user-bg);
-  --_ai-chat-textarea-min-height: 46px;
-  --_ai-chat-textarea-font-size: 16px;
-  --_ai-chat-send-radius: var(--_ai-chat-radius);
-  --_ai-chat-send-bg: #2858d6;
-  --_ai-chat-send-hover-bg: #2049b9;
-  --_ai-chat-send-disabled-bg: var(--_ai-chat-border-color);
-  --_ai-chat-send-disabled-color: var(--_ai-chat-muted-color);
+  :where([data-theme='dark']) {
+    color-scheme: dark;
+  }
 
-  --_ai-chat-attachment-bg: #f5f7fb;
-  --_ai-chat-attachment-color: #43358f;
-  --_ai-chat-tool-bg: #f0f4fa;
-  --_ai-chat-tool-header-height: 44px;
+  :root,
+  :host,
+  :where([data-theme='light'], [data-theme='dark'], [data-ai-chat-theme]) {
+    /* Semantic defaults. Public overrides remain inheritable. */
+    --_ai-chat-color-accent: light-dark(
+      var(--ai-chat-color-accent-500),
+      var(--ai-chat-color-accent-400)
+    );
+    --_ai-chat-color-accent-hover: light-dark(
+      color-mix(in srgb, var(--ai-chat-color-accent-600) 85%, black),
+      color-mix(in srgb, var(--ai-chat-color-accent-400) 82%, white)
+    );
+    --_ai-chat-color-accent-strong: light-dark(
+      var(--ai-chat-color-accent-600),
+      var(--ai-chat-color-accent-400)
+    );
+    --_ai-chat-color-on-accent: light-dark(var(--ai-chat-neutral-0), var(--ai-chat-neutral-950));
+    --_ai-chat-color-hover: rgb(128 128 128 / 15%);
+    --_ai-chat-color-active: light-dark(
+      color-mix(
+        in srgb,
+        var(--ai-chat-color-accent, var(--_ai-chat-color-accent)) 10%,
+        var(--ai-chat-neutral-0)
+      ),
+      color-mix(
+        in srgb,
+        var(--ai-chat-color-accent, var(--_ai-chat-color-accent)) 23%,
+        var(--ai-chat-neutral-900)
+      )
+    );
+
+    --_ai-chat-color-bg-primary: light-dark(var(--ai-chat-neutral-0), var(--ai-chat-neutral-900));
+    --_ai-chat-color-bg-secondary: light-dark(
+      var(--ai-chat-neutral-50),
+      var(--ai-chat-neutral-800)
+    );
+    --_ai-chat-color-bg-muted: light-dark(var(--ai-chat-neutral-100), var(--ai-chat-neutral-800));
+    --_ai-chat-color-bg-sidebar: light-dark(var(--ai-chat-neutral-50), var(--ai-chat-neutral-950));
+    --_ai-chat-color-text-primary: light-dark(#1f2328, var(--ai-chat-neutral-50));
+    --_ai-chat-color-text-secondary: light-dark(
+      var(--ai-chat-neutral-500),
+      var(--ai-chat-neutral-300)
+    );
+    --_ai-chat-color-border: light-dark(var(--ai-chat-neutral-200), var(--ai-chat-neutral-700));
+    --_ai-chat-color-bubble-subtle: light-dark(
+      color-mix(
+        in srgb,
+        var(--ai-chat-color-accent, var(--_ai-chat-color-accent)) 11%,
+        var(--ai-chat-neutral-0)
+      ),
+      color-mix(
+        in srgb,
+        var(--ai-chat-color-accent, var(--_ai-chat-color-accent)) 24%,
+        var(--ai-chat-neutral-900)
+      )
+    );
+    --_ai-chat-color-on-subtle: light-dark(#203b67, var(--ai-chat-neutral-50));
+    --_ai-chat-color-border-accent: light-dark(
+      color-mix(
+        in srgb,
+        var(--ai-chat-color-accent, var(--_ai-chat-color-accent)) 20%,
+        var(--ai-chat-neutral-0)
+      ),
+      color-mix(
+        in srgb,
+        var(--ai-chat-color-accent, var(--_ai-chat-color-accent)) 44%,
+        var(--ai-chat-neutral-900)
+      )
+    );
+    --_ai-chat-color-border-input: light-dark(#ced8e8, var(--ai-chat-neutral-600));
+    --_ai-chat-color-attachment-surface: light-dark(#f5f7fb, var(--ai-chat-neutral-800));
+    --_ai-chat-color-attachment-text: light-dark(#43358f, var(--ai-chat-color-accent-400));
+    --_ai-chat-color-tool-surface: light-dark(#f0f4fa, var(--ai-chat-neutral-800));
+
+    /* Component defaults. Public overrides remain inheritable. */
+    --_ai-chat-bg: var(--ai-chat-color-bg-primary, var(--_ai-chat-color-bg-primary));
+    --_ai-chat-text-color: var(--ai-chat-color-text-primary, var(--_ai-chat-color-text-primary));
+    --_ai-chat-muted-color: var(
+      --ai-chat-color-text-secondary,
+      var(--_ai-chat-color-text-secondary)
+    );
+    --_ai-chat-border-color: var(--ai-chat-color-border, var(--_ai-chat-color-border));
+    --_ai-chat-primary: var(--ai-chat-color-accent, var(--_ai-chat-color-accent));
+    --_ai-chat-hover-bg: var(--ai-chat-color-hover, var(--_ai-chat-color-hover));
+    --_ai-chat-active-bg: var(--ai-chat-color-active, var(--_ai-chat-color-active));
+    --_ai-chat-radius: var(--ai-chat-radius-md);
+    --_ai-chat-gap: 12px;
+    --_ai-chat-content-width: 744px;
+    --_ai-chat-conversation-inset: 48px;
+    --_ai-chat-conversation-gutter: stable both-edges;
+    --_ai-chat-conversation-scroll-bg: var(
+      --ai-chat-color-bg-secondary,
+      var(--_ai-chat-color-bg-secondary)
+    );
+
+    --_ai-chat-bubble-bg: var(--ai-chat-color-bg-muted, var(--_ai-chat-color-bg-muted));
+    --_ai-chat-bubble-radius: var(--ai-chat-radius, var(--_ai-chat-radius));
+    --_ai-chat-avatar-bg: var(--ai-chat-primary, var(--_ai-chat-primary));
+    --_ai-chat-avatar-text-color: var(--ai-chat-color-on-accent, var(--_ai-chat-color-on-accent));
+    --_ai-chat-message-avatar-size: 36px;
+    --_ai-chat-user-message-width: 596px;
+    --_ai-chat-user-bubble-bg: var(--ai-chat-primary, var(--_ai-chat-primary));
+    --_ai-chat-user-bubble-text-color: var(
+      --ai-chat-color-on-accent,
+      var(--_ai-chat-color-on-accent)
+    );
+    --_ai-chat-user-bubble-border-color: var(
+      --ai-chat-color-border-accent,
+      var(--_ai-chat-color-border-accent)
+    );
+    --_ai-chat-user-bubble-radius: 17px 17px 5px 17px;
+    --_ai-chat-message-user-bg: var(
+      --ai-chat-color-bubble-subtle,
+      var(--_ai-chat-color-bubble-subtle)
+    );
+    --_ai-chat-message-user-text-color: var(
+      --ai-chat-color-on-subtle,
+      var(--_ai-chat-color-on-subtle)
+    );
+    --_ai-chat-system-bubble-bg: var(
+      --ai-chat-color-bg-secondary,
+      var(--_ai-chat-color-bg-secondary)
+    );
+    --_ai-chat-system-text-color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
+
+    --_ai-chat-button-radius: var(--ai-chat-radius-sm);
+    --_ai-chat-button-text-color: var(--ai-chat-color-on-accent, var(--_ai-chat-color-on-accent));
+    --_ai-chat-input-bg: var(--ai-chat-color-bg-secondary, var(--_ai-chat-color-bg-secondary));
+    --_ai-chat-input-border-color: var(
+      --ai-chat-color-border-input,
+      var(--_ai-chat-color-border-input)
+    );
+    --_ai-chat-input-radius: var(--ai-chat-radius, var(--_ai-chat-radius));
+    --_ai-chat-prompt-input-bg: var(--ai-chat-input-bg, var(--_ai-chat-input-bg));
+    --_ai-chat-prompt-input-radius: var(--ai-chat-radius-lg);
+    --_ai-chat-input-focus-bg: var(
+      --ai-chat-color-bubble-subtle,
+      var(--_ai-chat-color-bubble-subtle)
+    );
+    --_ai-chat-input-shadow: 0 0 transparent;
+    --_ai-chat-textarea-min-height: 46px;
+    --_ai-chat-textarea-font-size: 16px;
+    --_ai-chat-send-bg: var(--ai-chat-color-accent-strong, var(--_ai-chat-color-accent-strong));
+    --_ai-chat-send-hover-bg: var(--ai-chat-color-accent-hover, var(--_ai-chat-color-accent-hover));
+    --_ai-chat-send-text-color: var(--ai-chat-color-on-accent, var(--_ai-chat-color-on-accent));
+    --_ai-chat-send-radius: var(--ai-chat-radius, var(--_ai-chat-radius));
+    --_ai-chat-send-disabled-bg: var(--ai-chat-border-color, var(--_ai-chat-border-color));
+    --_ai-chat-send-disabled-color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
+
+    --_ai-chat-attachment-bg: var(
+      --ai-chat-color-attachment-surface,
+      var(--_ai-chat-color-attachment-surface)
+    );
+    --_ai-chat-attachment-color: var(
+      --ai-chat-color-attachment-text,
+      var(--_ai-chat-color-attachment-text)
+    );
+    --_ai-chat-tool-bg: var(--ai-chat-color-tool-surface, var(--_ai-chat-color-tool-surface));
+    --_ai-chat-tool-header-height: 44px;
+
+    --_ai-chat-markdown-font-size: 14px;
+    --_ai-chat-markdown-line-height: 1.7;
+    --_ai-chat-code-bg: var(--ai-chat-color-bg-secondary, var(--_ai-chat-color-bg-secondary));
+    --_ai-chat-code-header-bg: var(--ai-chat-color-bg-muted, var(--_ai-chat-color-bg-muted));
+    --_ai-chat-code-border-color: var(--ai-chat-border-color, var(--_ai-chat-border-color));
+    --_ai-chat-code-lang-color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
+    --_ai-chat-code-text-color: var(--ai-chat-text-color, var(--_ai-chat-text-color));
+    --_ai-chat-code-copy-size: 44px;
+    --_ai-chat-code-header-height: 44px;
+    --_ai-chat-code-padding: 12px 14px;
+    --_ai-chat-code-font-family: var(--ai-chat-font-mono);
+    --_ai-chat-diagram-bg: var(--ai-chat-color-bg-primary, var(--_ai-chat-color-bg-primary));
+  }
 }

@@ -61,6 +61,7 @@ export default defineConfig({
       { text: '指南', link: '/guide/getting-started', activeMatch: '^/guide/' },
       { text: '组件', link: '/components/conversation', activeMatch: '^/components/' },
       { text: 'Composables', link: '/composables/use-chat', activeMatch: '^/composables/' },
+      { text: '主题配置', link: '/theme-builder' },
       { text: 'Playground', link: '/playground', activeMatch: '^/(demo/)?playground' },
     ],
     sidebar: {

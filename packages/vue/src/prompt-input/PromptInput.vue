@@ -46,7 +46,10 @@ form.ai-prompt-input {
     --ai-chat-prompt-input-radius,
     var(--ai-chat-input-radius, var(--_ai-chat-prompt-input-radius))
   );
-  background: var(--ai-chat-prompt-input-bg, var(--ai-chat-input-bg, var(--_ai-chat-bg)));
+  background: var(
+    --ai-chat-prompt-input-bg,
+    var(--ai-chat-input-bg, var(--_ai-chat-prompt-input-bg))
+  );
   box-shadow: var(--ai-chat-input-shadow, var(--_ai-chat-input-shadow));
 }
 form.ai-prompt-input:has(textarea:focus) {

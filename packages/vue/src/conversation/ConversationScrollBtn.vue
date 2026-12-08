@@ -34,7 +34,10 @@ function returnToBottom() {
   border-radius: 50%;
   border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color));
   color: var(--ai-chat-primary, var(--_ai-chat-primary));
-  background: var(--ai-chat-conversation-scroll-bg, var(--ai-chat-input-bg, var(--_ai-chat-bg)));
+  background: var(
+    --ai-chat-conversation-scroll-bg,
+    var(--ai-chat-input-bg, var(--_ai-chat-conversation-scroll-bg))
+  );
   cursor: pointer;
 }
 </style>

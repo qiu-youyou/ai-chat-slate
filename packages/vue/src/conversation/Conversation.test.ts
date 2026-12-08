@@ -9,6 +9,30 @@ import {
 } from '../index'
 
 describe('Conversation', () => {
+  it('合并预设和自定义变量，切换时保留宿主内联样式', async () => {
+    const wrapper = mount(Conversation, {
+      props: {
+        theme: 'purple',
+        darkMode: true,
+        customTheme: { '--ai-chat-color-accent-500': '#123456', '--ai-chat-bubble-radius': '5px' },
+      },
+      attrs: { style: { height: '400px' } },
+    })
+    const { style } = wrapper.element
+    expect(wrapper.attributes('data-theme')).toBe('dark')
+    expect(style.getPropertyValue('--ai-chat-color-accent-500')).toBe('#123456')
+    expect(style.getPropertyValue('--ai-chat-color-accent-600')).toBe('#7c3aed')
+    await wrapper.setProps({ theme: 'green', darkMode: false, customTheme: undefined })
+    expect(wrapper.attributes('data-theme')).toBe('light')
+    expect(style.getPropertyValue('--ai-chat-color-accent-500')).toBe('#059669')
+    expect(style.getPropertyValue('--ai-chat-bubble-radius')).toBe('')
+    await wrapper.setProps({ theme: undefined, darkMode: undefined })
+    expect(wrapper.attributes('data-theme')).toBeUndefined()
+    expect(style.getPropertyValue('--ai-chat-color-accent-500')).toBe('')
+    expect(style.height).toBe('400px')
+    wrapper.unmount()
+  })
+
   it('预载时留在顶部，跟随底部，上翻后保留位置并允许回到底部', async () => {
     let resize = () => {}
     const disconnect = vi.fn()

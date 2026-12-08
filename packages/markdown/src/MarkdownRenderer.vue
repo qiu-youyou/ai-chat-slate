@@ -100,8 +100,8 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
 
 <style scoped>
 .ai-markdown {
-  font-size: var(--ai-chat-markdown-font-size, 14px);
-  line-height: var(--ai-chat-markdown-line-height, 1.7);
+  font-size: var(--ai-chat-markdown-font-size, var(--_ai-chat-markdown-font-size, 14px));
+  line-height: var(--ai-chat-markdown-line-height, var(--_ai-chat-markdown-line-height, 1.7));
   min-width: 0;
   max-width: 100%;
   word-break: break-word;
@@ -143,7 +143,7 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
 }
 
 .ai-markdown-html :deep(a) {
-  color: var(--ai-chat-primary, #6366f1);
+  color: var(--ai-chat-primary, var(--_ai-chat-primary, #6366f1));
   text-decoration: none;
 }
 
@@ -154,8 +154,8 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
 .ai-markdown-html :deep(blockquote) {
   margin: 8px 0;
   padding: 4px 12px;
-  border-left: 3px solid var(--ai-chat-border-color, #e5e7eb);
-  color: var(--ai-chat-muted-color, #6b7280);
+  border-left: 3px solid var(--ai-chat-border-color, var(--_ai-chat-border-color, #e5e7eb));
+  color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color, #6b7280));
 }
 
 .ai-markdown-html :deep(table) {
@@ -169,11 +169,11 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
 .ai-markdown-html :deep(th),
 .ai-markdown-html :deep(td) {
   padding: 6px 12px;
-  border: 1px solid var(--ai-chat-border-color, #e5e7eb);
+  border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color, #e5e7eb));
 }
 
 .ai-markdown-html :deep(th) {
-  background: var(--ai-chat-system-bubble-bg, #f9fafb);
+  background: var(--ai-chat-system-bubble-bg, var(--_ai-chat-system-bubble-bg, #f9fafb));
 }
 
 .ai-markdown-html :deep(code) {
@@ -181,14 +181,17 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
   font-size: 0.9em;
   font-family: var(
     --ai-chat-code-font-family,
-    ui-monospace,
-    SFMono-Regular,
-    'SF Mono',
-    Menlo,
-    Consolas,
-    monospace
+    var(
+      --_ai-chat-code-font-family,
+      ui-monospace,
+      SFMono-Regular,
+      'SF Mono',
+      Menlo,
+      Consolas,
+      monospace
+    )
   );
-  background: var(--ai-chat-system-bubble-bg, #f9fafb);
+  background: var(--ai-chat-system-bubble-bg, var(--_ai-chat-system-bubble-bg, #f9fafb));
   border-radius: 4px;
 }
 
@@ -208,6 +211,6 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
 .ai-markdown-html :deep(hr) {
   margin: 12px 0;
   border: none;
-  border-top: 1px solid var(--ai-chat-border-color, #e5e7eb);
+  border-top: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color, #e5e7eb));
 }
 </style>

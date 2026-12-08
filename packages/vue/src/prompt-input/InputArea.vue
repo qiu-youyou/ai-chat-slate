@@ -85,7 +85,7 @@ const { submit } = providePromptInput(
 }
 
 :deep(.ai-input-area__send) {
-  color: var(--ai-chat-send-text-color, var(--_ai-chat-on-accent));
+  color: var(--ai-chat-send-text-color, var(--_ai-chat-send-text-color));
   background: var(--ai-chat-primary, var(--_ai-chat-primary));
 }
 

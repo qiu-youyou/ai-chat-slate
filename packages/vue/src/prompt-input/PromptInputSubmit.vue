@@ -40,7 +40,7 @@ function handleClick(event: MouseEvent) {
   border: 0;
   border-radius: var(--ai-chat-send-radius, var(--_ai-chat-send-radius));
   cursor: pointer;
-  color: var(--ai-chat-send-text-color, var(--_ai-chat-on-accent));
+  color: var(--ai-chat-send-text-color, var(--_ai-chat-send-text-color));
   background: var(--ai-chat-send-bg, var(--_ai-chat-send-bg));
 }
 .ai-prompt-input__submit:not(:disabled, .ai-input-area__send, .ai-input-area__stop):hover {

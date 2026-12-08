@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, useId } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, useId } from 'vue'
 import { withBase } from 'vitepress'
 import type { Attachment as AttachmentData } from '@ai-chat/core'
 import {
@@ -8,6 +8,7 @@ import {
   ConversationEmpty,
   ConversationScrollBtn,
   Shimmer,
+  useTheme,
 } from '@ai-chat/vue'
 import PlaygroundComposer from './PlaygroundComposer.vue'
 import PlaygroundDialog from './PlaygroundDialog.vue'
@@ -50,9 +51,10 @@ const dialog = ref<InstanceType<typeof PlaygroundDialog> | null>(null)
 const mobile = ref(false)
 const collapsed = ref(false)
 const drawer = ref(false)
-const systemDark = ref(false)
-const preferred = ref<'light' | 'dark'>()
-const theme = computed(() => preferred.value ?? (systemDark.value ? 'dark' : 'light'))
+const { resolvedTheme: theme, toggleTheme } = useTheme({
+  target: 'component',
+  storageKey: themeKey,
+})
 const shortcut = ref('⌘ K')
 const toast = ref('')
 let toastTimer: ReturnType<typeof setTimeout> | undefined
@@ -98,14 +100,6 @@ async function toggleSidebar(open: boolean) {
   await nextTick()
   if (open) sidebarClose.value?.focus()
   else sidebarToggle.value?.focus()
-}
-function toggleTheme() {
-  preferred.value = theme.value === 'dark' ? 'light' : 'dark'
-  try {
-    localStorage.setItem(themeKey, preferred.value)
-  } catch {
-    // The preference still applies to the current visit.
-  }
 }
 
 function openDialog(kind: 'search' | 'shortcuts', event?: MouseEvent) {
@@ -177,28 +171,13 @@ async function copyText(text: string) {
 let cleanupMedia: (() => void) | undefined
 onMounted(() => {
   const narrow = matchMedia(mobileQuery)
-  const scheme = matchMedia('(prefers-color-scheme: dark)')
   const setNarrow = () => {
     mobile.value = narrow.matches
     drawer.value = false
   }
-  const setScheme = () => {
-    systemDark.value = scheme.matches
-  }
   setNarrow()
-  setScheme()
   narrow.addEventListener('change', setNarrow)
-  scheme.addEventListener('change', setScheme)
-  cleanupMedia = () => {
-    narrow.removeEventListener('change', setNarrow)
-    scheme.removeEventListener('change', setScheme)
-  }
-  try {
-    const saved = localStorage.getItem(themeKey)
-    if (saved === 'light' || saved === 'dark') preferred.value = saved
-  } catch {
-    // Storage is optional.
-  }
+  cleanupMedia = () => narrow.removeEventListener('change', setNarrow)
   if (!/Mac|iPhone|iPad/.test(navigator.platform)) shortcut.value = 'Ctrl K'
   document.addEventListener('keydown', onKey, true)
 })

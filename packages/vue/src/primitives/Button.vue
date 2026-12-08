@@ -43,7 +43,7 @@ const emit = defineEmits<{
 }
 
 .ai-button--primary {
-  color: var(--ai-chat-button-text-color, var(--_ai-chat-on-accent));
+  color: var(--ai-chat-button-text-color, var(--_ai-chat-button-text-color));
   background: var(--ai-chat-primary, var(--_ai-chat-primary));
 }
 
