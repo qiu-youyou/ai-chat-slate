@@ -1,0 +1,165 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import {
+  canPreviewMermaid,
+  isMermaidPreviewResult,
+  MERMAID_INIT,
+  MERMAID_TIMEOUT_MS,
+  resolvePreviewUrl,
+} from './mermaid-preview'
+
+const props = defineProps<{ source: string; url: string; theme?: 'light' | 'dark' }>()
+const previewUrl = computed(() => resolvePreviewUrl(props.url))
+const eligible = computed(() => previewUrl.value && canPreviewMermaid(props.source))
+
+const iframeUrl = ref('')
+const frame = ref<HTMLIFrameElement | null>(null)
+const status = ref('')
+let current: { timer: ReturnType<typeof setTimeout>; channel?: MessageChannel } | undefined
+
+function close(message = '') {
+  if (current) {
+    clearTimeout(current.timer)
+    if (current.channel) {
+      current.channel.port1.onmessage = null
+      current.channel.port1.close()
+    }
+    current = undefined
+  }
+  iframeUrl.value = ''
+  status.value = message
+}
+
+function toggle() {
+  if (iframeUrl.value) {
+    close()
+    return
+  }
+  if (!eligible.value || !previewUrl.value) return
+  status.value = '正在加载图示'
+  // Resolve relative paths against this page even when the host uses a <base> element.
+  iframeUrl.value = new URL(previewUrl.value, window.location.href).href
+  current = {
+    timer: setTimeout(() => close('图示预览超时'), MERMAID_TIMEOUT_MS),
+  }
+}
+
+function sendSource(event: Event) {
+  const request = current
+  const target = frame.value?.contentWindow
+  if (!request || !target || event.currentTarget !== frame.value || request.channel) return
+
+  try {
+    const channel = new MessageChannel()
+    request.channel = channel
+    channel.port1.onmessage = ({ data }: MessageEvent<unknown>) => {
+      if (current !== request || !isMermaidPreviewResult(data)) return
+      clearTimeout(request.timer)
+      channel.port1.onmessage = null
+      if (data.type === 'error') {
+        close(data.reason === 'invalid-source' ? '图源不受支持' : '无法预览该图示')
+      } else {
+        status.value = ''
+      }
+    }
+    // The trusted configured page runs with an opaque origin, so use its current window and port.
+    target.postMessage({ type: MERMAID_INIT, source: props.source, theme: props.theme }, '*', [
+      channel.port2,
+    ])
+  } catch {
+    current?.channel?.port2.close()
+    close('无法加载图示预览')
+  }
+}
+
+watch([() => props.source, () => props.url], () => close(), { flush: 'sync' })
+watch(
+  () => props.theme,
+  (theme) => current?.channel?.port1.postMessage(theme),
+)
+onBeforeUnmount(() => close())
+</script>
+
+<template>
+  <div v-if="eligible" class="ai-mermaid-preview">
+    <button
+      type="button"
+      class="ai-mermaid-preview__button"
+      :aria-expanded="Boolean(iframeUrl)"
+      @click="toggle"
+    >
+      {{ iframeUrl ? '收起图示' : '预览图示' }}
+    </button>
+    <span v-if="status" class="ai-mermaid-preview__status" role="status">{{ status }}</span>
+    <div
+      v-if="iframeUrl"
+      class="ai-mermaid-preview__viewport"
+      :aria-busy="Boolean(status)"
+      :style="{ colorScheme: theme }"
+    >
+      <iframe
+        ref="frame"
+        class="ai-mermaid-preview__frame"
+        :src="iframeUrl"
+        title="Mermaid 图示预览"
+        sandbox="allow-scripts"
+        referrerpolicy="no-referrer"
+        @load="sendSource"
+      />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.ai-mermaid-preview {
+  min-width: 0;
+  max-width: 100%;
+  margin: 8px 0;
+}
+
+.ai-mermaid-preview__button {
+  min-height: var(--ai-chat-code-header-height, 44px);
+  padding: 0 12px;
+  border: 1px solid var(--ai-chat-border-color, #e5e7eb);
+  border-radius: var(--ai-chat-bubble-radius, 12px);
+  background: var(--ai-chat-system-bubble-bg, #f9fafb);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ai-mermaid-preview__button:hover {
+  background: var(--ai-chat-hover-bg, rgba(128, 128, 128, 0.15));
+}
+
+.ai-mermaid-preview__button:focus-visible {
+  outline: 2px solid var(--ai-chat-primary, #6366f1);
+  outline-offset: 2px;
+}
+
+.ai-mermaid-preview__status {
+  margin-inline-start: 8px;
+  color: var(--ai-chat-muted-color, #6b7280);
+}
+
+.ai-mermaid-preview__viewport {
+  box-sizing: border-box;
+  height: 320px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid var(--ai-chat-border-color, #e5e7eb);
+  border-radius: var(--ai-chat-bubble-radius, 12px);
+  background: var(--ai-chat-diagram-bg, Canvas);
+}
+
+.ai-mermaid-preview__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ai-mermaid-preview__viewport[aria-busy='true'] .ai-mermaid-preview__frame {
+  visibility: hidden;
+}
+</style>

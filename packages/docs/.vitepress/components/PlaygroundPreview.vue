@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onUnmounted } from 'vue'
+import { computed, onUnmounted } from 'vue'
 import { withBase } from 'vitepress'
 import { useChat } from '@aichatslate/core'
 import type { Message } from '@aichatslate/core'
 import { ChatWindow, InputArea, MessageBubble, MessageList } from '@aichatslate/vue'
 import { MarkdownRenderer } from '@aichatslate/markdown'
+import '@aichatslate/markdown/math.css'
 import DemoContainer from './DemoContainer.vue'
 import { createPreviewAdapter } from '../utils/mock-adapter'
 
@@ -18,7 +19,7 @@ const previewMessages: Message[] = [
   {
     id: 'welcome-assistant',
     role: 'assistant',
-    content: '可以。实现 `ChatAdapter` 后，界面就能接收后端的流式回复。',
+    content: '可以。实现 `ChatAdapter` 后，就能接收流式回复。发送「富文本」体验公式和图示。',
     createdAt: new Date(0),
   },
 ]
@@ -26,6 +27,11 @@ const previewMessages: Message[] = [
 const { messages, isStreaming, error, send, abort } = useChat(createPreviewAdapter(), {
   initialMessages: previewMessages,
   maxHistory: 20,
+})
+
+const streamingMessageId = computed(() => {
+  const last = messages.value.at(-1)
+  return isStreaming.value && last?.role === 'assistant' ? last.id : undefined
 })
 
 onUnmounted(abort)
@@ -45,7 +51,13 @@ onUnmounted(abort)
       </div>
       <MessageList v-else v-slot="{ message }" class="playground__messages" :messages="messages">
         <MessageBubble :message="message">
-          <MarkdownRenderer v-if="message.role === 'assistant'" :content="message.content" />
+          <MarkdownRenderer
+            v-if="message.role === 'assistant'"
+            :content="message.content"
+            :streaming="message.id === streamingMessageId"
+            :mermaid-preview-url="withBase('/mermaid-preview.html')"
+            math
+          />
           <template v-else>{{ message.content }}</template>
         </MessageBubble>
       </MessageList>

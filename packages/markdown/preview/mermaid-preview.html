@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN" class="slate-palette">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mermaid 图示预览</title>
+    <!-- __PREVIEW_PALETTE__ -->
+    <style>
+      body {
+        margin: 0;
+        padding: 12px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        width: max-content;
+        min-width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="diagram"></main>
+    <!-- __PREVIEW_SCRIPT__ -->
+  </body>
+</html>

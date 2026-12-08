@@ -1,15 +1,23 @@
+import { copyFile, readFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 // config.ts 位于 packages/docs/.vitepress/ 内，向上两级到 packages/
 const packagesDir = fileURLToPath(new URL('../../', import.meta.url))
+const require = createRequire(import.meta.url)
+const previewFile = 'mermaid-preview.html'
+const previewPath = `${packagesDir}markdown/dist/${previewFile}`
+const mathCss = require.resolve('katex/dist/katex.min.css', { paths: [`${packagesDir}markdown`] })
 const repository = 'https://github.com/qiu-youyou/ai-chat-slate'
 
 /**
- * dev / 文档构建直接引用各包源码（src），无需先构建库包。
+ * dev / 文档构建直接引用各包源码（src），Mermaid 预览单独构建。
  * 发布消费时则通过各包 package.json 的 exports 解析 dist 产物。
  */
 const srcAliases = [
+  { find: /^@aichatslate\/markdown\/math\.css$/, replacement: mathCss },
   { find: /^@aichatslate\/core$/, replacement: `${packagesDir}core/src/index.ts` },
   { find: /^@aichatslate\/vue$/, replacement: `${packagesDir}vue/src/index.ts` },
   { find: /^@aichatslate\/markdown$/, replacement: `${packagesDir}markdown/src/index.ts` },
@@ -20,7 +28,26 @@ export default defineConfig({
   description: '后端无关的 AI 聊天界面组件库（Vue 3 + TypeScript）',
   lang: 'zh-CN',
   head: [['link', { rel: 'icon', href: '/favicon.ico' }]],
+  async buildEnd(siteConfig) {
+    await copyFile(previewPath, join(siteConfig.outDir, previewFile))
+  },
   vite: {
+    plugins: [
+      {
+        name: 'docs-mermaid-preview',
+        configureServer(server) {
+          const route = server.config.base + previewFile
+          server.middlewares.use((req, res, next) => {
+            if (req.url?.split('?')[0] !== route) return next()
+            // Serve the CSP-hashed page without Vite HTML injection.
+            void readFile(previewPath).then((html) => {
+              res.setHeader('Content-Type', 'text/html; charset=utf-8')
+              res.end(html)
+            }, next)
+          })
+        },
+      },
+    ],
     resolve: {
       alias: srcAliases,
     },
@@ -64,7 +91,7 @@ export default defineConfig({
           items: [
             { text: 'MarkdownRenderer', link: '/components/markdown-renderer' },
             { text: 'CodeBlock', link: '/components/code-block' },
-            { text: 'LatexBlock（规划中）', link: '/components/latex-block' },
+            { text: 'LaTeX 公式', link: '/components/latex-block' },
           ],
         },
       ],

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { withBase } from 'vitepress'
 import type { Message as ChatMessage } from '@aichatslate/core'
 import { MarkdownRenderer } from '@aichatslate/markdown'
 import {
@@ -14,11 +15,18 @@ import {
   ToolCallInput,
   ToolCallOutput,
 } from '@aichatslate/vue'
+import '@aichatslate/markdown/math.css'
+import { readRenderedReply } from '../utils/markdown-copy'
 import PlaygroundIcon from './PlaygroundIcon.vue'
 import { sampleIntro, sampleReplyId } from '../utils/playground-sessions'
 import type { Feedback } from '../utils/playground-sessions'
 
-defineProps<{ message: ChatMessage; theme: 'light' | 'dark'; feedback?: Feedback }>()
+defineProps<{
+  message: ChatMessage
+  theme: 'light' | 'dark'
+  feedback?: Feedback
+  streaming: boolean
+}>()
 const emit = defineEmits<{
   copyReply: [text: string]
   copyCode: [success: boolean]
@@ -35,13 +43,7 @@ const formatTime = new Intl.DateTimeFormat('zh-CN', {
 
 function copyReply() {
   if (!body.value) return
-  const text = Array.from(
-    body.value.querySelectorAll<HTMLElement>(
-      '.sample-intro, .ai-markdown-html, .ai-code-block__body pre',
-    ),
-    (block) => block.innerText.trimEnd(),
-  ).join('\n\n')
-  emit('copyReply', text)
+  emit('copyReply', readRenderedReply(body.value))
 }
 </script>
 
@@ -96,6 +98,10 @@ function copyReply() {
             "
             :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
             :copy-feedback="false"
+            :streaming="streaming"
+            :mermaid-preview-url="withBase('/mermaid-preview.html')"
+            :mermaid-theme="theme"
+            math
             @copy="emit('copyCode', $event)"
           >
             <template #code-icon><PlaygroundIcon name="code" /></template>

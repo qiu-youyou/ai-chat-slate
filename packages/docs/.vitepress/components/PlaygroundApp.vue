@@ -63,7 +63,11 @@ const grouped = computed(() =>
 const title = computed(() => active.value.title || '新对话')
 const messages = computed(() => active.value.chat.messages.value)
 const streaming = computed(() => active.value.chat.isStreaming.value)
-const waiting = computed(() => streaming.value && messages.value.at(-1)?.role !== 'assistant')
+const streamingMessageId = computed(() => {
+  const last = messages.value.at(-1)
+  return streaming.value && last?.role === 'assistant' ? last.id : undefined
+})
+const waiting = computed(() => streaming.value && !streamingMessageId.value)
 const error = computed(() => active.value.chat.error.value)
 const files: AttachmentData[] = [
   {
@@ -342,7 +346,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="slate-playground" :data-theme="theme">
+  <div class="slate-playground slate-palette" :data-theme="theme">
     <PlaygroundIcons />
     <a
       class="skip-link"
@@ -489,8 +493,9 @@ onUnmounted(() => {
             <div v-else class="turns">
               <PlaygroundMessage
                 v-for="message in messages"
-                :key="message.id"
+                :key="active.id + ':' + message.id"
                 :message="message"
+                :streaming="message.id === streamingMessageId"
                 :theme="theme"
                 :feedback="active.editor.feedback[message.id]"
                 @copy-reply="copyText"
@@ -680,4 +685,5 @@ onUnmounted(() => {
   </div>
 </template>
 
+<style scoped src="../../../markdown/preview/default-palette.css"></style>
 <style scoped src="./playground.css"></style>

@@ -31,11 +31,5 @@ export default defineConfig(
       'no-undef': 'off',
     },
   },
-  {
-    files: ['packages/markdown/src/{CodeBlock,MarkdownRenderer}.vue'],
-    rules: {
-      'vue/no-v-html': 'off',
-    },
-  },
   configPrettier,
 )
