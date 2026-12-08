@@ -5,8 +5,8 @@
   "type": "module",
   "description": "AI Chatslate 文档站点与 playground（VitePress）",
   "scripts": {
-    "dev": "pnpm --filter @ai-chat/markdown build:preview && vitepress dev",
-    "build": "pnpm --filter @ai-chat/markdown build:preview && pnpm build:site",
+    "dev": "pnpm --filter @ai-chat/markdown build:math && pnpm --filter @ai-chat/markdown build:preview && vitepress dev",
+    "build": "pnpm --filter @ai-chat/markdown build:math && pnpm --filter @ai-chat/markdown build:preview && pnpm build:site",
     "build:site": "vitepress build",
     "preview": "vitepress preview",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",

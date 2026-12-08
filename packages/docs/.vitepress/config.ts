@@ -1,19 +1,17 @@
 import { copyFile, readFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 // config.ts 位于 packages/docs/.vitepress/ 内，向上两级到 packages/
 const packagesDir = fileURLToPath(new URL('../../', import.meta.url))
-const require = createRequire(import.meta.url)
 const previewFile = 'mermaid-preview.html'
 const previewPath = `${packagesDir}markdown/dist/${previewFile}`
-const mathCss = require.resolve('katex/dist/katex.min.css', { paths: [`${packagesDir}markdown`] })
+const mathCss = `${packagesDir}markdown/dist/math.css`
 const repository = 'https://github.com/qiu-youyou/ai-chat-slate'
 
 /**
- * dev / 文档构建直接引用各包源码（src），Mermaid 预览单独构建。
+ * dev / 文档构建直接引用各包源码（src），KaTeX 样式与 Mermaid 预览单独构建。
  * 发布消费时则通过各包 package.json 的 exports 解析 dist 产物。
  */
 const srcAliases = [

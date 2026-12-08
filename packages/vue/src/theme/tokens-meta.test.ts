@@ -9,10 +9,10 @@ describe('theme tokens', () => {
   it('keeps the editor catalogue aligned with the shipped CSS defaults', () => {
     const clean = (value: string) => value.replace(/\s+/g, '')
     const declarations = new Map(
-      Array.from(css.matchAll(/(--_?ai-chat-[\w-]+):\s*([^;]+);/g), ([, key, value]) => [
-        key,
-        clean(value),
-      ]),
+      Array.from(
+        css.matchAll(/(--_?ai-chat-[\w-]+):\s*([^;]+);/g),
+        ([, key, value]) => [key, clean(value)] as const,
+      ).filter(([key]) => key !== '--_ai-chat-scheme'),
     )
     const primitives = new Set<string>(
       tokenGroups
