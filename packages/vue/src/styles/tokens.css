@@ -39,11 +39,43 @@
   }
 
   :where([data-theme='light']) {
-    color-scheme: light;
+    --_ai-chat-scheme: light;
   }
 
   :where([data-theme='dark']) {
-    color-scheme: dark;
+    --_ai-chat-scheme: dark;
+  }
+
+  /* Apply the inherited theme to library surfaces only. */
+  :where(
+    [data-ai-chat-theme],
+    .ai-attachment,
+    .ai-attachment__empty,
+    .ai-attachment__info,
+    .ai-attachment__remove,
+    .ai-button,
+    .ai-code-block,
+    .ai-conversation,
+    .ai-conversation__empty,
+    .ai-conversation__scroll,
+    .ai-conversation__viewport,
+    .ai-markdown,
+    .ai-mermaid-preview,
+    .ai-message,
+    .ai-message-action,
+    .ai-message-content,
+    .ai-message-list,
+    .ai-prompt-input,
+    .ai-prompt-input__button,
+    .ai-prompt-input__submit,
+    .ai-prompt-input__textarea,
+    .ai-shimmer,
+    .ai-status-badge,
+    .ai-stream-text,
+    .ai-tool-call,
+    .ai-tool-call__header
+  ) {
+    color-scheme: var(--_ai-chat-scheme, inherit);
   }
 
   :root,

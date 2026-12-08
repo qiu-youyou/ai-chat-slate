@@ -35,7 +35,7 @@ const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme()
 setTheme('system')
 ```
 
-`useTheme()` 默认在 `<html>` 上设置 `data-theme` 并保存外观偏好。传入 `{ target: 'component' }` 后，可以将 `resolvedTheme` 绑定到自己的容器。传入 `{ persist: false }` 可关闭浏览器持久化。
+`useTheme()` 默认在 `<html>` 上设置 `data-theme` 并保存外观偏好。嵌入宿主时，可传入 `{ target: 'component' }`，再将 `resolvedTheme` 绑定到容器的 `data-theme`。传入 `{ persist: false }` 可关闭浏览器持久化。
 
 页面如果需要在应用挂载前按浏览器偏好渲染，可以在入口 HTML 的 `<head>` 中提前设置 `data-theme`。以下脚本对应 `useTheme()` 的默认存储键。
 
@@ -73,7 +73,7 @@ setTheme('system')
 }
 ```
 
-给该容器加上 `data-theme="light"` 或 `data-theme="dark"`，组件会按容器内的原始令牌计算语义和组件默认值。既有的 `--ai-chat-primary`、`--ai-chat-bg`、`--ai-chat-text-color` 等变量也可以继续用于直接覆盖样式。
+给该容器加上 `data-theme="light"` 或 `data-theme="dark"`，组件会按容器内的原始令牌计算语义和组件默认值。同时加上 `data-ai-chat-theme` 可让容器内的原生控件也使用同一套亮暗外观。整页的 `color-scheme` 由宿主应用设置。既有的 `--ai-chat-primary`、`--ai-chat-bg`、`--ai-chat-text-color` 等变量也可以继续用于直接覆盖样式。
 
 ## CSS 变量
 

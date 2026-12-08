@@ -100,6 +100,7 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
 
 <style scoped>
 .ai-markdown {
+  counter-reset: katexEqnNo mmlEqnNo;
   font-size: var(--ai-chat-markdown-font-size, var(--_ai-chat-markdown-font-size, 14px));
   line-height: var(--ai-chat-markdown-line-height, var(--_ai-chat-markdown-line-height, 1.7));
   min-width: 0;

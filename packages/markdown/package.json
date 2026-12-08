@@ -22,9 +22,10 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "vue-tsc -p tsconfig.build.json && vite build && node scripts/copy-math-assets.mjs && pnpm build:preview",
+    "build": "vue-tsc -p tsconfig.build.json && vite build && pnpm build:math && pnpm build:preview",
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "build:math": "node scripts/copy-math-assets.mjs",
     "build:preview": "node scripts/build-preview.mjs"
   },
   "peerDependencies": {
