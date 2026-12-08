@@ -1,4 +1,5 @@
 export { default as Button } from './primitives/Button.vue'
+export { default as StatusBadge } from './primitives/StatusBadge.vue'
 export { default as Shimmer } from './primitives/Shimmer.vue'
 
 export { default as ChatWindow } from './conversation/ChatWindow.vue'
@@ -47,3 +48,5 @@ export { themePresets } from './theme/presets'
 export type { ThemeOverrides, ThemePresetKey } from './theme/presets'
 export { themeTokens, tokenGroups, tokenProperties } from './theme/tokens-meta'
 export type { ThemeMode, ThemeToken, TokenLayer } from './theme/tokens-meta'
+export { themeBreakpoints } from './theme/breakpoints'
+export type { ThemeBreakpoint } from './theme/breakpoints'

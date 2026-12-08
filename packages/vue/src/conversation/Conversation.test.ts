@@ -39,10 +39,10 @@ describe('Conversation', () => {
     vi.stubGlobal(
       'ResizeObserver',
       class {
-        constructor(callback: () => void) {
-          resize = callback
+        constructor(private readonly callback: () => void) {}
+        observe(target: Element) {
+          if (target.classList.contains('ai-conversation__viewport')) resize = this.callback
         }
-        observe() {}
         disconnect = disconnect
       },
     )
@@ -95,7 +95,7 @@ describe('Conversation', () => {
       resize()
       expect(viewport.element.scrollTop).toBe(12)
       wrapper.unmount()
-      expect(disconnect).toHaveBeenCalledOnce()
+      expect(disconnect).toHaveBeenCalledTimes(2)
     } finally {
       vi.unstubAllGlobals()
     }

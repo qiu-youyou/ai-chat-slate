@@ -24,7 +24,7 @@
 }
 .error {
   padding: 0 2px 8px;
-  color: var(--error);
+  color: var(--ai-chat-color-error, var(--_ai-chat-color-error, var(--error)));
   font-size: 13px;
 }
 @media (max-width: 480px) {

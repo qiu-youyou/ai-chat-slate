@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import {
+  themeBreakpoints,
   themePresets,
   tokenGroups,
+  type ThemeBreakpoint,
   type ThemeMode,
   type ThemePresetKey,
   type ThemeToken,
@@ -50,6 +52,22 @@ const shownGroups = computed(() =>
       ),
     }))
     .filter(({ tokens }) => tokens.length),
+)
+const previewSize = ref<'auto' | ThemeBreakpoint>('auto')
+const breakpointWidths = computed(() =>
+  themeBreakpoints.map(({ name, width }) => ({
+    name,
+    width:
+      Number.parseInt(draft.value[mode.value][`--ai-chat-breakpoint-${name}`] ?? '', 10) || width,
+  })),
+)
+const breakpointOrderInvalid = computed(() =>
+  breakpointWidths.value.some(
+    ({ width }, index, entries) => index > 0 && width <= entries[index - 1].width,
+  ),
+)
+const previewWidth = computed(
+  () => breakpointWidths.value.find(({ name }) => name === previewSize.value)?.width,
 )
 const previewVariables = computed(() => themePreviewVars(draft.value[mode.value]))
 const changedCss = computed(() => buildThemeCss(draft.value))
@@ -312,6 +330,22 @@ function resizeWithKeyboard(event: KeyboardEvent) {
               <span>{{ group.title }}</span>
               <span class="builder-group__count">{{ group.tokens.length }}</span>
             </summary>
+            <div
+              v-if="group.title === '原始·断点'"
+              class="builder-breakpoints"
+              aria-label="断点起始宽度"
+            >
+              <span v-for="{ name, width } in breakpointWidths" :key="name">
+                <strong>{{ name }}</strong>
+                <small>{{ width }}px</small>
+              </span>
+            </div>
+            <p
+              v-if="group.title === '原始·断点' && breakpointOrderInvalid"
+              class="builder-breakpoint-warning"
+            >
+              断点应按 sm、md、lg、xl 递增。重叠的区间会合并。
+            </p>
             <div class="builder-group__fields">
               <ThemeTokenField
                 v-for="token in group.tokens"
@@ -350,6 +384,15 @@ function resizeWithKeyboard(event: KeyboardEvent) {
             <span>{{ labels[mode] }}</span>
           </div>
           <div class="builder-stage__actions">
+            <label class="builder-preview-width">
+              <span>预览宽度</span>
+              <select v-model="previewSize">
+                <option value="auto">自适应</option>
+                <option v-for="{ name, width } in breakpointWidths" :key="name" :value="name">
+                  {{ name }} · {{ width }}px
+                </option>
+              </select>
+            </label>
             <button type="button" class="builder-text-button" @click="showDialog('import')">
               导入 CSS
             </button>
@@ -359,7 +402,11 @@ function resizeWithKeyboard(event: KeyboardEvent) {
           </div>
         </div>
         <div class="builder-stage__canvas">
-          <ThemePreview :mode="mode" :variables="previewVariables" />
+          <ThemePreview
+            :mode="mode"
+            :variables="previewVariables"
+            :style="{ width: previewWidth ? `${previewWidth}px` : undefined }"
+          />
         </div>
       </section>
     </div>

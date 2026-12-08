@@ -42,6 +42,9 @@ function handleClick(event: MouseEvent) {
   cursor: pointer;
   color: var(--ai-chat-send-text-color, var(--_ai-chat-send-text-color));
   background: var(--ai-chat-send-bg, var(--_ai-chat-send-bg));
+  transition:
+    background-color var(--ai-chat-duration-fast, 0.12s) var(--ai-chat-easing, ease),
+    color var(--ai-chat-duration-fast, 0.12s) var(--ai-chat-easing, ease);
 }
 .ai-prompt-input__submit:not(:disabled, .ai-input-area__send, .ai-input-area__stop):hover {
   background: var(--ai-chat-send-hover-bg, var(--_ai-chat-send-hover-bg));
@@ -54,5 +57,10 @@ function handleClick(event: MouseEvent) {
 .ai-prompt-input__submit :deep(svg) {
   width: 19px;
   height: 19px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-prompt-input__submit:not(.ai-input-area__send, .ai-input-area__stop) {
+    transition: none;
+  }
 }
 </style>

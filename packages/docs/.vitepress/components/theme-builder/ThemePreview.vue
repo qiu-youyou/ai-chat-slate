@@ -17,6 +17,7 @@ import {
   PromptInputFooter,
   PromptInputSubmit,
   PromptInputTextarea,
+  StatusBadge,
   ToolCall,
   ToolCallContent,
   ToolCallHeader,
@@ -70,6 +71,7 @@ const sampleBubbles = bubbles.map((message) => ({ ...message, createdAt: new Dat
 const draft = ref('再给我一个深色搭配')
 const messages = ref<string[]>([])
 const liked = ref(false)
+const motion = ref(false)
 const conversation = ref<InstanceType<typeof Conversation>>()
 
 async function send(text: string) {
@@ -101,6 +103,22 @@ async function send(text: string) {
       <div class="theme-preview__header">
         <strong>春日露台配色</strong>
         <span>示例对话</span>
+      </div>
+      <div class="theme-preview__examples">
+        <div class="theme-preview__statuses">
+          <StatusBadge tone="error">错误</StatusBadge>
+          <StatusBadge tone="warning">警告</StatusBadge>
+          <StatusBadge tone="success">成功</StatusBadge>
+        </div>
+        <button
+          class="theme-preview__motion"
+          :class="{ 'is-active': motion }"
+          type="button"
+          :aria-pressed="motion"
+          @click="motion = !motion"
+        >
+          <span aria-hidden="true"><i /></span>预览动画
+        </button>
       </div>
       <div class="theme-preview__thread">
         <ConversationContent label="主题预览对话">
@@ -154,14 +172,12 @@ async function send(text: string) {
   display: grid;
   grid-template-columns: 144px minmax(0, 1fr);
   height: 100%;
+  margin-inline: auto;
   overflow: hidden;
   border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color));
   border-radius: var(--ai-chat-radius, var(--_ai-chat-radius));
   color: var(--ai-chat-text-color, var(--_ai-chat-text-color));
   background: var(--ai-chat-bg, var(--_ai-chat-bg));
-  transition:
-    color 180ms,
-    background-color 180ms;
 }
 .theme-preview__rail {
   display: flex;
@@ -213,7 +229,7 @@ async function send(text: string) {
 }
 .theme-preview__main {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
 }
@@ -231,6 +247,43 @@ async function send(text: string) {
   color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
   font-size: 12px;
 }
+.theme-preview__examples,
+.theme-preview__statuses,
+.theme-preview__motion {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-preview__examples {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color));
+}
+.theme-preview__motion {
+  min-height: 32px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--ai-chat-text-color, var(--_ai-chat-text-color));
+}
+.theme-preview__motion span {
+  width: 30px;
+  height: 17px;
+  padding: 2px;
+  border-radius: 12px;
+  background: var(--ai-chat-active-bg, var(--_ai-chat-active-bg));
+}
+.theme-preview__motion i {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--ai-chat-primary, var(--_ai-chat-primary));
+  transition: transform var(--ai-chat-duration-normal, 0.2s) var(--ai-chat-easing, ease);
+}
+.theme-preview__motion.is-active i {
+  transform: translateX(13px);
+}
 .theme-preview__thread {
   position: relative;
   display: flex;
@@ -246,16 +299,22 @@ async function send(text: string) {
   margin: 0 auto;
   padding-block: 10px 14px;
 }
+.theme-preview.ai-conversation:is([data-ai-chat-size='compact'], [data-ai-chat-size='sm']) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.theme-preview:is([data-ai-chat-size='compact'], [data-ai-chat-size='sm']) .theme-preview__rail {
+  display: none;
+}
 @media (max-width: 650px) {
-  .theme-preview.ai-conversation {
+  .theme-preview.ai-conversation:not([data-ai-chat-size]) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .theme-preview__rail {
+  .theme-preview:not([data-ai-chat-size]) .theme-preview__rail {
     display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .theme-preview.ai-conversation {
+  .theme-preview__motion i {
     transition: none;
   }
 }

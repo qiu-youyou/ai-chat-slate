@@ -436,6 +436,7 @@
 .builder-stage__canvas {
   flex: 1;
   min-height: 0;
+  overflow: auto;
   padding: clamp(8px, 1.25vw, 20px);
   background-color: var(--builder-paper);
   background-image: radial-gradient(var(--builder-line) 1px, transparent 1px);
@@ -455,7 +456,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.theme-builder :is(button, textarea, input, a, summary, [role='separator']):focus-visible {
+.theme-builder :is(button, textarea, input, select, a, summary, [role='separator']):focus-visible {
   outline: 2px solid var(--builder-accent);
   outline-offset: 2px;
 }
@@ -567,4 +568,45 @@
   .builder-status {
     padding-block: 8px;
   }
+}
+
+.builder-preview-width {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--builder-muted);
+  font-size: 12px;
+}
+.builder-preview-width select {
+  min-height: 34px;
+  padding-inline: 7px;
+  border: 1px solid var(--builder-line);
+  border-radius: 6px;
+  background: var(--builder-surface);
+  color: var(--builder-ink);
+}
+.builder-breakpoints {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 16px 0;
+}
+.builder-breakpoints span {
+  display: grid;
+  padding: 6px;
+  border: 1px solid var(--builder-line);
+  border-radius: 6px;
+  background: var(--builder-tint);
+  color: var(--builder-accent);
+  overflow-wrap: anywhere;
+}
+.builder-breakpoints small {
+  font-size: 11px;
+  color: var(--builder-muted);
+}
+
+.builder-breakpoint-warning {
+  margin: 8px 16px 0;
+  color: var(--vp-c-warning-1);
+  font-size: 12px;
 }

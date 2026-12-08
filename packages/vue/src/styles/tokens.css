@@ -23,6 +23,19 @@
     --ai-chat-radius-md: 12px;
     --ai-chat-radius-lg: 19px;
     --ai-chat-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+    --ai-chat-color-red-700: #b91c1c;
+    --ai-chat-color-amber-800: #92400e;
+    --ai-chat-color-green-700: #047857;
+
+    --ai-chat-duration-fast: 0.12s;
+    --ai-chat-duration-normal: 0.2s;
+    --ai-chat-easing: ease;
+
+    --ai-chat-breakpoint-sm: 480px;
+    --ai-chat-breakpoint-md: 640px;
+    --ai-chat-breakpoint-lg: 1024px;
+    --ai-chat-breakpoint-xl: 1280px;
   }
 
   :where([data-theme='light']) {
@@ -106,6 +119,19 @@
     --_ai-chat-color-attachment-surface: light-dark(#f5f7fb, var(--ai-chat-neutral-800));
     --_ai-chat-color-attachment-text: light-dark(#43358f, var(--ai-chat-color-accent-400));
     --_ai-chat-color-tool-surface: light-dark(#f0f4fa, var(--ai-chat-neutral-800));
+
+    --_ai-chat-color-error: light-dark(
+      var(--ai-chat-color-red-700),
+      color-mix(in srgb, var(--ai-chat-color-red-700) 50%, white)
+    );
+    --_ai-chat-color-warning: light-dark(
+      var(--ai-chat-color-amber-800),
+      color-mix(in srgb, var(--ai-chat-color-amber-800) 45%, white)
+    );
+    --_ai-chat-color-success: light-dark(
+      var(--ai-chat-color-green-700),
+      color-mix(in srgb, var(--ai-chat-color-green-700) 45%, white)
+    );
 
     /* Component defaults. Public overrides remain inheritable. */
     --_ai-chat-bg: var(--ai-chat-color-bg-primary, var(--_ai-chat-color-bg-primary));

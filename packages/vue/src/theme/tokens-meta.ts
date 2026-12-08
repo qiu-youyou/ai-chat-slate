@@ -1,3 +1,5 @@
+import { themeBreakpoints } from './breakpoints'
+
 export type ThemeMode = 'light' | 'dark'
 export type TokenLayer = 'primitive' | 'semantic' | 'component'
 
@@ -10,6 +12,9 @@ export const tokenProperties = {
   shadow: 'box-shadow',
   padding: 'padding',
   lineHeight: 'line-height',
+  duration: 'transition-duration',
+  easing: 'transition-timing-function',
+  breakpoint: 'width',
 } as const
 
 export interface ThemeToken {
@@ -80,6 +85,31 @@ export const tokenGroups: TokenGroup[] = [
     tokens: [
       token('font-mono', '等宽字体', 'font', 'ui-monospace, SFMono-Regular, Consolas, monospace'),
     ],
+  },
+  {
+    layer: 'primitive',
+    label: '功能色',
+    tokens: [
+      token('color-red-700', '红色', 'color', '#b91c1c'),
+      token('color-amber-800', '琥珀色', 'color', '#92400e'),
+      token('color-green-700', '绿色', 'color', '#047857'),
+    ],
+  },
+  {
+    layer: 'primitive',
+    label: '动画',
+    tokens: [
+      token('duration-fast', '动画 快', 'duration', '0.12s'),
+      token('duration-normal', '动画 常规', 'duration', '0.2s'),
+      token('easing', '缓动函数', 'easing', 'ease'),
+    ],
+  },
+  {
+    layer: 'primitive',
+    label: '断点',
+    tokens: themeBreakpoints.map(({ name, width }) =>
+      token(`breakpoint-${name}`, `${name} 起始宽度`, 'breakpoint', `${width}px`),
+    ),
   },
   {
     layer: 'semantic',
@@ -237,6 +267,33 @@ export const tokenGroups: TokenGroup[] = [
         'var(--ai-chat-color-accent-400)',
       ),
       token('color-tool-surface', '工具卡背景', 'color', '#f0f4fa', 'var(--ai-chat-neutral-800)'),
+    ],
+  },
+  {
+    layer: 'semantic',
+    label: '状态',
+    tokens: [
+      token(
+        'color-error',
+        '错误色',
+        'color',
+        'var(--ai-chat-color-red-700)',
+        'color-mix(in srgb, var(--ai-chat-color-red-700) 50%, white)',
+      ),
+      token(
+        'color-warning',
+        '警告色',
+        'color',
+        'var(--ai-chat-color-amber-800)',
+        'color-mix(in srgb, var(--ai-chat-color-amber-800) 45%, white)',
+      ),
+      token(
+        'color-success',
+        '成功色',
+        'color',
+        'var(--ai-chat-color-green-700)',
+        'color-mix(in srgb, var(--ai-chat-color-green-700) 45%, white)',
+      ),
     ],
   },
   {
