@@ -71,6 +71,36 @@ test('导出的差量样式在宿主的独立主题容器中生效', async ({ pa
   await expect(preview).toHaveCSS('background-color', 'rgb(24, 28, 38)')
 })
 
+test('桌面配置器铺满文档导航下方的视口', async ({ page }) => {
+  await page.goto('/theme-builder')
+  await expect(page.getByRole('banner').getByRole('link', { name: 'AI Chatslate' })).toBeVisible()
+
+  for (const viewport of [
+    { width: 1920, height: 1080 },
+    { width: 900, height: 650 },
+    { width: 1280, height: 560 },
+  ]) {
+    await page.setViewportSize(viewport)
+    const layout = await page.locator('.theme-builder').evaluate((builder) => {
+      const bounds = builder.getBoundingClientRect()
+      const nav = document.querySelector('.VPNav')!.getBoundingClientRect()
+      const workspace = builder.querySelector('.builder-workspace')!.getBoundingClientRect()
+      return {
+        top: Math.round(bounds.top),
+        navBottom: Math.round(nav.bottom),
+        bottom: Math.round(bounds.bottom),
+        workspaceWidth: Math.round(workspace.width),
+        pageHeight: document.documentElement.scrollHeight,
+      }
+    })
+
+    expect(layout.top).toBe(layout.navBottom)
+    expect(layout.bottom).toBe(viewport.height)
+    expect(layout.workspaceWidth).toBe(viewport.width)
+    expect(layout.pageHeight).toBe(viewport.height)
+  }
+})
+
 test('窄屏可直接跳到可操作的聊天预览', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/theme-builder')
