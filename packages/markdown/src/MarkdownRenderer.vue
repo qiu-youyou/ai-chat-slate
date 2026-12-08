@@ -19,6 +19,7 @@ const props = withDefaults(
     imageOrigins?: readonly string[]
     math?: boolean
     mermaidPreviewUrl?: string
+    mermaidTheme?: 'light' | 'dark'
   }>(),
   {
     copyFeedback: true,
@@ -28,6 +29,7 @@ const props = withDefaults(
     imageOrigins: () => [],
     math: false,
     mermaidPreviewUrl: '',
+    mermaidTheme: undefined,
   },
 )
 const emit = defineEmits<{ copy: [success: boolean] }>()
@@ -88,6 +90,7 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
           "
           :source="block.code"
           :url="previewUrl"
+          :theme="mermaidTheme"
         />
       </template>
       <div v-else class="ai-markdown-html"><RenderNodes :block="block" /></div>

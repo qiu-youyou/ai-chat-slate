@@ -2,17 +2,11 @@
   position: relative;
   isolation: isolate;
   --docs-header-height: calc(var(--vp-nav-height, 64px) + var(--vp-layout-top-height, 0px));
-  color-scheme: light;
-  --ink: #222239;
-  --muted: #626178;
   --rail: #f7f6fb;
-  --paper: #fff;
   --line: #e8e6ef;
-  --accent: #5144a7;
   --accent-deep: #43358f;
   --accent-hover: var(--accent-deep);
   --on-accent: #fff;
-  --tint: #eeebfb;
   --tint-hover: #e6e0f8;
   --hover: #f1eff7;
   --selected-line: #e3def4;
@@ -21,7 +15,6 @@
   --composer-line: #dcd8e9;
   --disabled-surface: #e9e5f5;
   --disabled-ink: #615687;
-  --code: #f8f7fc;
   --code-value: #175d53;
   --scrim: #24203d59;
   --shadow: 0 8px 30px #2820520d, 0 2px 5px #28205208;
@@ -37,17 +30,11 @@
   background: var(--paper);
 }
 .slate-playground[data-theme='dark'] {
-  color-scheme: dark;
-  --ink: #efedf6;
-  --muted: #b6b2c7;
   --rail: #181721;
-  --paper: #1e1d29;
   --line: #38364a;
-  --accent: #b8a9ff;
   --accent-deep: #d3c8ff;
   --accent-hover: #c7baff;
   --on-accent: #211936;
-  --tint: #332a4c;
   --tint-hover: #41345f;
   --hover: #2b293a;
   --selected-line: #514570;
@@ -56,7 +43,6 @@
   --composer-line: #555068;
   --disabled-surface: #403751;
   --disabled-ink: #cbc0e1;
-  --code: #242233;
   --code-value: #8bd8c3;
   --scrim: #0b0915a3;
   --shadow: 0 8px 30px #0b091533, 0 2px 5px #0b091526;
@@ -409,6 +395,8 @@ dialog::backdrop,
   --ai-chat-content-width: var(--measure);
   --ai-chat-conversation-inset: var(--editor-inset);
   --ai-chat-input-bg: var(--paper);
+  --ai-chat-system-bubble-bg: var(--code);
+  --ai-chat-diagram-bg: var(--paper);
   --ai-chat-text-color: var(--ink);
   --ai-chat-muted-color: var(--muted);
   --ai-chat-primary: var(--accent);
