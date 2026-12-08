@@ -1,5 +1,5 @@
 import { computed, onUnmounted, ref, shallowReactive, shallowRef } from 'vue'
-import type { Attachment } from '@aichatslate/core'
+import type { Attachment } from '@ai-chat/core'
 import { models, replyModes } from './mock-adapter'
 import type { Model, ReplyMode } from './mock-adapter'
 import { createPlaygroundSessions, sampleId } from './playground-sessions'

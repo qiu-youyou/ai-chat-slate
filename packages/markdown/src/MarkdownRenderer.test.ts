@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import MarkdownRenderer from '../MarkdownRenderer.vue'
+import MarkdownRenderer from './MarkdownRenderer.vue'
 
 describe('MarkdownRenderer', () => {
   it('渲染标题与行内格式', () => {

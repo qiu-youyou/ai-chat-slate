@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { Message } from '@aichatslate/core'
+import type { Message } from '@ai-chat/core'
 
 const messages = ref<Message[]>([
   { id: 'user-1', role: 'user', content: '安装后从哪里开始？', createdAt: new Date(0) },
@@ -19,7 +19,7 @@ function append() {
 
 # MessageList
 
-来自 `@aichatslate/vue` 的消息列表，默认把每条消息交给 MessageBubble 渲染。给列表自身设置可滚动高度后，新消息或最后一条消息的文本更新会触发滚动到底部。
+来自 `@ai-chat/vue` 的消息列表，默认把每条消息交给 MessageBubble 渲染。给列表自身设置可滚动高度后，新消息或最后一条消息的文本更新会触发滚动到底部。
 
 ## 基础用法
 

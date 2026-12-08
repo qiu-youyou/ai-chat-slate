@@ -6,7 +6,7 @@ const count = ref(0)
 
 # Button
 
-来自 `@aichatslate/vue` 的原生按钮封装，支持主操作、次操作和表单提交。
+来自 `@ai-chat/vue` 的原生按钮封装，支持主操作、次操作和表单提交。
 
 ## 基础用法
 
@@ -20,8 +20,8 @@ const count = ref(0)
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Button } from '@aichatslate/vue'
-import '@aichatslate/vue/style.css'
+import { Button } from '@ai-chat/vue'
+import '@ai-chat/vue/style.css'
 
 const count = ref(0)
 </script>

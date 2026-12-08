@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, provide } from 'vue'
-import type { Message as ChatMessage } from '@aichatslate/core'
+import type { Message as ChatMessage } from '@ai-chat/core'
 import { messageRoleKey, messageRoleLabels } from './messageRole'
 
 const props = defineProps<{ message: ChatMessage }>()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Message } from '@aichatslate/core'
+import type { Message } from '@ai-chat/core'
 
 const user: Message = {
   id: 'user',
@@ -17,7 +17,7 @@ const assistant: Message = {
 
 # MessageBubble
 
-来自 `@aichatslate/vue` 的单条消息气泡。用户消息靠右，助手和系统消息靠左。
+来自 `@ai-chat/vue` 的单条消息气泡。用户消息靠右，助手和系统消息靠左。
 
 ## 基础用法
 

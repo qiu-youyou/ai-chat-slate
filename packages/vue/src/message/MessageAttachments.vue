@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Attachment as AttachmentData } from '@aichatslate/core'
+import type { Attachment as AttachmentData } from '@ai-chat/core'
 import Attachment from '../attachment/Attachment.vue'
 import Attachments from '../attachment/Attachments.vue'
 

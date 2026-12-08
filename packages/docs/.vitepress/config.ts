@@ -17,14 +17,14 @@ const repository = 'https://github.com/qiu-youyou/ai-chat-slate'
  * 发布消费时则通过各包 package.json 的 exports 解析 dist 产物。
  */
 const srcAliases = [
-  { find: /^@aichatslate\/markdown\/math\.css$/, replacement: mathCss },
+  { find: /^@ai-chat\/markdown\/math\.css$/, replacement: mathCss },
   {
-    find: /^@aichatslate\/vue\/style\.css$/,
+    find: /^@ai-chat\/vue\/style\.css$/,
     replacement: `${packagesDir}vue/src/styles/tokens.css`,
   },
-  { find: /^@aichatslate\/core$/, replacement: `${packagesDir}core/src/index.ts` },
-  { find: /^@aichatslate\/vue$/, replacement: `${packagesDir}vue/src/index.ts` },
-  { find: /^@aichatslate\/markdown$/, replacement: `${packagesDir}markdown/src/index.ts` },
+  { find: /^@ai-chat\/core$/, replacement: `${packagesDir}core/src/index.ts` },
+  { find: /^@ai-chat\/vue$/, replacement: `${packagesDir}vue/src/index.ts` },
+  { find: /^@ai-chat\/markdown$/, replacement: `${packagesDir}markdown/src/index.ts` },
 ]
 
 export default defineConfig({

@@ -38,12 +38,12 @@ ai-chat-slate/
 └── pnpm-workspace.yaml
 ```
 
-| 工作区包                | 依赖关系                                          |
-| ----------------------- | ------------------------------------------------- |
-| `@aichatslate/core`     | 由宿主应用提供 Vue                                |
-| `@aichatslate/vue`      | 由宿主应用提供 Vue 和 `@aichatslate/core`         |
-| `@aichatslate/markdown` | 由宿主应用提供 Vue，包内依赖 markdown-it 和 Shiki |
-| `@aichatslate/docs`     | 引用上述三个库包的源码，用于本地开发和演示        |
+| 工作区包            | 依赖关系                                          |
+| ------------------- | ------------------------------------------------- |
+| `@ai-chat/core`     | 由宿主应用提供 Vue                                |
+| `@ai-chat/vue`      | 由宿主应用提供 Vue 和 `@ai-chat/core`             |
+| `@ai-chat/markdown` | 由宿主应用提供 Vue，包内依赖 markdown-it 和 Shiki |
+| `@ai-chat/docs`     | 引用上述三个库包的源码，用于本地开发和演示        |
 
 库包以 `src/index.ts` 为公开入口，测试放在 `src/__tests__/`，产物输出到 `dist/`。文档按 `guide/`、`components/` 和 `composables/` 组织。
 
@@ -56,12 +56,12 @@ ai-chat-slate/
 在 Vue 3.5+ 应用中使用组件库时，先安装 `core` 和 `vue`，需要富文本时再引入 `markdown`。库包发布后可以通过 npm registry 安装。
 
 ```bash
-pnpm add @aichatslate/core @aichatslate/vue
+pnpm add @ai-chat/core @ai-chat/vue
 # 可选，安装 Markdown 渲染组件
-pnpm add @aichatslate/markdown
+pnpm add @ai-chat/markdown
 ```
 
-发布前可从仓库构建并安装本地包。使用 Markdown 组件时，在应用中引入 `@aichatslate/markdown/style.css`。[从源码打包与安装](./packages/docs/guide/installation.md#从源码安装)
+发布前可从仓库构建并安装本地包。使用 Markdown 组件时，在应用中引入 `@ai-chat/markdown/style.css`。[从源码打包与安装](./packages/docs/guide/installation.md#从源码安装)
 
 ### 基本用法
 
@@ -70,9 +70,9 @@ pnpm add @aichatslate/markdown
 ```vue
 <script setup lang="ts">
 import { onUnmounted } from 'vue'
-import { createMockAdapter, useChat } from '@aichatslate/core'
-import { ChatWindow, InputArea, MessageList } from '@aichatslate/vue'
-import '@aichatslate/vue/style.css'
+import { createMockAdapter, useChat } from '@ai-chat/core'
+import { ChatWindow, InputArea, MessageList } from '@ai-chat/vue'
+import '@ai-chat/vue/style.css'
 
 const adapter = createMockAdapter({ reply: '你好，我正在逐段输出这条回复。' })
 const { messages, isStreaming, send, abort } = useChat(adapter)

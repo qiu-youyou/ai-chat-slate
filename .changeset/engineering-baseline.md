@@ -1,6 +1,6 @@
 ---
-'@aichatslate/core': patch
-'@aichatslate/vue': minor
+'@ai-chat/core': patch
+'@ai-chat/vue': minor
 ---
 
 停止回复后可立即发送下一条消息。修复 NodeNext 项目导入 Core 类型时的解析问题。

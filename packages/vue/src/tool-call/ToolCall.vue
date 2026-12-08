@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { provide, ref, toRef } from 'vue'
-import type { ToolCall, LegacyToolCall } from '@aichatslate/core'
+import type { ToolCall, LegacyToolCall } from '@ai-chat/core'
 import { toolCallKey } from './toolCallContext'
 
 const props = defineProps<{ toolCall?: ToolCall | LegacyToolCall; defaultOpen?: boolean }>()

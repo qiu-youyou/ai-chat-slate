@@ -4,11 +4,11 @@ search: false
 
 # 组件一览
 
-聊天组件由 `@aichatslate/vue` 提供，富文本组件由 `@aichatslate/markdown` 提供。
+聊天组件由 `@ai-chat/vue` 提供，富文本组件由 `@ai-chat/markdown` 提供。
 
 ## 组合聊天界面
 
-[打开 Playground](/playground) 查看会话、附件和工具结果的完整示例。以下组件由 `@aichatslate/vue` 具名导出。
+[打开 Playground](/playground) 查看会话、附件和工具结果的完整示例。以下组件由 `@ai-chat/vue` 具名导出。
 
 | 组件                                                                                                                                                            | 用法                                                                                                                                             |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -22,7 +22,7 @@ search: false
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { createMockAdapter, useChat } from '@aichatslate/core'
+import { createMockAdapter, useChat } from '@ai-chat/core'
 import {
   Conversation,
   ConversationContent,
@@ -34,8 +34,8 @@ import {
   PromptInputFooter,
   PromptInputSubmit,
   PromptInputTextarea,
-} from '@aichatslate/vue'
-import '@aichatslate/vue/style.css'
+} from '@ai-chat/vue'
+import '@ai-chat/vue/style.css'
 
 const draft = ref('')
 const { messages, isStreaming, send, abort } = useChat(createMockAdapter())
@@ -109,7 +109,7 @@ const { messages, isStreaming, send, abort } = useChat(createMockAdapter())
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Button } from '@aichatslate/vue'
+import { Button } from '@ai-chat/vue'
 
 const count = ref(0)
 </script>
@@ -146,7 +146,7 @@ const count = ref(0)
 | `stream`     | `string`  | —      | 当前已接收的文本 |
 | `showCursor` | `boolean` | `true` | 是否显示光标     |
 
-## Markdown 组件（@aichatslate/markdown）
+## Markdown 组件（@ai-chat/markdown）
 
 [MarkdownRenderer](/components/markdown-renderer) · [CodeBlock](/components/code-block)
 
@@ -160,7 +160,7 @@ const count = ref(0)
 `useChat` 返回组件级状态，不依赖 Pinia。多个对话各自独立创建实例即可；如需在组件树内共享，可使用 `provideChat` / `useChatContext`：
 
 ```ts
-import { provideChat, useChatContext } from '@aichatslate/vue'
+import { provideChat, useChatContext } from '@ai-chat/vue'
 
 // 上层组件 setup 中
 provideChat(chat)

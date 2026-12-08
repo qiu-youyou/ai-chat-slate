@@ -1,7 +1,7 @@
 import { h, ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import type { Attachment } from '@aichatslate/core'
+import type { Attachment } from '@ai-chat/core'
 import { PromptInput, PromptInputTextarea, PromptInputSubmit, PromptInputButton } from '../index'
 
 const file: Attachment = {

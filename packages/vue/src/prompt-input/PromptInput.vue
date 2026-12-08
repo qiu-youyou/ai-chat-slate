@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Attachment } from '@aichatslate/core'
+import type { Attachment } from '@ai-chat/core'
 import { providePromptInput } from './promptInputContext'
 
 const props = withDefaults(

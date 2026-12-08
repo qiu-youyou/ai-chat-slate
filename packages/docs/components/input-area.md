@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onUnmounted } from 'vue'
-import { createMockAdapter, useChat } from '@aichatslate/core'
+import { createMockAdapter, useChat } from '@ai-chat/core'
 
 const { messages, isStreaming, send, abort } = useChat(
   createMockAdapter({ reply: '收到了。现在可以继续输入下一条消息。', delay: 90, chunkSize: 1 }),
@@ -11,7 +11,7 @@ onUnmounted(abort)
 
 # InputArea
 
-来自 `@aichatslate/vue` 的消息输入区。Enter 发送，Shift+Enter 换行。输入法正在组合文字时，Enter 用于确认候选词。
+来自 `@ai-chat/vue` 的消息输入区。Enter 发送，Shift+Enter 换行。输入法正在组合文字时，Enter 用于确认候选词。
 
 ## 基础用法
 

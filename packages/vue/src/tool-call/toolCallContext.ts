@@ -1,5 +1,5 @@
 import type { InjectionKey, Ref } from 'vue'
-import type { ToolCall, LegacyToolCall } from '@aichatslate/core'
+import type { ToolCall, LegacyToolCall } from '@ai-chat/core'
 
 export const toolCallKey: InjectionKey<Ref<ToolCall | LegacyToolCall | undefined>> =
   Symbol('tool-call')

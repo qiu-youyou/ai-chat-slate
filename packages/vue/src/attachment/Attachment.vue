@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { inject, provide, ref, toRef } from 'vue'
-import type { Attachment } from '@aichatslate/core'
+import type { Attachment } from '@ai-chat/core'
 import { attachmentKey, attachmentLayoutKey } from './attachmentContext'
 import AttachmentPreview from './AttachmentPreview.vue'
 import AttachmentInfo from './AttachmentInfo.vue'

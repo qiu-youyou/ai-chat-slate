@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 import { mount } from '@vue/test-utils'
-import type { Message } from '@aichatslate/core'
+import type { Message } from '@ai-chat/core'
 import { MessageBubble } from '../index'
 
 function makeMessage(role: Message['role'], content: string): Message {

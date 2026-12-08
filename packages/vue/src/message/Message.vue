@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { provide, toRef } from 'vue'
 import { messageRoleKey, messageRoleLabels } from './messageRole'
-import type { MessageRole } from '@aichatslate/core'
+import type { MessageRole } from '@ai-chat/core'
 
 defineOptions({ name: 'ChatMessage' })
 const props = defineProps<{ from: MessageRole }>()

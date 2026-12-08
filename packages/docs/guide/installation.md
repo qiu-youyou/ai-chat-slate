@@ -2,37 +2,37 @@
 
 组件库使用 Vue 3.5 及以上版本，并随包提供 TypeScript 类型声明。
 
-| 包                      | 用途                                               |
-| ----------------------- | -------------------------------------------------- |
-| `@aichatslate/core`     | `useChat`、`ChatAdapter` 类型和内置 mock 适配器    |
-| `@aichatslate/vue`      | 聊天布局、消息、输入区和按钮组件，与 core 搭配使用 |
-| `@aichatslate/markdown` | Markdown 渲染和 Shiki 代码高亮，可单独使用         |
+| 包                  | 用途                                               |
+| ------------------- | -------------------------------------------------- |
+| `@ai-chat/core`     | `useChat`、`ChatAdapter` 类型和内置 mock 适配器    |
+| `@ai-chat/vue`      | 聊天布局、消息、输入区和按钮组件，与 core 搭配使用 |
+| `@ai-chat/markdown` | Markdown 渲染和 Shiki 代码高亮，可单独使用         |
 
 ## 从 npm 安装
 
 包发布后，在 Vue 项目中安装聊天核心和组件。
 
 ```bash
-pnpm add @aichatslate/core @aichatslate/vue
+pnpm add @ai-chat/core @ai-chat/vue
 ```
 
 在应用入口引入 Vue 组件的样式。
 
 ```ts
-import '@aichatslate/vue/style.css'
+import '@ai-chat/vue/style.css'
 ```
 
 ### 按需安装 Markdown 组件
 
 ```bash
-pnpm add @aichatslate/markdown
+pnpm add @ai-chat/markdown
 ```
 
 ```ts
-import '@aichatslate/markdown/style.css'
+import '@ai-chat/markdown/style.css'
 ```
 
-使用 npm 时，把命令里的 `pnpm add` 换成 `npm install`。只需要对话状态管理时，可单独安装 `@aichatslate/core`，它是纯逻辑包。
+使用 npm 时，把命令里的 `pnpm add` 换成 `npm install`。只需要对话状态管理时，可单独安装 `@ai-chat/core`，它是纯逻辑包。
 
 ## 从源码安装
 

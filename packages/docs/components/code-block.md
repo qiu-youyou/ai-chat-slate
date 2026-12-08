@@ -17,7 +17,7 @@ const code = 'const greeting: string = "你好，AI Chatslate"\nconsole.log(gree
 
 # CodeBlock
 
-来自 `@aichatslate/markdown`，用 Shiki 为代码添加语法高亮。高亮异步加载，加载期间和高亮失败时显示原始代码。
+来自 `@ai-chat/markdown`，用 Shiki 为代码添加语法高亮。高亮异步加载，加载期间和高亮失败时显示原始代码。
 
 ## 基础用法
 
@@ -27,8 +27,8 @@ const code = 'const greeting: string = "你好，AI Chatslate"\nconsole.log(gree
 
 ```vue
 <script setup lang="ts">
-import { CodeBlock } from '@aichatslate/markdown'
-import '@aichatslate/markdown/style.css'
+import { CodeBlock } from '@ai-chat/markdown'
+import '@ai-chat/markdown/style.css'
 
 const code = 'const greeting: string = "你好，AI Chatslate"'
 </script>

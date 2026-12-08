@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import { describe, expect, it } from 'vitest'
-import type { Attachment, ToolCall as ToolCallData } from '@aichatslate/core'
+import type { Attachment, ToolCall as ToolCallData } from '@ai-chat/core'
 import {
   Message,
   MessageContent,

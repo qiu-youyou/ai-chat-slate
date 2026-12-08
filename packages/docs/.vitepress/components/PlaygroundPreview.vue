@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onUnmounted } from 'vue'
 import { withBase } from 'vitepress'
-import { useChat } from '@aichatslate/core'
-import type { Message } from '@aichatslate/core'
-import { ChatWindow, InputArea, MessageBubble, MessageList } from '@aichatslate/vue'
-import { MarkdownRenderer } from '@aichatslate/markdown'
-import '@aichatslate/markdown/math.css'
+import { useChat } from '@ai-chat/core'
+import type { Message } from '@ai-chat/core'
+import { ChatWindow, InputArea, MessageBubble, MessageList } from '@ai-chat/vue'
+import { MarkdownRenderer } from '@ai-chat/markdown'
+import '@ai-chat/markdown/math.css'
 import DemoContainer from './DemoContainer.vue'
 import { createPreviewAdapter } from '../utils/mock-adapter'
 

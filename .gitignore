@@ -9,3 +9,5 @@ coverage/
 /.agents/skills/dependency-updater/typescript
 .env
 .env.*
+.claude/worktrees/
+.claude/run/*.lock

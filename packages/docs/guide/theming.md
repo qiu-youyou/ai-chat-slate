@@ -1,6 +1,6 @@
 # 主题定制
 
-聊天组件通过 `--ai-chat-*` CSS 变量读取主题。默认值随 `@aichatslate/vue/style.css` 一起加载，默认主题色为 `#6265f1`。在 `:root` 上设置全站主题，或把变量放在容器类上，让同一页面的不同对话各自使用一套配色。
+聊天组件通过 `--ai-chat-*` CSS 变量读取主题。默认值随 `@ai-chat/vue/style.css` 一起加载，默认主题色为 `#6265f1`。在 `:root` 上设置全站主题，或把变量放在容器类上，让同一页面的不同对话各自使用一套配色。
 
 <DemoContainer style="--ai-chat-primary: #0f766e; --ai-chat-button-radius: 999px">
   <Button>品牌色按钮</Button>

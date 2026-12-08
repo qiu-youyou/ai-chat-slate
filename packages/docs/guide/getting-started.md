@@ -7,12 +7,12 @@ AI Chatslate 是一套 Vue 3 聊天组件。用 `useChat` 管理消息和流式�
 包发布后，在 Vue 项目中安装聊天核心和组件。
 
 ```bash
-pnpm add @aichatslate/core @aichatslate/vue
+pnpm add @ai-chat/core @ai-chat/vue
 ```
 
 包发布前，可以在仓库中运行 `pnpm install` 和 `pnpm dev`，直接体验 [Playground](/playground)。需要把包接入另一个项目时，参照[从源码安装](/guide/installation#从源码安装)。
 
-如果要渲染 Markdown，再安装 `@aichatslate/markdown`。各包的职责和样式入口见[安装](/guide/installation)。
+如果要渲染 Markdown，再安装 `@ai-chat/markdown`。各包的职责和样式入口见[安装](/guide/installation)。
 
 ## 最小示例
 
@@ -21,9 +21,9 @@ pnpm add @aichatslate/core @aichatslate/vue
 ```vue
 <script setup lang="ts">
 import { onUnmounted } from 'vue'
-import { createMockAdapter, useChat } from '@aichatslate/core'
-import { ChatWindow, InputArea, MessageList } from '@aichatslate/vue'
-import '@aichatslate/vue/style.css'
+import { createMockAdapter, useChat } from '@ai-chat/core'
+import { ChatWindow, InputArea, MessageList } from '@ai-chat/vue'
+import '@ai-chat/vue/style.css'
 
 const adapter = createMockAdapter({ reply: '你好，我正在逐段输出这条回复。' })
 const { messages, isStreaming, send, abort } = useChat(adapter)

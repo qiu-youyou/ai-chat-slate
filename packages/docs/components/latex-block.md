@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import '@aichatslate/markdown/math.css'
+import '@ai-chat/markdown/math.css'
 
 const content = [
   '勾股定理可以写成 $a^2 + b^2 = c^2$。',
@@ -20,9 +20,9 @@ const content = [
 
 ```vue
 <script setup lang="ts">
-import { MarkdownRenderer } from '@aichatslate/markdown'
-import '@aichatslate/markdown/style.css'
-import '@aichatslate/markdown/math.css'
+import { MarkdownRenderer } from '@ai-chat/markdown'
+import '@ai-chat/markdown/style.css'
+import '@ai-chat/markdown/math.css'
 
 const content = '勾股定理可以写成 $a^2 + b^2 = c^2$。'
 </script>

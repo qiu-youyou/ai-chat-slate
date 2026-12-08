@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onUnmounted } from 'vue'
-import { createMockAdapter, useChat } from '@aichatslate/core'
+import { createMockAdapter, useChat } from '@ai-chat/core'
 
 const adapter = createMockAdapter({
   reply: 'useChat 把文本增量拼接到助手消息，并在流结束后更新 isStreaming。',
@@ -33,7 +33,7 @@ onUnmounted(abort)
 
 ```ts
 import { onUnmounted } from 'vue'
-import { createMockAdapter, useChat } from '@aichatslate/core'
+import { createMockAdapter, useChat } from '@ai-chat/core'
 
 const { messages, isStreaming, error, send, abort, clear } = useChat(createMockAdapter(), {
   maxHistory: 20,

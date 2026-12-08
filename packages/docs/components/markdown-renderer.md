@@ -13,7 +13,7 @@ const content = [
 
 # MarkdownRenderer
 
-来自 `@aichatslate/markdown`，把 Markdown 字符串渲染为富文本。顶层围栏代码块交给 CodeBlock 高亮。输入中的 HTML 标签按文本处理。
+来自 `@ai-chat/markdown`，把 Markdown 字符串渲染为富文本。顶层围栏代码块交给 CodeBlock 高亮。输入中的 HTML 标签按文本处理。
 
 ## 基础用法
 
@@ -23,8 +23,8 @@ const content = [
 
 ```vue
 <script setup lang="ts">
-import { MarkdownRenderer } from '@aichatslate/markdown'
-import '@aichatslate/markdown/style.css'
+import { MarkdownRenderer } from '@ai-chat/markdown'
+import '@ai-chat/markdown/style.css'
 
 const content = '**任务完成。** 你可以继续检查结果。'
 </script>
@@ -46,11 +46,11 @@ const content = '**任务完成。** 你可以继续检查结果。'
 
 ## Mermaid 图示
 
-将包中导出的 `@aichatslate/markdown/mermaid-preview.html` 复制到可信静态路径，并把该路径传给 `mermaidPreviewUrl`。可以在项目根目录执行下面的命令，按站点的静态资源目录调整目标路径。
+将包中导出的 `@ai-chat/markdown/mermaid-preview.html` 复制到可信静态路径，并把该路径传给 `mermaidPreviewUrl`。可以在项目根目录执行下面的命令，按站点的静态资源目录调整目标路径。
 
 ```sh
 mkdir -p public/chat
-cp "$(node -p "require.resolve('@aichatslate/markdown/mermaid-preview.html')")" public/chat/
+cp "$(node -p "require.resolve('@ai-chat/markdown/mermaid-preview.html')")" public/chat/
 ```
 
 ```vue

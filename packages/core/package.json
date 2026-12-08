@@ -1,5 +1,5 @@
 {
-  "name": "@aichatslate/core",
+  "name": "@ai-chat/core",
   "version": "0.1.0",
   "description": "AI 聊天核心逻辑层：ChatAdapter 接口、useChat composable 与流式处理",
   "type": "module",

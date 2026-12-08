@@ -1,17 +1,10 @@
 import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import {
-  Button,
-  ChatWindow,
-  InputArea,
-  MessageBubble,
-  MessageList,
-  StreamText,
-} from '@aichatslate/vue'
-import { CodeBlock, MarkdownRenderer } from '@aichatslate/markdown'
+import { Button, ChatWindow, InputArea, MessageBubble, MessageList, StreamText } from '@ai-chat/vue'
+import { CodeBlock, MarkdownRenderer } from '@ai-chat/markdown'
 import DemoContainer from '../components/DemoContainer.vue'
 import DocsLayout from './DocsLayout.vue'
-import '@aichatslate/vue/style.css'
+import '@ai-chat/vue/style.css'
 import './style.css'
 
 const components = {

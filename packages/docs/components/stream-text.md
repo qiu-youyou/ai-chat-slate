@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted } from 'vue'
-import { createMockAdapter, useChat } from '@aichatslate/core'
+import { createMockAdapter, useChat } from '@ai-chat/core'
 
 const { messages, isStreaming, send, abort, clear } = useChat(
   createMockAdapter({ reply: '文本正在逐段到达。\n换行也会保留。', delay: 70, chunkSize: 1 }),
@@ -17,7 +17,7 @@ onUnmounted(abort)
 
 # StreamText
 
-来自 `@aichatslate/vue` 的纯文本显示组件，保留换行，可在接收回复时显示闪烁光标。适配器提供增量，调用方把已收到的完整文本传给 `stream`。
+来自 `@ai-chat/vue` 的纯文本显示组件，保留换行，可在接收回复时显示闪烁光标。适配器提供增量，调用方把已收到的完整文本传给 `stream`。
 
 ## 基础用法
 

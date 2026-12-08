@@ -3,9 +3,9 @@ import MarkdownIt from 'markdown-it'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { describe, expect, it, vi } from 'vitest'
-import MathFormula from '../MathFormula.vue'
-import MarkdownRenderer from '../MarkdownRenderer.vue'
-import { registerMathRules, renderMath } from '../math'
+import MathFormula from './MathFormula.vue'
+import MarkdownRenderer from './MarkdownRenderer.vue'
+import { registerMathRules, renderMath } from './math'
 
 const parser = new MarkdownIt()
 registerMathRules(parser)

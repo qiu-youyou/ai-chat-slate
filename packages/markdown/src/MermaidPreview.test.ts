@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
-import MarkdownRenderer from '../MarkdownRenderer.vue'
-import MermaidPreview from '../MermaidPreview.vue'
-import { canPreviewMermaid, resolvePreviewUrl } from '../mermaid-preview'
+import MarkdownRenderer from './MarkdownRenderer.vue'
+import MermaidPreview from './MermaidPreview.vue'
+import { canPreviewMermaid, resolvePreviewUrl } from './mermaid-preview'
 
 const source = 'flowchart TD\n  A[开始] --> B[完成]'
 const url = '/demo/mermaid-preview.html'

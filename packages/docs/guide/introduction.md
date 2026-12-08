@@ -10,13 +10,13 @@
 
 ## 分包设计
 
-| 包名                      | 职责   | 说明                                                              |
-| ------------------------- | ------ | ----------------------------------------------------------------- |
-| `@aichatslate/core`       | 逻辑层 | ChatAdapter 接口、`useChat` composable、流式处理                  |
-| `@aichatslate/vue`        | 组件层 | ChatWindow / MessageList / MessageBubble / InputArea / StreamText |
-| `@aichatslate/markdown`   | 富文本 | Markdown 渲染 + 代码块高亮（Shiki）                               |
-| `@aichatslate/multimodal` | 多模态 | 文件上传、图片预览（Phase 2 规划）                                |
-| `@aichatslate/agent`      | Agent  | 工具调用、思维链可视化（Phase 2 规划）                            |
+| 包名                  | 职责   | 说明                                                              |
+| --------------------- | ------ | ----------------------------------------------------------------- |
+| `@ai-chat/core`       | 逻辑层 | ChatAdapter 接口、`useChat` composable、流式处理                  |
+| `@ai-chat/vue`        | 组件层 | ChatWindow / MessageList / MessageBubble / InputArea / StreamText |
+| `@ai-chat/markdown`   | 富文本 | Markdown 渲染 + 代码块高亮（Shiki）                               |
+| `@ai-chat/multimodal` | 多模态 | 文件上传、图片预览（Phase 2 规划）                                |
+| `@ai-chat/agent`      | Agent  | 工具调用、思维链可视化（Phase 2 规划）                            |
 
 只安装你需要的包即可，所有包均支持 tree-shaking。
 

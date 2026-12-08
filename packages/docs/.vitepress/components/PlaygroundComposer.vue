@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { withBase } from 'vitepress'
-import type { Attachment as AttachmentData } from '@aichatslate/core'
+import type { Attachment as AttachmentData } from '@ai-chat/core'
 import {
   Attachment,
   AttachmentInfo,
@@ -16,7 +16,7 @@ import {
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputTools,
-} from '@aichatslate/vue'
+} from '@ai-chat/vue'
 import PlaygroundIcon from './PlaygroundIcon.vue'
 import { models, replyModes } from '../utils/mock-adapter'
 import type { Model, ReplyMode } from '../utils/mock-adapter'

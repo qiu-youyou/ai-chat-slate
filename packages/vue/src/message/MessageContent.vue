@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { messageRoleKey } from './messageRole'
-import type { MessageRole } from '@aichatslate/core'
+import type { MessageRole } from '@ai-chat/core'
 const props = defineProps<{ from?: MessageRole }>()
 const parentRole = inject(messageRoleKey)
 const role = computed(() => props.from ?? parentRole?.value)

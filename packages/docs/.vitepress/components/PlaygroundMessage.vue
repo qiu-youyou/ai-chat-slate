@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { withBase } from 'vitepress'
-import type { Message as ChatMessage } from '@aichatslate/core'
-import { MarkdownRenderer } from '@aichatslate/markdown'
+import type { Message as ChatMessage } from '@ai-chat/core'
+import { MarkdownRenderer } from '@ai-chat/markdown'
 import {
   Message,
   MessageContent,
@@ -14,8 +14,8 @@ import {
   ToolCallContent,
   ToolCallInput,
   ToolCallOutput,
-} from '@aichatslate/vue'
-import '@aichatslate/markdown/math.css'
+} from '@ai-chat/vue'
+import '@ai-chat/markdown/math.css'
 import { readRenderedReply } from '../utils/markdown-copy'
 import PlaygroundIcon from './PlaygroundIcon.vue'
 import { sampleIntro, sampleReplyId } from '../utils/playground-sessions'

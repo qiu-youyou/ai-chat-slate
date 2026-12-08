@@ -1,5 +1,5 @@
 {
-  "name": "@aichatslate/markdown",
+  "name": "@ai-chat/markdown",
   "version": "0.1.0",
   "description": "AI 消息富文本渲染：Markdown、代码高亮、数学公式与 Mermaid 预览",
   "type": "module",

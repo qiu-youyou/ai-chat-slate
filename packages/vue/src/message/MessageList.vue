@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { inject, watch } from 'vue'
-import type { Message } from '@aichatslate/core'
+import type { Message } from '@ai-chat/core'
 import Conversation from '../conversation/Conversation.vue'
 import ConversationContent from '../conversation/ConversationContent.vue'
 import MessageBubble from './MessageBubble.vue'

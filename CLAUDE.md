@@ -13,17 +13,17 @@
 Provider 抽象层模式：组件与 AI 后端完全解耦，通过 `ChatAdapter` 接口适配任何后端。
 
 ```
-用户代码 → @aichatslate/vue (UI) → @aichatslate/core (composables) → ChatAdapter 接口 → 用户实现
+用户代码 → @ai-chat/vue (UI) → @ai-chat/core (composables) → ChatAdapter 接口 → 用户实现
 ```
 
 ## 包结构
 
-| 包                      | 职责                                 | 依赖                         | External                |
-| ----------------------- | ------------------------------------ | ---------------------------- | ----------------------- |
-| `@aichatslate/core`     | ChatAdapter + useChat + 流式处理     | vue peer                     | vue                     |
-| `@aichatslate/vue`      | ChatWindow / MessageList / InputArea | vue、core peer               | vue、core               |
-| `@aichatslate/markdown` | Markdown 渲染 + Shiki 高亮           | vue peer；markdown-it、shiki | vue、markdown-it、shiki |
-| `@aichatslate/docs`     | VitePress 文档站 + playground        | 三库包                       | 私有，不发布            |
+| 包                  | 职责                                 | 依赖                         | External                |
+| ------------------- | ------------------------------------ | ---------------------------- | ----------------------- |
+| `@ai-chat/core`     | ChatAdapter + useChat + 流式处理     | vue peer                     | vue                     |
+| `@ai-chat/vue`      | ChatWindow / MessageList / InputArea | vue、core peer               | vue、core               |
+| `@ai-chat/markdown` | Markdown 渲染 + Shiki 高亮           | vue peer；markdown-it、shiki | vue、markdown-it、shiki |
+| `@ai-chat/docs`     | VitePress 文档站 + playground        | 三库包                       | 私有，不发布            |
 
 **设计原则：**
 
@@ -34,25 +34,13 @@ Provider 抽象层模式：组件与 AI 后端完全解耦，通过 `ChatAdapter
 - 发布后消费者通过 `exports` 用 `dist/`
 - 包之间用 `workspace:*` 引用
 
-## 核心类型（@aichatslate/core）
+## 核心类型（@ai-chat/core）
 
 - `Message` — 消息模型（id/role/content/attachments/metadata/createdAt）
 - `StreamChunk` — 流式块（type: text/tool_call/thinking/error/done）
 - `ChatAdapter` — 后端适配接口（sendMessage 返回 AsyncGenerator）
 - `SendMessageOptions` — 发送参数（messages/model/temperature/maxTokens/signal）
 - `ChatOptions` / `ChatState` — useChat 的配置和返回值
-
-## 聊天行为约定
-
-**修改前先看 useChat 和 InputArea 的测试文件。**
-
-- adapter 返回流式 chunk，signal 透传给底层请求，`useChat` 生成 `requestId`
-- 多模态附件存 `Message.attachments`，`content` 保持为文本
-- 首个 chunk 才插入 assistant 消息，首个 chunk 前中止不留空消息
-- `thinking` 和 `tool_call` chunk 分别累积到 `message.metadata.thinking` 和 `toolCalls`
-- `maxHistory` 只裁剪发给 adapter 的上下文，本地消息完整保留
-- 用户主动 `abort()` 不写 `error`，流式期间忽略重复 `send`
-- `InputArea` 在 `isComposing` 期间按 Enter 不发送
 
 ## 编码规范
 
@@ -64,7 +52,6 @@ Provider 抽象层模式：组件与 AI 后端完全解耦，通过 `ChatAdapter
 
 **包配置:**
 
-- 新增库包复用现有 `tsconfig.json`、`vite.config.ts`、`vitest.config.ts`
 - 库包保留 `"sideEffects": false` 和 exports 的 `types`、`import`、`require` 入口
 - 导出三格式：ESM (.mjs) + CJS (.cjs) + 类型声明 (.d.ts)
 
@@ -92,9 +79,10 @@ Provider 抽象层模式：组件与 AI 后端完全解耦，通过 `ChatAdapter
 - 不要修改你不直接相关的文件
 - 每次改动只做被要求的事，不多不少
 - 修改前先阅读相关文件，理解上下文
-- **开始任何功能开发前，先提交当前工作区所有变更**，确保基于干净状态开发
 
-## Git 分支管理规范
+## Git 工作流
+
+详见 `.claude/rules/git-flow.md` 或 `.claude/rules/git-flow-worktree.md`。
 
 ### 分支命名
 
@@ -106,46 +94,7 @@ Provider 抽象层模式：组件与 AI 后端完全解耦，通过 `ChatAdapter
 | 维护配置 | `chore/{描述}`    | `chore/update-deps`      |
 | 重构     | `refactor/{描述}` | `refactor/message-state` |
 
-- 分支名用英文短横线，简洁描述核心内容
-- 一个功能一个分支，不混合多个不相关改动
-
-### 开发工作流
-
-```
-1. 检查 GitHub Issues → 确认当前任务
-2. 从 main 创建功能分支
-3. 开发 → 提交（Conventional Commits 中文 subject）
-4. 推送到远端 → 创建 PR（关联 Issue、填写摘要和测试计划）
-5. 确认无误后合并到 main → 删除功能分支
-```
-
-### AI 协作职责
-
-**开发前：**
-
-- 检查 `gh issue list` 和 `gh issue view` 确认当前任务
-- 确认工作区干净（`git status`），未提交的改动先处理
-
-**开发中：**
-
-- 在功能分支上提交，不直接提交到 main
-- 只提交本次任务相关的改动
-
-**开发后：**
-
-1. 推送功能分支到远端
-2. 用 `gh pr create` 创建 PR，PR body 包含：
-   - **Summary**: 1-3 句变更摘要
-   - **Related Issue**: `Closes #N`（完整解决）或 `Part of #N`（部分进展）
-   - **Test plan**: 验证清单（如：手动测试、单元测试通过）
-3. 合并 PR 后用 `gh pr merge` 合并并删除远端分支
-4. 本地切换回 main 并拉取最新代码
-
-**阶段完成后：**
-
-- 更新主 Issue 的 checklist，勾选已完成项
-
-## Git 提交规范
+### Git 提交规范
 
 - 使用 Conventional Commits 格式
 - commit message 使用中文 subject
@@ -156,37 +105,32 @@ Provider 抽象层模式：组件与 AI 后端完全解耦，通过 `ChatAdapter
 
 ## 常用命令
 
-| 用途           | 命令             |
-| -------------- | ---------------- |
-| 安装依赖       | `pnpm install`   |
-| 启动开发服务器 | `pnpm dev`       |
-| 构建所有包     | `pnpm build`     |
-| 运行测试       | `pnpm test`      |
-| 类型检查       | `pnpm typecheck` |
-| 代码检查       | `pnpm lint`      |
-| 代码格式化     | `pnpm format`    |
-| 创建 changeset | `pnpm changeset` |
-| 发布           | `pnpm release`   |
+| 用途           | 命令              |
+| -------------- | ----------------- |
+| 安装依赖       | `pnpm install`    |
+| 启动开发服务器 | `pnpm dev`        |
+| 构建所有包     | `pnpm build`      |
+| 运行测试       | `pnpm test`       |
+| 类型检查       | `pnpm type-check` |
+| 代码检查       | `pnpm lint`       |
+| 代码格式化     | `pnpm format`     |
+| 创建 changeset | `pnpm changeset`  |
+| 发布           | `pnpm release`    |
 
-**单包命令**: `pnpm --filter @aichatslate/core test`
+**单包命令**: `pnpm --filter @ai-chat/core test`
 
 ## 测试约定
 
-- Vitest，测试文件 `src/__tests__/*.test.ts`
-- core 用 Node 环境，vue 和 markdown 用 jsdom
-- 组件测试用 `@vue/test-utils` 的 `mount`，优先断言 `ai-*` class
-- 异步结果用 `vi.waitFor()` 等待，时序用 mock adapter 的 `delay` 控制
-- `scrollTop` 相关代码 try/catch 兼容 jsdom
-- 新功能必须带测试，交付前通过 `pnpm test`、`pnpm build`、`pnpm typecheck`
+- 测试框架：Vitest，测试文件与源码同目录
+- core 包用 Node 环境，vue 和 markdown 包用 jsdom
+- 组件测试用 `@vue/test-utils` 的 `mount`
+- 新功能必须带测试，交付前通过 `pnpm test`、`pnpm build`、`pnpm type-check`
 
 ## 目录约定
 
 ```
 packages/<pkg>/
-├── src/              ← 源码
+├── src/              ← 源码（测试文件与源码同目录）
 ├── dist/             ← 构建产物（不提交）
-├── vite.config.ts    ← Vite 配置
-├── tsconfig.json     ← TypeScript 配置
-├── vitest.config.ts  ← Vitest 配置
 └── package.json      ← 包配置
 ```

@@ -7,7 +7,7 @@
 以下示例假设 `POST /api/chat` 返回 UTF-8 纯文本流。如果后端使用 SSE 或 NDJSON，在适配器里按协议分帧和解析，再产出对应的 chunk。
 
 ```ts
-import type { ChatAdapter } from '@aichatslate/core'
+import type { ChatAdapter } from '@ai-chat/core'
 
 export const adapter: ChatAdapter = {
   async *sendMessage({ messages, conversationId, model, temperature, maxTokens, signal }) {
@@ -63,10 +63,10 @@ export const adapter: ChatAdapter = {
 ```vue
 <script setup lang="ts">
 import { onUnmounted } from 'vue'
-import { useChat } from '@aichatslate/core'
-import { ChatWindow, InputArea, MessageList } from '@aichatslate/vue'
+import { useChat } from '@ai-chat/core'
+import { ChatWindow, InputArea, MessageList } from '@ai-chat/vue'
 import { adapter } from './adapter'
-import '@aichatslate/vue/style.css'
+import '@ai-chat/vue/style.css'
 
 const { messages, isStreaming, error, send, abort } = useChat(adapter, {
   conversationId: 'support-session',

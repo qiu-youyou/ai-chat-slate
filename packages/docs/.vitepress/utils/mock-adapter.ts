@@ -1,5 +1,5 @@
-import { createMockAdapter } from '@aichatslate/core'
-import type { ChatAdapter, StreamChunk } from '@aichatslate/core'
+import { createMockAdapter } from '@ai-chat/core'
+import type { ChatAdapter, StreamChunk } from '@ai-chat/core'
 
 export const replyModes = ['标准回复', '深入分析'] as const
 export const models = ['Slate Mock', 'Slate Mock Fast'] as const

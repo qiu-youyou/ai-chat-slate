@@ -1,6 +1,6 @@
 import { reactive, shallowReactive } from 'vue'
-import { useChat } from '@aichatslate/core'
-import type { Attachment, ChatState, Message } from '@aichatslate/core'
+import { useChat } from '@ai-chat/core'
+import type { Attachment, ChatState, Message } from '@ai-chat/core'
 import { createPlaygroundAdapter, richTextExample } from './mock-adapter'
 import type { Model, ReplyMode } from './mock-adapter'
 

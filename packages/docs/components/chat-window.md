@@ -1,6 +1,6 @@
 # ChatWindow
 
-来自 `@aichatslate/vue` 的聊天布局容器。主体区域可滚动，底部插槽适合放输入区。
+来自 `@ai-chat/vue` 的聊天布局容器。主体区域可滚动，底部插槽适合放输入区。
 
 ## 基础用法
 
@@ -15,8 +15,8 @@
 
 ```vue
 <script setup lang="ts">
-import { ChatWindow } from '@aichatslate/vue'
-import '@aichatslate/vue/style.css'
+import { ChatWindow } from '@ai-chat/vue'
+import '@ai-chat/vue/style.css'
 </script>
 
 <template>

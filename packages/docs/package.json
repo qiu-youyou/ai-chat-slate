@@ -1,21 +1,21 @@
 {
-  "name": "@aichatslate/docs",
+  "name": "@ai-chat/docs",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "AI Chatslate 文档站点与 playground（VitePress）",
   "scripts": {
-    "dev": "pnpm --filter @aichatslate/markdown build:preview && vitepress dev",
-    "build": "pnpm --filter @aichatslate/markdown build:preview && pnpm build:site",
+    "dev": "pnpm --filter @ai-chat/markdown build:preview && vitepress dev",
+    "build": "pnpm --filter @ai-chat/markdown build:preview && pnpm build:site",
     "build:site": "vitepress build",
     "preview": "vitepress preview",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "@aichatslate/core": "workspace:*",
-    "@aichatslate/markdown": "workspace:*",
-    "@aichatslate/vue": "workspace:*",
+    "@ai-chat/core": "workspace:*",
+    "@ai-chat/markdown": "workspace:*",
+    "@ai-chat/vue": "workspace:*",
     "@playwright/test": "^1.65.2",
     "vitepress": "^1.6.4",
     "vue": "^3.5.47",

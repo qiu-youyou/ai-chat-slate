@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import CodeBlock from '../CodeBlock.vue'
-import * as highlighter from '../highlighter'
+import CodeBlock from './CodeBlock.vue'
+import * as highlighter from './highlighter'
 
 describe('CodeBlock', () => {
   it('渲染代码内容与语言标签', () => {

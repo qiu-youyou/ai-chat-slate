@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, useId } from 'vue'
 import { withBase } from 'vitepress'
-import type { Attachment as AttachmentData } from '@aichatslate/core'
+import type { Attachment as AttachmentData } from '@ai-chat/core'
 import {
   Conversation,
   ConversationContent,
   ConversationEmpty,
   ConversationScrollBtn,
   Shimmer,
-} from '@aichatslate/vue'
+} from '@ai-chat/vue'
 import PlaygroundComposer from './PlaygroundComposer.vue'
 import PlaygroundDialog from './PlaygroundDialog.vue'
 import PlaygroundIcon from './PlaygroundIcon.vue'

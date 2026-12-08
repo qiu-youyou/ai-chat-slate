@@ -1,5 +1,5 @@
 {
-  "name": "@aichatslate/vue",
+  "name": "@ai-chat/vue",
   "version": "0.1.0",
   "description": "AI 聊天 UI 组件库：ChatWindow / MessageList / MessageBubble / InputArea / StreamText",
   "type": "module",
@@ -25,11 +25,11 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "peerDependencies": {
-    "@aichatslate/core": "workspace:^",
+    "@ai-chat/core": "workspace:^",
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@aichatslate/core": "workspace:*",
+    "@ai-chat/core": "workspace:*",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^31.0.1",
