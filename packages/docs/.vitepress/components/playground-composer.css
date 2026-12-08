@@ -16,6 +16,10 @@
   width: min(calc(100% - var(--editor-inset)), var(--measure));
   margin: 0 auto;
 }
+.composer-align :deep(.ai-prompt-input__body),
+.composer-align :deep(.ai-prompt-input__footer) {
+  grid-column: 1 / -1;
+}
 .attach {
   padding: 0;
 }
@@ -31,7 +35,7 @@
   .composer__hint .keyboard-hint {
     display: none;
   }
-  .composer-align :deep(.ai-prompt-input) {
+  .composer-align :deep(.ai-prompt-input__layout) {
     padding: 7px;
   }
   .composer-align :deep(.ai-prompt-input__tools),

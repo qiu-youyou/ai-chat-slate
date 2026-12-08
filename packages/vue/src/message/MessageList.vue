@@ -46,4 +46,17 @@ watch(
 .ai-message-list__item {
   flex-shrink: 0;
 }
+/* --ai-chat-breakpoint-sm */
+@container ai-chat (max-width: 480px) {
+  .ai-message-list {
+    gap: min(8px, var(--ai-chat-gap, var(--_ai-chat-gap)));
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 480px) {
+    .ai-message-list {
+      gap: min(8px, var(--ai-chat-gap, var(--_ai-chat-gap)));
+    }
+  }
+}
 </style>

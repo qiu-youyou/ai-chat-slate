@@ -65,7 +65,10 @@ defineExpose({ focus })
           var(--_ai-chat-responsive-inset, var(--_ai-chat-conversation-inset))
         )
     ),
-    var(--ai-chat-content-width, var(--_ai-chat-content-width))
+    var(
+      --ai-chat-content-width,
+      var(--_ai-chat-responsive-content-width, var(--_ai-chat-content-width))
+    )
   );
   margin: 0 auto;
 }
@@ -80,5 +83,18 @@ defineExpose({ focus })
 }
 .ai-conversation__log:has(> .ai-conversation__empty) {
   align-content: stretch;
+}
+/* --ai-chat-breakpoint-xl */
+@container ai-chat (min-width: 1280px) {
+  .ai-conversation__content {
+    --_ai-chat-responsive-content-width: 1024px;
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (min-width: 1280px) {
+    .ai-conversation__content {
+      --_ai-chat-responsive-content-width: 1024px;
+    }
+  }
 }
 </style>

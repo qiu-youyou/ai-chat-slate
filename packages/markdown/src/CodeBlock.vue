@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { TokensResult, ThemedToken } from 'shiki/core'
 import { canHighlight, getHighlighter, DEFAULT_THEME } from './highlighter'
 
@@ -22,6 +22,11 @@ const props = withDefaults(
 )
 
 const highlightResult = shallowRef<TokensResult | null>(null)
+const lineNumbers = computed(() => {
+  const lineCount =
+    highlightResult.value?.tokens.length ?? props.code.replace(/\n$/, '').split('\n').length
+  return Array.from({ length: lineCount }, (_, index) => index + 1).join('\n')
+})
 const emit = defineEmits<{ copy: [success: boolean] }>()
 const copyStatus = ref('')
 let highlightVersion = 0
@@ -110,6 +115,7 @@ onBeforeUnmount(() => {
       </button>
     </div>
     <div class="ai-code-block__body" tabindex="0" role="region" :aria-label="filename || language">
+      <span class="ai-code-block__line-numbers" aria-hidden="true">{{ lineNumbers }}</span>
       <div v-if="highlightResult" class="ai-code-block__highlight">
         <pre
           :class="['shiki', theme]"
@@ -124,6 +130,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .ai-code-block {
+  container: ai-chat-code / inline-size;
+  min-width: 0;
   margin: 8px 0;
   border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
   position: relative;
@@ -187,15 +195,18 @@ onBeforeUnmount(() => {
 }
 
 .ai-code-block__body {
+  display: var(--_ai-chat-code-body-display, block);
+  grid-template-columns: auto minmax(max-content, 1fr);
   overflow-x: auto;
 }
 
 .ai-code-block__highlight :deep(pre),
-.ai-code-block__fallback {
+.ai-code-block__fallback,
+.ai-code-block__line-numbers {
   margin: 0;
   padding: var(--ai-chat-code-padding, var(--_ai-chat-code-padding, 12px 14px));
   white-space: pre;
-  font-size: 13px;
+  font-size: var(--_ai-chat-responsive-code-font-size, 13px);
   line-height: 1.6;
   font-family: var(
     --ai-chat-code-font-family,
@@ -211,11 +222,44 @@ onBeforeUnmount(() => {
   );
 }
 
-.ai-code-block__highlight :deep(code) {
-  font-family: inherit;
+.ai-code-block__body :deep(code) {
+  font: inherit;
 }
 
 .ai-code-block__fallback {
   color: var(--ai-chat-code-text-color, var(--_ai-chat-code-text-color, #c9d1d9));
+}
+.ai-code-block__line-numbers {
+  display: var(--_ai-chat-code-line-numbers-display, none);
+  text-align: right;
+  user-select: none;
+  color: var(--ai-chat-code-lang-color, var(--_ai-chat-code-lang-color, #8b949e));
+}
+
+/* --ai-chat-breakpoint-sm */
+@container ai-chat-code (max-width: 480px) {
+  .ai-code-block__body {
+    --_ai-chat-responsive-code-font-size: 12px;
+  }
+}
+/* --ai-chat-breakpoint-md */
+@container ai-chat-code (min-width: 640px) {
+  .ai-code-block__body {
+    --_ai-chat-code-body-display: grid;
+    --_ai-chat-code-line-numbers-display: block;
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 480px) {
+    .ai-code-block__body {
+      --_ai-chat-responsive-code-font-size: 12px;
+    }
+  }
+  @media (min-width: 640px) {
+    .ai-code-block__body {
+      --_ai-chat-code-body-display: grid;
+      --_ai-chat-code-line-numbers-display: block;
+    }
+  }
 }
 </style>

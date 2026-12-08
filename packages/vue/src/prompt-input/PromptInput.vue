@@ -30,17 +30,14 @@ const { submit } = providePromptInput(
 
 <template>
   <form class="ai-prompt-input" @submit.prevent="submit">
-    <slot />
+    <div class="ai-prompt-input__layout"><slot /></div>
   </form>
 </template>
 
 <style scoped>
 form.ai-prompt-input {
-  container-type: inline-size;
-  display: grid;
-  gap: 8px;
+  container: ai-chat-prompt / inline-size;
   min-width: 0;
-  padding: 9px 10px 8px;
   border: 1px solid var(--ai-chat-input-border-color, var(--_ai-chat-input-border-color));
   border-radius: var(
     --ai-chat-prompt-input-radius,
@@ -52,10 +49,52 @@ form.ai-prompt-input {
   );
   box-shadow: var(--ai-chat-input-shadow, var(--_ai-chat-input-shadow));
 }
+.ai-prompt-input__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  padding: 9px 10px 8px;
+}
+.ai-prompt-input__layout > :slotted(.ai-prompt-input__header) {
+  grid-column: 1 / -1;
+}
 form.ai-prompt-input:has(textarea:focus) {
   border-color: var(--ai-chat-primary, var(--_ai-chat-primary));
   box-shadow:
     0 0 0 2px var(--ai-chat-input-focus-bg, var(--_ai-chat-input-focus-bg)),
     var(--ai-chat-input-shadow, var(--_ai-chat-input-shadow));
+}
+/* --ai-chat-breakpoint-md */
+@container ai-chat-prompt (max-width: 640px) {
+  .ai-prompt-input__layout {
+    padding-inline: 8px;
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 640px) {
+    .ai-prompt-input__layout {
+      padding-inline: 8px;
+    }
+  }
+}
+/* --ai-chat-breakpoint-sm */
+@container ai-chat-prompt (max-width: 480px) {
+  .ai-prompt-input__layout > :slotted(*) {
+    grid-column: 1 / -1;
+  }
+  .ai-prompt-input__layout > :slotted(.ai-prompt-input__submit) {
+    justify-self: end;
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 480px) {
+    .ai-prompt-input__layout > :slotted(*) {
+      grid-column: 1 / -1;
+    }
+    .ai-prompt-input__layout > :slotted(.ai-prompt-input__submit) {
+      justify-self: end;
+    }
+  }
 }
 </style>

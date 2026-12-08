@@ -88,6 +88,7 @@ defineExpose({ scrollToTop, scrollToBottom })
 
 <style scoped>
 .ai-conversation {
+  container: ai-chat / inline-size;
   position: relative;
   display: flex;
   flex-direction: column;

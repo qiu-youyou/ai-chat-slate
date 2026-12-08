@@ -44,8 +44,8 @@ provide(messageRoleKey, role)
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: var(--_ai-chat-legacy-avatar-size, 32px);
+  height: var(--_ai-chat-legacy-avatar-size, 32px);
   font-size: 12px;
   font-weight: 600;
   color: var(--ai-chat-avatar-text-color, var(--_ai-chat-avatar-text-color));
@@ -94,5 +94,20 @@ provide(messageRoleKey, role)
 
 .ai-bubble--user .ai-bubble__actions {
   justify-content: flex-end;
+}
+/* --ai-chat-breakpoint-sm */
+@container ai-chat (max-width: 480px) {
+  .ai-bubble {
+    --_ai-chat-legacy-avatar-size: 24px;
+    gap: min(8px, var(--ai-chat-gap, var(--_ai-chat-gap)));
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 480px) {
+    .ai-bubble {
+      --_ai-chat-legacy-avatar-size: 24px;
+      gap: min(8px, var(--ai-chat-gap, var(--_ai-chat-gap)));
+    }
+  }
 }
 </style>

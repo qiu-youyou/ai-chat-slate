@@ -24,24 +24,31 @@ const { submit } = providePromptInput(
     :class="{ 'ai-input-area--disabled': disabled }"
     @submit.prevent="submit"
   >
-    <div v-if="$slots.prepend" class="ai-input-area__prepend"><slot name="prepend" /></div>
-    <PromptInputTextarea
-      class="ai-input-area__textarea"
-      :placeholder="placeholder"
-      :max-height="200"
-    />
-    <PromptInputSubmit />
+    <div class="ai-input-area__layout">
+      <div v-if="$slots.prepend" class="ai-input-area__prepend"><slot name="prepend" /></div>
+      <PromptInputTextarea
+        class="ai-input-area__textarea"
+        :placeholder="placeholder"
+        :max-height="200"
+      />
+      <PromptInputSubmit />
+    </div>
   </div>
 </template>
 
 <style scoped>
 .ai-input-area {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
+  container: ai-chat-input / inline-size;
+  min-width: 0;
   background: var(--ai-chat-input-bg, var(--_ai-chat-input-bg));
   border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color));
   border-radius: var(--ai-chat-input-radius, var(--_ai-chat-input-radius));
+}
+
+.ai-input-area__layout {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
   padding: 8px;
 }
 
@@ -53,6 +60,7 @@ const { submit } = providePromptInput(
 
 :deep(.ai-input-area__textarea) {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 40px;
   max-height: 200px;
   padding: 8px 10px;
@@ -97,5 +105,32 @@ const { submit } = providePromptInput(
 :deep(.ai-input-area__stop) {
   color: var(--ai-chat-text-color, var(--_ai-chat-text-color));
   background: var(--ai-chat-border-color, var(--_ai-chat-border-color));
+}
+/* --ai-chat-breakpoint-sm */
+@container ai-chat-input (max-width: 480px) {
+  .ai-input-area__layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ai-input-area__prepend {
+    align-self: flex-start;
+  }
+  :deep(.ai-prompt-input__submit) {
+    align-self: flex-end;
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 480px) {
+    .ai-input-area__layout {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .ai-input-area__prepend {
+      align-self: flex-start;
+    }
+    :deep(.ai-prompt-input__submit) {
+      align-self: flex-end;
+    }
+  }
 }
 </style>
