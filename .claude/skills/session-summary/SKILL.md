@@ -1,6 +1,6 @@
-skill-name: session-summary
+---
+name: session-summary
 description: 当用户询问项目状态或需要总结当前工作进展时使用。当用户问"项目现在怎么样"、"当前进展如何"、"有哪些技术债"、"下一步该做什么"、"代码规模有多大"等类似问题时，使用此技能。此技能通过分析 git 历史、代码规模、文件变更和项目结构来提供全面的项目状态报告。
-
 ---
 
 ## 功能说明
@@ -20,7 +20,7 @@ description: 当用户询问项目状态或需要总结当前工作进展时使�
 3. 运行 `find . -name "*.ts" -o -name "*.vue" -o -name "*.js" | wc -l` 统计代码规模
 4. 运行 `grep -r "TODO\|FIXME\|HACK\|XXX" --include="*.ts" --include="*.vue" . 2>/dev/null | head -20` 查找技术债
 5. 运行 `ls -la packages/` 了解项目结构
-6. 检查 `.claude/reflect-queue.md` 是否有学习记录
+6. 如果存在 `.claude/reflect-queue.md`，读取其中的学习记录
 
 ## 输出格式
 
