@@ -100,22 +100,26 @@ export default defineConfig({
           ],
         },
         {
+          text: 'Markdown 渲染',
+          items: [
+            { text: 'MarkdownRenderer', link: '/components/markdown-renderer' },
+            { text: 'CodeBlock', link: '/components/code-block' },
+            { text: 'LaTeX 公式', link: '/components/latex-block' },
+          ],
+        },
+        {
+          text: '交互组件',
+          items: [{ text: 'Button', link: '/components/button' }],
+        },
+        {
           text: '旧版组件',
+          collapsed: true,
           items: [
             { text: 'ChatWindow', link: '/components/chat-window' },
             { text: 'MessageList', link: '/components/message-list' },
             { text: 'MessageBubble', link: '/components/message-bubble' },
             { text: 'InputArea', link: '/components/input-area' },
             { text: 'StreamText', link: '/components/stream-text' },
-            { text: 'Button', link: '/components/button' },
-          ],
-        },
-        {
-          text: 'Markdown 渲染',
-          items: [
-            { text: 'MarkdownRenderer', link: '/components/markdown-renderer' },
-            { text: 'CodeBlock', link: '/components/code-block' },
-            { text: 'LaTeX 公式', link: '/components/latex-block' },
           ],
         },
       ],
