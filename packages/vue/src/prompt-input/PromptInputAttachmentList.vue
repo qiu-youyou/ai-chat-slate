@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, onBeforeUnmount, onMounted, ref, shallowReactive, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, shallowReactive, watch } from 'vue'
 import type { Attachment as AttachmentData } from '@ai-chat/core'
 import {
   Attachment,
@@ -15,6 +15,13 @@ const images = shallowReactive(new Map<string, { file: File; url: string }>())
 const failedImages = shallowReactive(new Set<string>())
 const selected = ref<string>()
 const dialog = ref<HTMLDialogElement | null>(null)
+const previewIds = computed(() =>
+  files.value
+    .map(({ id }) => id)
+    .filter((id) => images.has(id) && (!failedImages.has(id) || id === selected.value)),
+)
+const currentImage = computed(() => (selected.value ? images.get(selected.value) : undefined))
+const currentIndex = computed(() => previewIds.value.findIndex((id) => id === selected.value))
 let trigger: HTMLElement | undefined
 
 function closeImage() {
@@ -60,6 +67,19 @@ function onClose() {
   trigger = undefined
 }
 
+function moveImage(offset: number) {
+  const ids = previewIds.value
+  if (ids.length < 2 || currentIndex.value < 0) return
+  selected.value = ids[(currentIndex.value + offset + ids.length) % ids.length]
+}
+
+function onPreviewKey(event: KeyboardEvent) {
+  if (event.altKey || event.ctrlKey || event.metaKey || previewIds.value.length < 2) return
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+  event.preventDefault()
+  moveImage(event.key === 'ArrowRight' ? 1 : -1)
+}
+
 function attachmentData(id: string, file: File): AttachmentData {
   return {
     type: file.type.startsWith('image/') ? 'image' : 'file',
@@ -73,11 +93,15 @@ function attachmentData(id: string, file: File): AttachmentData {
 
 <template>
   <div v-if="files.length" class="ai-chat-prompt-attachments">
-    <Attachments aria-label="待发送附件" role="list">
+    <Attachments class="ai-chat-prompt-attachments__list" aria-label="待发送附件" role="list">
       <Attachment
         v-for="{ id, file } in files"
         :key="id"
         :data="attachmentData(id, file)"
+        class="ai-chat-prompt-attachments__item"
+        :class="{
+          'ai-chat-prompt-attachments__item--image': images.has(id) && !failedImages.has(id),
+        }"
         role="listitem"
       >
         <button
@@ -92,9 +116,21 @@ function attachmentData(id: string, file: File): AttachmentData {
         <template v-else><AttachmentPreview /><AttachmentInfo /></template>
         <AttachmentRemove
           :label="'移除 ' + file.name"
+          class="ai-chat-prompt-attachments__remove"
           :disabled="disabled"
           @remove="removeFile(id)"
-        />
+        >
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="m5 5 6 6m0-6-6 6" />
+          </svg>
+        </AttachmentRemove>
       </Attachment>
     </Attachments>
     <dialog
@@ -102,39 +138,122 @@ function attachmentData(id: string, file: File): AttachmentData {
       class="ai-chat-prompt-attachments__dialog"
       aria-label="图片预览"
       @close="onClose"
+      @keydown="onPreviewKey"
     >
-      <button
-        type="button"
-        class="ai-chat-prompt-attachments__close"
-        aria-label="关闭图片预览"
-        autofocus
-        @click="closeImage"
+      <header class="ai-chat-prompt-attachments__preview-header">
+        <div class="ai-chat-prompt-attachments__preview-meta" aria-live="polite">
+          <span class="ai-chat-prompt-attachments__preview-name" :title="currentImage?.file.name">{{
+            currentImage?.file.name
+          }}</span>
+          <span v-if="previewIds.length > 1" class="ai-chat-prompt-attachments__counter"
+            >{{ currentIndex + 1 }} / {{ previewIds.length }}</span
+          >
+        </div>
+        <button
+          type="button"
+          class="ai-chat-prompt-attachments__preview-control"
+          aria-label="关闭图片预览"
+          autofocus
+          @click="closeImage"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="m4 4 8 8m0-8-8 8" />
+          </svg>
+        </button>
+      </header>
+      <div
+        class="ai-chat-prompt-attachments__stage"
+        :class="{ 'ai-chat-prompt-attachments__stage--multiple': previewIds.length > 1 }"
       >
-        ×
-      </button>
-      <img
-        v-if="selected"
-        :src="images.get(selected)?.url"
-        :alt="images.get(selected)?.file.name"
-      />
+        <button
+          v-if="previewIds.length > 1"
+          type="button"
+          class="ai-chat-prompt-attachments__preview-control"
+          aria-label="上一张"
+          @click="moveImage(-1)"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m10 3-5 5 5 5" />
+          </svg>
+        </button>
+        <img
+          v-if="currentImage"
+          :src="currentImage.url"
+          :alt="currentImage.file.name"
+          class="ai-chat-prompt-attachments__large-image"
+        />
+        <button
+          v-if="previewIds.length > 1"
+          type="button"
+          class="ai-chat-prompt-attachments__preview-control"
+          aria-label="下一张"
+          @click="moveImage(1)"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 3 5 5-5 5" />
+          </svg>
+        </button>
+      </div>
     </dialog>
   </div>
 </template>
 
 <style scoped>
 @layer ai-chat-components {
-  .ai-chat-prompt-attachments {
-    max-height: 168px;
-    overflow: auto;
-    overscroll-behavior: contain;
+  .ai-chat-prompt-attachments .ai-chat-prompt-attachments__list {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    padding: 2px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  .ai-chat-prompt-attachments .ai-chat-prompt-attachments__item {
+    flex: none;
+    box-sizing: border-box;
+    max-width: min(100%, 240px);
+    height: 32px;
+    gap: 5px;
+    padding: 0 3px 0 8px;
+  }
+  .ai-chat-prompt-attachments .ai-chat-prompt-attachments__item--image {
+    position: relative;
+    display: block;
+    width: 52px;
+    height: 52px;
+    max-width: none;
+    padding: 0;
   }
   .ai-chat-prompt-attachments__thumbnail {
     display: block;
-    width: 68px;
-    height: 44px;
+    width: 100%;
+    height: 100%;
     padding: 0;
     border: 0;
-    border-radius: 4px;
+    border-radius: inherit;
     background: transparent;
     cursor: zoom-in;
   }
@@ -142,37 +261,111 @@ function attachmentData(id: string, file: File): AttachmentData {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+  .ai-chat-prompt-attachments .ai-chat-prompt-attachments__remove {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 5px;
+  }
+  .ai-chat-prompt-attachments__item--image > .ai-chat-prompt-attachments__remove {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 2px;
+    background: var(--ai-chat-input-bg, var(--_ai-chat-input-bg));
+    box-shadow: var(--ai-chat-input-shadow, var(--_ai-chat-input-shadow));
+  }
+  .ai-chat-prompt-attachments__remove > svg {
+    width: 14px;
+    height: 14px;
   }
   .ai-chat-prompt-attachments__dialog {
     box-sizing: border-box;
-    max-width: calc(100vw - 24px);
+    width: min(860px, calc(100vw - 24px));
+    max-width: none;
     max-height: calc(100dvh - 24px);
-    padding: 8px;
+    padding: 8px 10px 10px;
     border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color));
     border-radius: var(--ai-chat-input-radius, var(--_ai-chat-input-radius));
     color: var(--ai-chat-text-color, var(--_ai-chat-text-color));
     background: var(--ai-chat-input-bg, var(--_ai-chat-input-bg));
   }
-  .ai-chat-prompt-attachments__dialog > img {
+  .ai-chat-prompt-attachments__dialog::backdrop {
+    backdrop-filter: blur(3px);
+  }
+  .ai-chat-prompt-attachments__preview-header,
+  .ai-chat-prompt-attachments__preview-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ai-chat-prompt-attachments__preview-header {
+    justify-content: space-between;
+    padding-bottom: 6px;
+  }
+  .ai-chat-prompt-attachments__preview-name {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ai-chat-prompt-attachments__counter {
+    flex: none;
+    color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ai-chat-prompt-attachments__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: 6px;
+    height: min(66dvh, 560px);
+  }
+  .ai-chat-prompt-attachments__stage--multiple {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .ai-chat-prompt-attachments__large-image {
     display: block;
+    min-width: 0;
     max-width: 100%;
-    max-height: calc(100dvh - 90px);
+    max-height: min(66dvh, 560px);
     object-fit: contain;
   }
-  .ai-chat-prompt-attachments__close {
-    display: block;
-    width: 44px;
-    height: 44px;
-    margin-inline-start: auto;
+  .ai-chat-prompt-attachments__preview-control {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    padding: 0;
     border: 0;
     border-radius: 6px;
     color: inherit;
     background: transparent;
     cursor: pointer;
   }
-  .ai-chat-prompt-attachments__close:hover {
+  .ai-chat-prompt-attachments__preview-control > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .ai-chat-prompt-attachments__preview-control:hover {
     background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg));
+  }
+  .ai-chat-prompt-attachments__preview-control:focus-visible,
+  .ai-chat-prompt-attachments__thumbnail:focus-visible,
+  .ai-chat-prompt-attachments__remove:focus-visible {
+    outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary));
+    outline-offset: -2px;
+  }
+  .ai-chat-prompt-attachments__remove:disabled {
+    cursor: default;
+    opacity: 0.6;
   }
 }
 </style>

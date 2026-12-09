@@ -79,20 +79,17 @@ defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
         <PromptInputHeader v-if="files.length">
           <PromptInputAttachmentList />
         </PromptInputHeader>
-        <PromptInputBody inline class="composer__row">
-          <PromptInputFilePicker kind="image" />
-          <PromptInputFilePicker kind="file" />
+        <PromptInputBody>
           <PromptInputTextarea
             ref="textarea"
             :placeholder="hasTitle ? '输入消息，继续这个对话…' : '给 Chatslate 发消息…'"
             :aria-describedby="prefix + '-hint'"
           />
-          <PromptInputSubmit
-            ><PlaygroundIcon name="send" /><template #stop><PlaygroundIcon name="stop" /></template
-          ></PromptInputSubmit>
         </PromptInputBody>
         <PromptInputFooter>
           <PromptInputTools>
+            <PromptInputFilePicker kind="image" />
+            <PromptInputFilePicker kind="file" />
             <div class="popup-anchor">
               <PromptInputButton
                 :label="mode"
@@ -100,7 +97,7 @@ defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
                 :aria-controls="popupId('mode')"
                 @click="emit('toggle-menu', 'mode', $event)"
               >
-                <PlaygroundIcon name="sliders" /><span>{{ mode }}</span
+                <PlaygroundIcon name="sliders" /><span class="tool-label">{{ mode }}</span
                 ><PlaygroundIcon class="chevron" name="chevron" />
               </PromptInputButton>
               <div v-show="popup === 'mode'" :id="popupId('mode')" class="menu">
@@ -116,8 +113,6 @@ defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
                 </button>
               </div>
             </div>
-          </PromptInputTools>
-          <PromptInputTools>
             <div class="popup-anchor">
               <PromptInputButton
                 :label="model"
@@ -125,10 +120,7 @@ defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
                 :aria-controls="popupId('model')"
                 @click="emit('toggle-menu', 'model', $event)"
               >
-                <PlaygroundIcon name="spark" /><span class="model-name">{{ model }}</span>
-                <span class="model-short" aria-hidden="true">{{
-                  model === models[0] ? 'Mock' : 'Fast'
-                }}</span>
+                <PlaygroundIcon name="spark" /><span class="tool-label">{{ model }}</span>
                 <PlaygroundIcon class="chevron" name="chevron" />
               </PromptInputButton>
               <div v-show="popup === 'model'" :id="popupId('model')" class="menu menu--right">
@@ -145,6 +137,9 @@ defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
               </div>
             </div>
           </PromptInputTools>
+          <PromptInputSubmit
+            ><PlaygroundIcon name="send" /><template #stop><PlaygroundIcon name="stop" /></template
+          ></PromptInputSubmit>
         </PromptInputFooter>
       </PromptInput>
       <p :id="prefix + '-hint'" class="composer__hint">

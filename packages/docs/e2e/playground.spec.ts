@@ -66,8 +66,10 @@ test('旧入口的移动侧栏、文件选择和输入菜单保持可操作', as
   const send = page.getByRole('button', { name: '发送消息' })
   const textareaBox = (await textarea.boundingBox())!
   const sendBox = (await send.boundingBox())!
-  expect(sendBox.x).toBeGreaterThanOrEqual(textareaBox.x + textareaBox.width)
-  expect(sendBox.y).toBeLessThan(textareaBox.y + textareaBox.height)
+  const toolsBox = (await attachment.boundingBox())!
+  expect(sendBox.x + sendBox.width).toBeCloseTo(textareaBox.x + textareaBox.width, 0)
+  expect(sendBox.y).toBeGreaterThanOrEqual(textareaBox.y + textareaBox.height)
+  expect(toolsBox.y).toBeCloseTo(sendBox.y, 0)
   for (const label of ['标准回复', 'Slate Mock'] as const) {
     const button = page.getByRole('button', { name: new RegExp(label) }).first()
     await button.click()
@@ -104,8 +106,24 @@ test('本地图片可放大，粘贴和拖拽追加附件，发送时保留消�
   const staged = page.getByRole('list', { name: '待发送附件' })
   await expect(staged.getByRole('listitem')).toHaveCount(2)
   const preview = staged.getByRole('button', { name: '查看大图：缩略图.svg' })
+  const thumbnail = (await preview.boundingBox())!
+  const remove = (await staged.getByRole('button', { name: '移除 缩略图.svg' }).boundingBox())!
+  expect(thumbnail.width).toBeLessThan(56)
+  expect(remove.x + remove.width).toBeLessThanOrEqual(thumbnail.x + thumbnail.width)
+  const send = page.getByRole('button', { name: '发送消息' })
+  await expect(send).toHaveCSS('height', '38px')
   await preview.click()
   const dialog = page.getByRole('dialog', { name: '图片预览' })
+  await expect(dialog.getByRole('img', { name: '缩略图.svg' })).toBeVisible()
+  await expect(dialog.getByText('1 / 2')).toBeVisible()
+  await dialog.getByRole('button', { name: '下一张' }).click()
+  await expect(dialog.getByRole('img', { name: '第二张.svg' })).toBeVisible()
+  await expect(dialog.getByText('2 / 2')).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(dialog.getByRole('img', { name: '缩略图.svg' })).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(dialog.getByRole('img', { name: '第二张.svg' })).toBeVisible()
+  await dialog.getByRole('button', { name: '上一张' }).click()
   await expect(dialog.getByRole('img', { name: '缩略图.svg' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
