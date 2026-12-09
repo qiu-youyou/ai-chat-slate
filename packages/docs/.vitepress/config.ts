@@ -131,7 +131,11 @@ export default defineConfig({
       '/composables/': [
         {
           text: 'Composables',
-          items: [{ text: 'useChat', link: '/composables/use-chat' }],
+          items: [
+            { text: 'useChat', link: '/composables/use-chat' },
+            { text: 'useTheme', link: '/composables/use-theme' },
+            { text: '对话上下文', link: '/composables/chat-context' },
+          ],
         },
       ],
     },
