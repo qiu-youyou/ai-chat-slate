@@ -8,6 +8,7 @@ import {
   realpathSync,
   statSync,
   symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { isAbsolute, posix, relative, resolve, sep } from 'node:path'
@@ -22,7 +23,7 @@ const skillsSource = '.claude/skills'
 const rulesSource = '.claude/rules'
 const skillsOutput = '.agents/skills'
 const generated = '由 pnpm agents:sync 生成'
-const mode = process.argv[2]
+const [mode, ...options] = process.argv.slice(2)
 
 function stat(file) {
   try {
@@ -159,7 +160,10 @@ function generatedFile(file, content, changes) {
 }
 
 function run() {
-  if (mode !== 'sync' && mode !== 'check') throw new Error('用法为 sync 或 check')
+  const prune = mode === 'sync' && options.length === 1 && options[0] === '--prune'
+  if (!prune && (!['sync', 'check'].includes(mode) || options.length)) {
+    throw new Error('用法为 sync [--prune] 或 check')
+  }
 
   for (const dir of ['.agents', skillsOutput, '.codex']) {
     const entry = stat(dir)
@@ -169,9 +173,22 @@ function run() {
   const links = skillLinks()
   for (const name of stat(skillsOutput) ? list(skillsOutput) : []) {
     const link = join(skillsOutput, name)
-    if (!links.has(link)) {
-      throw new Error(`${link} 没有对应的 Claude 技能，请确认并手动移走该入口`)
+    if (links.has(link)) continue
+
+    const source = join(skillsSource, name)
+    const target = posix.relative(skillsOutput, source)
+    const entry = stat(link)
+    if (
+      stat(source) ||
+      !entry?.isSymbolicLink() ||
+      readlinkSync(resolve(root, link)).split(sep).join('/') !== target
+    ) {
+      throw new Error(`${link} 没有对应的 Claude 技能，请确认并手动处理该入口`)
     }
+    if (!prune) {
+      throw new Error(`${link} 是失效的技能软链接。确认后运行 pnpm agents:sync --prune`)
+    }
+    changes.set(link, () => unlinkSync(resolve(root, link)))
   }
   for (const [link, target] of links) {
     const entry = stat(link)

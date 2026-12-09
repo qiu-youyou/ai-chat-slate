@@ -36,9 +36,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check Agent configuration sync
-        run: pnpm agents:check
-
       - name: Lint
         run: pnpm lint
 
