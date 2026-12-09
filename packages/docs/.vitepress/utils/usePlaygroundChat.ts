@@ -1,5 +1,6 @@
 import { computed, onUnmounted, ref, shallowReactive, shallowRef } from 'vue'
 import type { Attachment } from '@ai-chat/core'
+import type { PromptInputUploader } from '@ai-chat/vue'
 import { models, replyModes } from './mock-adapter'
 import type { Model, ReplyMode } from './mock-adapter'
 import { createPlaygroundSessions, sampleId } from './playground-sessions'
@@ -17,6 +18,7 @@ export function usePlaygroundChat() {
   const sessions = shallowReactive(history)
   const sample = sessions.find((session) => session.id === sampleId)!
   const active = shallowRef(sample)
+  const attachmentOwners = new Map<string, Session | undefined>()
   let unsent: Session | undefined
 
   const grouped = computed(() =>
@@ -39,16 +41,40 @@ export function usePlaygroundChat() {
     return (unsent ??= createDraft())
   }
 
+  function releaseUrl(url: string) {
+    if (attachmentOwners.delete(url)) URL.revokeObjectURL(url)
+  }
+
+  const prepareAttachments: PromptInputUploader = async (files, { signal }) => {
+    signal.throwIfAborted()
+    const urls: string[] = []
+    signal.addEventListener('abort', () => urls.forEach(releaseUrl), { once: true })
+    return files.map(({ file }) => {
+      const url = URL.createObjectURL(file)
+      urls.push(url)
+      attachmentOwners.set(url, undefined)
+      return {
+        type: file.type.startsWith('image/') ? 'image' : 'file',
+        name: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        size: file.size,
+        url,
+      }
+    })
+  }
+
   function send(text: string, attachments?: Attachment[]) {
     const session = active.value
     if (session.chat.isStreaming.value) return
     if (!session.title) {
-      const chars = Array.from(text)
+      const chars = Array.from(text.trim() || attachments?.[0]?.name || '新对话')
       session.title = chars.slice(0, 22).join('') + (chars.length > 22 ? '…' : '')
       sessions.unshift(session)
       unsent = undefined
     }
-    session.editor.attachments = []
+    for (const { url } of attachments ?? []) {
+      if (attachmentOwners.has(url)) attachmentOwners.set(url, session)
+    }
     void session.chat.send(text, attachments)
     return session
   }
@@ -60,6 +86,9 @@ export function usePlaygroundChat() {
   function clear() {
     active.value.chat.clear()
     active.value.editor.feedback = {}
+    for (const [url, owner] of attachmentOwners) {
+      if (owner === active.value) releaseUrl(url)
+    }
   }
 
   function setFeedback(id: string, value: Feedback) {
@@ -69,6 +98,7 @@ export function usePlaygroundChat() {
 
   onUnmounted(() => {
     for (const session of sessions) session.chat.abort()
+    for (const url of attachmentOwners.keys()) releaseUrl(url)
   })
 
   return {
@@ -85,6 +115,7 @@ export function usePlaygroundChat() {
     model,
     mode,
     getDraft,
+    prepareAttachments,
     send,
     abort,
     clear,

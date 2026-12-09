@@ -56,6 +56,7 @@ const { resolvedTheme: theme, toggleTheme } = useTheme({
   storageKey: themeKey,
 })
 const shortcut = ref('⌘ K')
+const sendShortcut = ref('Alt + Enter')
 const toast = ref('')
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 let closeFrame: number | undefined
@@ -64,6 +65,7 @@ async function selectSession(session: Session, focusContent = false) {
   const fromDrawer = drawer.value
   drawer.value = false
   closePopup()
+  if (active.value !== session) composer.value?.cancelUpload()
   active.value = session
   await nextTick()
   thread.value?.scrollToTop()
@@ -90,6 +92,7 @@ function abort() {
 }
 
 function clear() {
+  composer.value?.cancelUpload()
   chat.clear()
   closePopup(true)
 }
@@ -113,6 +116,12 @@ function openDialog(kind: 'search' | 'shortcuts', event?: MouseEvent) {
 }
 
 function onKey(event: KeyboardEvent) {
+  if (
+    event.target instanceof Element &&
+    event.target.closest('dialog[open]') &&
+    !dialog.value?.isOpen()
+  )
+    return
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -178,7 +187,8 @@ onMounted(() => {
   setNarrow()
   narrow.addEventListener('change', setNarrow)
   cleanupMedia = () => narrow.removeEventListener('change', setNarrow)
-  if (!/Mac|iPhone|iPad/.test(navigator.platform)) shortcut.value = 'Ctrl K'
+  if (/Mac|iPhone|iPad|iPod/.test(navigator.platform)) sendShortcut.value = '⌘ + Enter'
+  else shortcut.value = 'Ctrl K'
   document.addEventListener('keydown', onKey, true)
 })
 onUnmounted(() => {
@@ -354,9 +364,10 @@ onUnmounted(() => {
           <ConversationScrollBtn />
         </Conversation>
         <PlaygroundComposer
+          :key="active.id"
           ref="composer"
           v-model:draft="active.editor.draft"
-          v-model:attachments="active.editor.attachments"
+          v-model:files="active.editor.files"
           v-model:mode="mode"
           v-model:model="model"
           :prefix="prefix"
@@ -365,6 +376,8 @@ onUnmounted(() => {
           :error="error"
           :popup="popup"
           :popup-id="popupId"
+          :upload-files="chat.prepareAttachments"
+          :send-shortcut="sendShortcut"
           @send="send"
           @abort="abort"
           @toggle-menu="togglePopup"
@@ -378,6 +391,7 @@ onUnmounted(() => {
       :sessions="sessions"
       :active-id="active.id"
       :shortcut="shortcut"
+      :send-shortcut="sendShortcut"
       @select="selectSession($event, true)"
       @return-focus="viewport?.focus()"
     />

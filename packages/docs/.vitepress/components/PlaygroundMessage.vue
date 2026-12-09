@@ -58,7 +58,10 @@ function copyReply() {
         formatTime.format(message.createdAt)
       }}</time>
     </template>
-    <MessageAttachments :attachments="message.attachments" />
+    <MessageAttachments
+      :attachments="message.attachments"
+      :layout="message.attachments?.some((item) => item.type === 'image') ? 'grid' : 'inline'"
+    />
     <MessageContent>
       <template v-if="message.role === 'assistant'">
         <div ref="body">

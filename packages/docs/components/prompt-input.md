@@ -1,105 +1,94 @@
 # PromptInput 系列
 
-可组合的富输入系统，包含 8 个子组件：
-
-- **PromptInput** — 外层容器，provide 输入上下文
-- **PromptInputTextarea** — 自适应高度输入框（Enter 发送 / Shift+Enter 换行）
-- **PromptInputSubmit** — 发送/停止按钮
-- **PromptInputBody** — 输入行容器
-- **PromptInputFooter** — 底部工具栏容器
-- **PromptInputTools** — 工具按钮组
-- **PromptInputButton** — 单个工具按钮
-- **PromptInputHeader** — 顶部附件预览区域
-
-## 基础用法
+`PromptInput` 组合文字输入、附件预览和发送。按 `Enter` 换行，按 `Alt+Enter` 发送。Mac 上也可以按 `Cmd+Enter` 发送。
 
 <DemoContainer>
   <PromptInput>
-    <PromptInputTextarea placeholder="输入消息..." />
-    <PromptInputSubmit />
-    <template #footer>
-      <PromptInputFooter>
-        <template #tools>
-          <PromptInputTools>
-            <PromptInputButton label="上传">📎</PromptInputButton>
-          </PromptInputTools>
-        </template>
-        <template #hint>
-          <span style="color: var(--vp-c-text-2); font-size: 12px;">
-            Enter 发送，Shift+Enter 换行
-          </span>
-        </template>
-      </PromptInputFooter>
-    </template>
+    <PromptInputBody inline>
+      <PromptInputTextarea placeholder="输入消息…" />
+      <PromptInputSubmit />
+    </PromptInputBody>
   </PromptInput>
 </DemoContainer>
 
+## 接入附件
+
+`PromptInputFilePicker` 提供图片和文件入口。聚焦输入框可粘贴图片，文件可拖到输入区。四种操作都会立即在 `PromptInputAttachmentList` 显示本地预览。
+
+发送时，`uploadFiles` 收到本次选中的文件和取消信号。按输入顺序返回同等数量的 `Attachment`，随后 `send` 将附件连同正文交给聊天适配器。上传失败时会保留草稿和待发文件，可再点发送重试。 [打开 Playground](/playground)
+
 ```vue
 <script setup lang="ts">
+import { ref } from 'vue'
+import type { Attachment } from '@ai-chat/core'
 import {
   PromptInput,
-  PromptInputTextarea,
+  PromptInputAttachmentList,
+  PromptInputBody,
+  PromptInputFilePicker,
+  PromptInputHeader,
   PromptInputSubmit,
-  PromptInputFooter,
-  PromptInputTools,
-  PromptInputButton,
+  PromptInputTextarea,
 } from '@ai-chat/vue'
+import type { PromptInputFile, PromptInputUploader } from '@ai-chat/vue'
 
-const handleSend = (text: string) => {
-  console.log('发送消息:', text)
+const props = defineProps<{
+  streaming: boolean
+  send: (text: string, attachments?: Attachment[]) => Promise<void>
+  abort: () => void
+}>()
+const draft = ref('')
+const files = ref<PromptInputFile[]>([])
+
+const uploadFiles: PromptInputUploader = async (items, { signal }) => {
+  const body = new FormData()
+  for (const { file } of items) body.append('files', file)
+  body.set('fileIds', JSON.stringify(items.map(({ id }) => id)))
+
+  // 应用的上传接口按请求顺序返回 Attachment[]。
+  const response = await fetch('/api/attachments', { method: 'POST', body, signal })
+  if (!response.ok) throw new Error('附件上传失败，请重试。')
+  const attachments: Attachment[] = await response.json()
+  return attachments
 }
 </script>
 
 <template>
-  <PromptInput>
-    <PromptInputTextarea placeholder="输入消息..." @send="handleSend" />
-    <PromptInputSubmit />
-    <template #footer>
-      <PromptInputFooter>
-        <template #tools>
-          <PromptInputTools>
-            <PromptInputButton label="上传">
-              <!-- 图标 -->
-            </PromptInputButton>
-          </PromptInputTools>
-        </template>
-        <template #hint>
-          <span>Enter 发送，Shift+Enter 换行</span>
-        </template>
-      </PromptInputFooter>
-    </template>
+  <PromptInput
+    v-model="draft"
+    v-model:files="files"
+    :status="streaming ? 'streaming' : 'ready'"
+    :upload-files="uploadFiles"
+    @send="props.send"
+    @abort="props.abort"
+  >
+    <PromptInputHeader v-if="files.length">
+      <PromptInputAttachmentList />
+    </PromptInputHeader>
+    <PromptInputBody inline>
+      <PromptInputFilePicker kind="image" />
+      <PromptInputFilePicker kind="file" />
+      <PromptInputTextarea placeholder="输入消息…" />
+      <PromptInputSubmit />
+    </PromptInputBody>
   </PromptInput>
 </template>
 ```
 
 ## API
 
-### PromptInput
+用 `PromptInputBody inline` 将文件入口、文本区和发送按钮放在同一行。
 
-无 Props。provide 输入上下文给子组件。
+| 属性或事件                 | 用法                                                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `v-model`                  | 连接文字草稿，类型为 `string`。                                                                             |
+| `v-model:files`            | 连接待发文件，类型为 `PromptInputFile[]`。多会话应用可以把它与草稿一起存放。                                |
+| `status`、`disabled`       | `status` 接收 `ready` 或 `streaming`。生成时按钮切换为停止，仍可编辑下一条消息。`disabled` 禁用输入与提交。 |
+| `attachments`              | 传入已有的 `Attachment[]`，与本次上传结果一起发送。调用方维护这些附件。                                     |
+| `uploadFiles`              | 提供 `PromptInputUploader` 才启用文件入口。应用负责存储和权限校验。                                         |
+| `validateFile`             | 提供 `PromptInputFileValidator`，可根据文件及当前待发列表返回拒绝原因。                                     |
+| `send(text, attachments?)` | 用户提交后触发。可以仅发送附件，此时正文是空字符串。                                                        |
+| `abort()`                  | 用户点击停止回复时触发。                                                                                    |
+| `cancelUpload()`           | 通过组件 ref 调用，取消本次上传并保留草稿。卸载输入区时也会取消上传。                                       |
 
-| 插槽名  | 说明                          |
-| ------- | ----------------------------- |
-| default | 输入主体（Textarea + Submit） |
-| footer  | 底部工具栏                    |
-
-### PromptInputTextarea
-
-| 属性名      | 类型     | 默认值                | 说明           |
-| ----------- | -------- | --------------------- | -------------- |
-| placeholder | `string` | `'Type a message...'` | 输入框占位文本 |
-
-| 事件名 | 参数                | 说明              |
-| ------ | ------------------- | ----------------- |
-| send   | `(content: string)` | 用户按 Enter 提交 |
-
-### PromptInputSubmit
-
-无 Props。自动根据流式状态切换发送/停止图标。
-
-### PromptInputButton
-
-| 属性名 | 类型      | 默认值  | 说明                           |
-| ------ | --------- | ------- | ------------------------------ |
-| label  | `string`  | —       | 按钮的无障碍名称和提示（必填） |
-| active | `boolean` | `false` | 激活状态                       |
+按会话持有文字和待发文件，给 `PromptInput` 设置会话 ID 作为 `key`。上传函数把 `signal` 传给底层请求。文件 `id` 在草稿中保持稳定，应用可用它在服务端处理部分上传后的幂等重试。

@@ -1,6 +1,7 @@
 import { reactive, shallowReactive } from 'vue'
 import { useChat } from '@ai-chat/core'
-import type { Attachment, ChatState, Message } from '@ai-chat/core'
+import type { ChatState, Message } from '@ai-chat/core'
+import type { PromptInputFile } from '@ai-chat/vue'
 import { createPlaygroundAdapter, richTextExample } from './mock-adapter'
 import type { Model, ReplyMode } from './mock-adapter'
 
@@ -12,7 +13,7 @@ export interface Session {
   chat: ChatState
   editor: {
     draft: string
-    attachments: Attachment[]
+    files: PromptInputFile[]
     feedback: Record<string, Feedback | undefined>
   }
 }
@@ -194,7 +195,7 @@ export function createPlaygroundSessions(settings: () => { mode: ReplyMode; mode
       title,
       group,
       chat: useChat(adapter, { conversationId: id, initialMessages, maxHistory: 20 }),
-      editor: reactive({ draft, attachments: [], feedback: {} }),
+      editor: reactive({ draft, files: [], feedback: {} }),
     })
   }
 

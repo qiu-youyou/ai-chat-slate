@@ -64,7 +64,13 @@ export const adapter: ChatAdapter = {
 <script setup lang="ts">
 import { onUnmounted } from 'vue'
 import { useChat } from '@ai-chat/core'
-import { ChatWindow, InputArea, MessageList } from '@ai-chat/vue'
+import {
+  ChatWindow,
+  MessageList,
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+} from '@ai-chat/vue'
 import { adapter } from './adapter'
 import '@ai-chat/vue/style.css'
 
@@ -81,7 +87,10 @@ onUnmounted(abort)
     <MessageList :messages="messages" style="max-height: 100%; overflow-y: auto" />
     <template #footer>
       <p v-if="error" role="alert">{{ error.message }}</p>
-      <InputArea :disabled="isStreaming" @send="send" @abort="abort" />
+      <PromptInput :status="isStreaming ? 'streaming' : 'ready'" @send="send" @abort="abort">
+        <PromptInputTextarea placeholder="输入消息…" />
+        <PromptInputSubmit />
+      </PromptInput>
     </template>
   </ChatWindow>
 </template>

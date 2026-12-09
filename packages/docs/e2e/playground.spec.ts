@@ -43,7 +43,7 @@ test('发送并停止回复后，切换会话会保留消息和各自的草稿',
   await expect(page.getByText(/^收到，/)).toBeVisible()
 })
 
-test('旧入口的移动侧栏和输入菜单保持可操作', async ({ page }) => {
+test('旧入口的移动侧栏、文件选择和输入菜单保持可操作', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 760 })
   await page.goto('/demo/playground')
   const sidebar = page.getByRole('button', { name: '打开侧栏' })
@@ -55,16 +55,103 @@ test('旧入口的移动侧栏和输入菜单保持可操作', async ({ page }) 
   await expect(sidebar).toHaveAttribute('aria-expanded', 'false')
 
   const attachment = page.getByRole('button', { name: '添加附件' })
-  await attachment.click()
-  const file = page.getByRole('button', { name: '添加示例文件' })
-  await expect(file).toBeFocused()
-  await file.click()
-  await expect(page.getByText('项目需求.md')).toBeVisible()
-  await expect(attachment).toBeFocused()
-  await expect(attachment).toHaveAttribute('aria-expanded', 'false')
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), attachment.click()])
+  await chooser.setFiles({
+    name: '项目需求.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from('需求'),
+  })
+  await expect(page.getByRole('list', { name: '待发送附件' })).toContainText('项目需求.md')
+  const textarea = page.getByRole('textbox', { name: '消息' })
+  const send = page.getByRole('button', { name: '发送消息' })
+  const textareaBox = (await textarea.boundingBox())!
+  const sendBox = (await send.boundingBox())!
+  expect(sendBox.x).toBeGreaterThanOrEqual(textareaBox.x + textareaBox.width)
+  expect(sendBox.y).toBeLessThan(textareaBox.y + textareaBox.height)
+  for (const label of ['标准回复', 'Slate Mock'] as const) {
+    const button = page.getByRole('button', { name: new RegExp(label) }).first()
+    await button.click()
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    await page.keyboard.press('Escape')
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+  }
+  await expect(page.locator('.VPNav')).toBeVisible()
 
   const theme = page.getByRole('button', { name: '深色主题' })
   const previous = await theme.getAttribute('aria-pressed')
   await theme.click()
   await expect(theme).toHaveAttribute('aria-pressed', previous === 'true' ? 'false' : 'true')
+})
+
+test('本地图片可放大，粘贴和拖拽追加附件，发送时保留消息图片', async ({ page }) => {
+  await page.goto('/playground')
+  await page.getByRole('button', { name: '新建对话' }).click()
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="blue"/></svg>'
+  const [imageChooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', { name: '添加图片' }).click(),
+  ])
+  expect(imageChooser.isMultiple()).toBe(true)
+  await imageChooser.setFiles(
+    ['缩略图.svg', '第二张.svg'].map((name) => ({
+      name,
+      mimeType: 'image/svg+xml',
+      buffer: Buffer.from(svg),
+    })),
+  )
+
+  const staged = page.getByRole('list', { name: '待发送附件' })
+  await expect(staged.getByRole('listitem')).toHaveCount(2)
+  const preview = staged.getByRole('button', { name: '查看大图：缩略图.svg' })
+  await preview.click()
+  const dialog = page.getByRole('dialog', { name: '图片预览' })
+  await expect(dialog.getByRole('img', { name: '缩略图.svg' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(preview).toBeFocused()
+
+  const textarea = page.getByRole('textbox', { name: '消息' })
+  await textarea.evaluate((element, source) => {
+    const clipboard = new DataTransfer()
+    clipboard.items.add(new File([source], '粘贴图片.svg', { type: 'image/svg+xml' }))
+    element.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: clipboard, bubbles: true, cancelable: true }),
+    )
+  }, svg)
+  await expect(staged.getByRole('listitem')).toHaveCount(3)
+  await textarea.evaluate((element) => {
+    const drop = new DataTransfer()
+    drop.items.add(new File(['正文'], '拖入文件.txt', { type: 'text/plain' }))
+    element.dispatchEvent(
+      new DragEvent('drop', { dataTransfer: drop, bubbles: true, cancelable: true }),
+    )
+  })
+  await expect(staged.getByRole('listitem')).toHaveCount(4)
+  await staged.getByRole('button', { name: '移除 第二张.svg' }).click()
+  await expect(staged.getByRole('listitem')).toHaveCount(3)
+
+  const history = page.getByRole('navigation', { name: '会话历史' })
+  await history.getByRole('button', { name: '设计 Vue 聊天输入区' }).click()
+  await expect(staged).toBeHidden()
+  await page.getByRole('button', { name: '新建对话' }).click()
+  await expect(staged.getByRole('listitem')).toHaveCount(3)
+  await textarea.fill('  多行代码')
+  await textarea.press('End')
+  await textarea.press('Enter')
+  await textarea.pressSequentially('line 2')
+  await expect(textarea).toHaveValue('  多行代码\nline 2')
+  await textarea.press('Alt+Enter')
+  await expect(staged).toBeHidden()
+  const thread = page.getByRole('region', { name: '对话内容' })
+  const sentImage = thread.getByRole('img', { name: '缩略图.svg' })
+  await expect
+    .poll(() => sentImage.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBe(16)
+  await expect(thread.getByText('拖入文件.txt', { exact: true })).toBeVisible()
+  await history.getByRole('button', { name: '设计 Vue 聊天输入区' }).click()
+  await history.getByRole('button', { name: /多行代码/ }).click()
+  await expect
+    .poll(() => sentImage.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBe(16)
 })

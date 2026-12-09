@@ -23,6 +23,13 @@ export { default as PromptInput } from './prompt-input/PromptInput.vue'
 export { default as PromptInputHeader } from './prompt-input/PromptInputHeader.vue'
 export { default as PromptInputBody } from './prompt-input/PromptInputBody.vue'
 export { default as PromptInputTextarea } from './prompt-input/PromptInputTextarea.vue'
+export { default as PromptInputFilePicker } from './prompt-input/PromptInputFilePicker.vue'
+export { default as PromptInputAttachmentList } from './prompt-input/PromptInputAttachmentList.vue'
+export type {
+  PromptInputFile,
+  PromptInputFileValidator,
+  PromptInputUploader,
+} from './prompt-input/promptInputFiles'
 export { default as PromptInputFooter } from './prompt-input/PromptInputFooter.vue'
 export { default as PromptInputTools } from './prompt-input/PromptInputTools.vue'
 export { default as PromptInputButton } from './prompt-input/PromptInputButton.vue'

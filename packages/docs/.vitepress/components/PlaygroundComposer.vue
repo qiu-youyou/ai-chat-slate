@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { withBase } from 'vitepress'
 import type { Attachment as AttachmentData } from '@ai-chat/core'
+import type { PromptInputFile, PromptInputUploader } from '@ai-chat/vue'
 import {
-  Attachment,
-  AttachmentInfo,
-  AttachmentPreview,
-  AttachmentRemove,
-  Attachments,
   PromptInput,
+  PromptInputAttachmentList,
   PromptInputBody,
   PromptInputButton,
+  PromptInputFilePicker,
   PromptInputFooter,
   PromptInputHeader,
   PromptInputSubmit,
@@ -29,6 +26,8 @@ defineProps<{
   error: Error | null
   popup?: PlaygroundMenu
   popupId: (name: PlaygroundMenu) => string
+  uploadFiles: PromptInputUploader
+  sendShortcut: string
 }>()
 const emit = defineEmits<{
   send: [text: string, attachments?: AttachmentData[]]
@@ -37,24 +36,11 @@ const emit = defineEmits<{
   'close-menu': []
 }>()
 const draft = defineModel<string>('draft', { required: true })
-const attachments = defineModel<AttachmentData[]>('attachments', { required: true })
+const files = defineModel<PromptInputFile[]>('files', { required: true })
 const mode = defineModel<ReplyMode>('mode', { required: true })
 const model = defineModel<Model>('model', { required: true })
 const textarea = ref<InstanceType<typeof PromptInputTextarea> | null>(null)
-const files: AttachmentData[] = [
-  {
-    type: 'file',
-    mimeType: 'text/markdown',
-    name: '项目需求.md',
-    url: withBase('/playground/project-requirements.md'),
-  },
-  {
-    type: 'image',
-    mimeType: 'image/png',
-    name: '页面草图.png',
-    url: withBase('/playground/layout-sketch.png'),
-  },
-]
+const prompt = ref<InstanceType<typeof PromptInput> | null>(null)
 
 function forwardSend(text: string, files?: AttachmentData[]) {
   emit('send', text, files)
@@ -70,20 +56,10 @@ function selectMode(choice: ReplyMode) {
   emit('close-menu')
 }
 
-function selectAttachment(file: AttachmentData) {
-  attachments.value = [file]
-  emit('close-menu')
-}
-
-function removeAttachment() {
-  attachments.value = []
-  focus()
-}
-
 function focus() {
   textarea.value?.focus()
 }
-defineExpose({ focus })
+defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
 </script>
 
 <template>
@@ -91,55 +67,32 @@ defineExpose({ focus })
     <div class="composer-align">
       <p v-if="error" class="error" role="alert">{{ error.message }}</p>
       <PromptInput
+        ref="prompt"
         v-model="draft"
+        v-model:files="files"
         :status="streaming ? 'streaming' : 'ready'"
-        :attachments="attachments"
+        :upload-files="uploadFiles"
         aria-label="发送消息"
         @send="forwardSend"
         @abort="emit('abort')"
       >
-        <PromptInputHeader v-if="attachments.length">
-          <Attachments>
-            <Attachment :data="attachments[0]!">
-              <AttachmentPreview /><AttachmentInfo />
-              <AttachmentRemove @remove="removeAttachment"
-                ><PlaygroundIcon name="close"
-              /></AttachmentRemove>
-            </Attachment>
-          </Attachments>
+        <PromptInputHeader v-if="files.length">
+          <PromptInputAttachmentList />
         </PromptInputHeader>
-        <PromptInputBody>
+        <PromptInputBody inline class="composer__row">
+          <PromptInputFilePicker kind="image" />
+          <PromptInputFilePicker kind="file" />
           <PromptInputTextarea
             ref="textarea"
             :placeholder="hasTitle ? '输入消息，继续这个对话…' : '给 Chatslate 发消息…'"
             :aria-describedby="prefix + '-hint'"
           />
+          <PromptInputSubmit
+            ><PlaygroundIcon name="send" /><template #stop><PlaygroundIcon name="stop" /></template
+          ></PromptInputSubmit>
         </PromptInputBody>
         <PromptInputFooter>
           <PromptInputTools>
-            <div class="popup-anchor">
-              <PromptInputButton
-                class="attach"
-                label="添加附件"
-                :aria-expanded="popup === 'attach'"
-                :aria-controls="popupId('attach')"
-                @click="emit('toggle-menu', 'attach', $event)"
-                ><PlaygroundIcon name="plus"
-              /></PromptInputButton>
-              <div v-show="popup === 'attach'" :id="popupId('attach')" class="menu">
-                <button
-                  v-for="file in files"
-                  :key="file.name"
-                  class="button"
-                  type="button"
-                  @click="selectAttachment(file)"
-                >
-                  <PlaygroundIcon name="file" />添加示例{{
-                    file.type === 'image' ? '图片' : '文件'
-                  }}
-                </button>
-              </div>
-            </div>
             <div class="popup-anchor">
               <PromptInputButton
                 :label="mode"
@@ -191,16 +144,12 @@ defineExpose({ focus })
                 </button>
               </div>
             </div>
-            <PromptInputSubmit
-              ><PlaygroundIcon name="send" /><template #stop
-                ><PlaygroundIcon name="stop" /></template
-            ></PromptInputSubmit>
           </PromptInputTools>
         </PromptInputFooter>
       </PromptInput>
       <p :id="prefix + '-hint'" class="composer__hint">
         本地演示，回复为模拟内容<span class="keyboard-hint"
-          >&emsp;·&emsp;<kbd>Enter</kbd> 发送 / <kbd>Shift + Enter</kbd> 换行</span
+          >&emsp;·&emsp;<kbd>Enter</kbd> 换行 / <kbd>{{ sendShortcut }}</kbd> 发送</span
         >
       </p>
     </div>

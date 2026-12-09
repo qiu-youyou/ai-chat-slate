@@ -9,6 +9,7 @@ const props = defineProps<{
   sessions: readonly Session[]
   activeId: string
   shortcut: string
+  sendShortcut: string
 }>()
 const emit = defineEmits<{
   select: [session: Session]
@@ -102,8 +103,10 @@ defineExpose({ open, close: closeDialog, isOpen })
       <li>
         <kbd>{{ shortcut }}</kbd> 搜索会话
       </li>
-      <li><kbd>Enter</kbd> 发送消息</li>
-      <li><kbd>Shift + Enter</kbd> 换行</li>
+      <li><kbd>Enter</kbd> 换行</li>
+      <li>
+        <kbd>{{ sendShortcut }}</kbd> 发送消息
+      </li>
       <li><kbd>Esc</kbd> 关闭弹窗、菜单或抽屉</li>
     </ul>
   </dialog>

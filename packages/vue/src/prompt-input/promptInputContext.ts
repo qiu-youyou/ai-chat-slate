@@ -6,6 +6,7 @@ interface PromptInputState {
   streaming: Ref<boolean>
   disabled: Ref<boolean>
   submission: 'form' | 'manual'
+  hasContent?: () => boolean
 }
 
 export const promptInputKey: InjectionKey<
@@ -22,13 +23,13 @@ export function providePromptInput(
   stop: () => void,
 ) {
   const { draft, streaming, disabled } = state
-  const canSend = computed(() => !!draft.value.trim() && !streaming.value && !disabled.value)
+  const canSend = computed(
+    () => !streaming.value && !disabled.value && (state.hasContent?.() ?? !!draft.value.trim()),
+  )
 
   function submit() {
     if (!canSend.value) return
-    const text = draft.value.trim()
-    draft.value = ''
-    send(text)
+    send(draft.value)
   }
 
   function abort() {

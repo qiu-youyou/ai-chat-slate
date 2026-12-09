@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { inject, onMounted, onUnmounted, ref, watch } from 'vue'
 import { promptInputKey } from './promptInputContext'
+import { promptInputFilesKey } from './promptInputFiles'
 
 const props = withDefaults(
   defineProps<{
@@ -11,6 +12,7 @@ const props = withDefaults(
   { label: '消息', maxHeight: 130, placeholder: '' },
 )
 const { draft, disabled, submit, submission } = inject(promptInputKey)!
+const attachments = inject(promptInputFilesKey, null)
 const textarea = ref<HTMLTextAreaElement | null>(null)
 let observer: ResizeObserver | undefined
 
@@ -22,9 +24,39 @@ function resize() {
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return
+  if (
+    event.key !== 'Enter' ||
+    event.shiftKey ||
+    event.isComposing ||
+    event.keyCode === 229 ||
+    event.defaultPrevented
+  )
+    return
+  if (submission === 'form') {
+    const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform)
+    const sendKey = event.altKey !== event.metaKey && (event.altKey || apple)
+    if (!sendKey || event.ctrlKey) return
+    event.preventDefault()
+    if (!event.repeat) submit()
+    return
+  }
   event.preventDefault()
   submit()
+}
+
+function handlePaste(event: ClipboardEvent) {
+  const clipboard = event.clipboardData
+  if (!clipboard || !attachments?.enabled.value || disabled.value) return
+  let images = Array.from(clipboard.files).filter((file) => file.type.startsWith('image/'))
+  if (images.length === 0) {
+    images = Array.from(clipboard.items)
+      .filter((item) => item.kind === 'file' && item.type.startsWith('image/'))
+      .map((item) => item.getAsFile())
+      .filter((file) => file !== null)
+  }
+  if (images.length === 0) return
+  if (!clipboard.types.includes('text/plain')) event.preventDefault()
+  attachments.addFiles(images)
 }
 
 watch([draft, () => props.maxHeight], resize, { flush: 'post' })
@@ -56,6 +88,7 @@ defineExpose({ focus: () => textarea.value?.focus() })
     rows="1"
     :style="{ maxHeight: maxHeight + 'px' }"
     @keydown="handleKeydown"
+    @paste="handlePaste"
   />
 </template>
 

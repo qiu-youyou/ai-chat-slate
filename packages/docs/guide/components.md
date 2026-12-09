@@ -10,6 +10,8 @@ search: false
 
 [打开 Playground](/playground) 查看会话、附件和工具结果的完整示例。以下组件由 `@ai-chat/vue` 具名导出。
 
+用 `PromptInputFilePicker` 提供图片和文件入口，用 `PromptInputAttachmentList` 显示待发文件。添加时显示本地预览，发送时才调用应用提供的上传函数。 [输入区与附件用法](/components/prompt-input)
+
 | 组件                                                                                                                                                            | 用法                                                                                                                                             |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Conversation`、`ConversationContent`、`ConversationEmpty`、`ConversationScrollBtn`                                                                             | 用 `ConversationContent` 滚动消息。默认跟随底部，用户上翻后可用 `ConversationScrollBtn` 返回。根组件暴露 `scrollToTop()` 和 `scrollToBottom()`。 |
@@ -30,8 +32,6 @@ import {
   Message,
   MessageContent,
   PromptInput,
-  PromptInputBody,
-  PromptInputFooter,
   PromptInputSubmit,
   PromptInputTextarea,
 } from '@ai-chat/vue'
@@ -56,8 +56,8 @@ const { messages, isStreaming, send, abort } = useChat(createMockAdapter())
     @send="send"
     @abort="abort"
   >
-    <PromptInputBody><PromptInputTextarea placeholder="输入消息…" /></PromptInputBody>
-    <PromptInputFooter><PromptInputSubmit /></PromptInputFooter>
+    <PromptInputTextarea placeholder="输入消息…" />
+    <PromptInputSubmit />
   </PromptInput>
 </template>
 ```
@@ -133,7 +133,7 @@ const count = ref(0)
 
 事件：`send(content)`、`abort()`。插槽：`prepend`（附件区域，Phase 2）。
 
-交互约定：`Enter` 发送、`Shift+Enter` 换行、输入法组合期间 `Enter` 不触发发送。
+`InputArea` 的兼容行为为 `Enter` 发送、`Shift+Enter` 换行。新的接入示例使用 `PromptInput`，默认 `Enter` 换行。
 
 ## StreamText
 

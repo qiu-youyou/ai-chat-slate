@@ -22,7 +22,13 @@ pnpm add @ai-chat/core @ai-chat/vue
 <script setup lang="ts">
 import { onUnmounted } from 'vue'
 import { createMockAdapter, useChat } from '@ai-chat/core'
-import { ChatWindow, InputArea, MessageList } from '@ai-chat/vue'
+import {
+  ChatWindow,
+  MessageList,
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+} from '@ai-chat/vue'
 import '@ai-chat/vue/style.css'
 
 const adapter = createMockAdapter({ reply: '你好，我正在逐段输出这条回复。' })
@@ -35,10 +41,13 @@ onUnmounted(abort)
   <ChatWindow height="420px">
     <MessageList :messages="messages" style="max-height: 100%; overflow-y: auto" />
     <template #footer>
-      <InputArea :disabled="isStreaming" @send="send" @abort="abort" />
+      <PromptInput :status="isStreaming ? 'streaming' : 'ready'" @send="send" @abort="abort">
+        <PromptInputTextarea placeholder="输入消息…" />
+        <PromptInputSubmit />
+      </PromptInput>
     </template>
   </ChatWindow>
 </template>
 ```
 
-[在 Playground 中体验完整对话](/playground)，或按[使用指南](/guide/usage)替换 mock 并接入后端。
+按 `Enter` 换行，按 `Alt+Enter` 发送。Mac 也可以按 `Cmd+Enter` 发送。 [在 Playground 中体验完整对话](/playground) · [接入使用指南](/guide/usage)

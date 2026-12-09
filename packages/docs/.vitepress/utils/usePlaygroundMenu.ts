@@ -1,6 +1,6 @@
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
-export type PlaygroundMenu = 'attach' | 'mode' | 'model' | 'options'
+export type PlaygroundMenu = 'mode' | 'model' | 'options'
 
 export function usePlaygroundMenu(prefix: string) {
   const popup = ref<PlaygroundMenu>()

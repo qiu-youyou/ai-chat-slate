@@ -13,7 +13,10 @@ const draft = ref('')
 const disabled = computed(() => props.disabled)
 const { submit } = providePromptInput(
   { draft, streaming: disabled, disabled, submission: 'manual' },
-  (text) => emit('send', text),
+  (text) => {
+    draft.value = ''
+    emit('send', text.trim())
+  },
   () => emit('abort'),
 )
 </script>
