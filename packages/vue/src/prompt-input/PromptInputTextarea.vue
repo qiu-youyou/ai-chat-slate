@@ -48,8 +48,8 @@ defineExpose({ focus: () => textarea.value?.focus() })
   <textarea
     ref="textarea"
     v-model="draft"
-    class="ai-prompt-input__textarea"
-    :class="{ 'ai-prompt-input__textarea--legacy': submission === 'manual' }"
+    class="ai-chat-prompt-input__textarea"
+    :class="{ 'ai-chat-prompt-input__textarea--legacy': submission === 'manual' }"
     :aria-label="label"
     :placeholder="placeholder"
     :disabled="disabled"
@@ -60,23 +60,25 @@ defineExpose({ focus: () => textarea.value?.focus() })
 </template>
 
 <style scoped>
-.ai-prompt-input__textarea:not(.ai-prompt-input__textarea--legacy) {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  min-height: var(--ai-chat-textarea-min-height, var(--_ai-chat-textarea-min-height));
-  resize: none;
-  overflow-y: auto;
-  padding: 6px 6px 4px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: var(--ai-chat-textarea-font-size, var(--_ai-chat-textarea-font-size));
-  line-height: 1.55;
-  color: inherit;
-  outline: none;
-}
-.ai-prompt-input__textarea::placeholder {
-  color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
+@layer ai-chat-components {
+  .ai-chat-prompt-input__textarea:not(.ai-chat-prompt-input__textarea--legacy) {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: var(--ai-chat-textarea-min-height, var(--_ai-chat-textarea-min-height));
+    resize: none;
+    overflow-y: auto;
+    padding: 6px 6px 4px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--ai-chat-textarea-font-size, var(--_ai-chat-textarea-font-size));
+    line-height: 1.55;
+    color: inherit;
+    outline: none;
+  }
+  .ai-chat-prompt-input__textarea::placeholder {
+    color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
+  }
 }
 </style>

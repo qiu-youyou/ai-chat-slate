@@ -75,6 +75,14 @@ setTheme('system')
 
 给该容器加上 `data-theme="light"` 或 `data-theme="dark"`，组件会按容器内的原始令牌计算语义和组件默认值。同时加上 `data-ai-chat-theme` 可让容器内的原生控件也使用同一套亮暗外观。整页的 `color-scheme` 由宿主应用设置。既有的 `--ai-chat-primary`、`--ai-chat-bg`、`--ai-chat-text-color` 等变量也可以继续用于直接覆盖样式。
 
+## 样式隔离与宿主覆盖
+
+组件类名使用 `ai-chat-` 前缀，样式限定在组件内。聊天容器及其子树有独立的 `box-sizing` 默认值。公式样式通过 `@ai-chat/markdown/math.css` 按需引入。
+
+组件样式按重置、令牌、组件、动画依次分层。一起使用 Vue 和 Markdown 包时，先引入 `@ai-chat/vue/style.css` 注册层顺序。宿主可在局部容器设置 `--ai-chat-*` 变量，也可用普通未分层 CSS 覆盖组件的具体属性。宿主自己的全局重置可放在较低优先级的层或限定到其页面容器。
+
+亮暗令牌使用原生 `light-dark()` 读取组件的颜色方案。宿主构建若再次压缩 CSS，需保留这个函数，例如在使用 Lightning CSS 的 Vite 构建中设置 `build.cssTarget: 'esnext'`。
+
 ## CSS 变量
 
 | 用途                         | 变量                                                                                                                                                                   |

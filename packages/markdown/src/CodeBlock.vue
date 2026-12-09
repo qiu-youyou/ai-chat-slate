@@ -90,12 +90,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="ai-code-block">
-    <div class="ai-code-block__header">
-      <span class="ai-code-block__lang"><slot name="icon" />{{ filename || language }}</span>
+  <div class="ai-chat-code-block">
+    <div class="ai-chat-code-block__header">
+      <span class="ai-chat-code-block__lang"><slot name="icon" />{{ filename || language }}</span>
       <button
         type="button"
-        class="ai-code-block__copy"
+        class="ai-chat-code-block__copy"
         aria-label="复制代码"
         title="复制代码"
         @click="copyCode"
@@ -114,151 +114,190 @@ onBeforeUnmount(() => {
         </svg>
       </button>
     </div>
-    <div class="ai-code-block__body" tabindex="0" role="region" :aria-label="filename || language">
-      <span class="ai-code-block__line-numbers" aria-hidden="true">{{ lineNumbers }}</span>
-      <div v-if="highlightResult" class="ai-code-block__highlight">
+    <div
+      class="ai-chat-code-block__body"
+      tabindex="0"
+      role="region"
+      :aria-label="filename || language"
+    >
+      <span class="ai-chat-code-block__line-numbers" aria-hidden="true">{{ lineNumbers }}</span>
+      <div v-if="highlightResult" class="ai-chat-code-block__highlight">
         <pre
-          :class="['shiki', theme]"
-          :style="{ color: highlightResult.fg, backgroundColor: highlightResult.bg }"
-        ><code><template v-for="(line, index) in highlightResult.tokens" :key="index"><span class="line"><span v-for="token in line" :key="token.offset" :style="tokenStyle(token)">{{ token.content }}</span></span>{{ index + 1 < highlightResult.tokens.length ? '\n' : '' }}</template></code></pre>
+          class="ai-chat-code-block__highlighted-code"
+          :data-ai-chat-code-theme="theme"
+          :style="{
+            '--_ai-chat-code-highlight-fg': highlightResult.fg,
+            '--_ai-chat-code-highlight-bg': highlightResult.bg,
+          }"
+        ><code><template v-for="(line, index) in highlightResult.tokens" :key="index"><span class="ai-chat-code-block__line"><span v-for="token in line" :key="token.offset" :style="tokenStyle(token)">{{ token.content }}</span></span>{{ index + 1 < highlightResult.tokens.length ? '\n' : '' }}</template></code></pre>
       </div>
-      <pre v-else class="ai-code-block__fallback"><code>{{ code }}</code></pre>
+      <pre v-else class="ai-chat-code-block__fallback"><code>{{ code }}</code></pre>
     </div>
-    <span v-if="copyFeedback" class="ai-code-block__status" role="status">{{ copyStatus }}</span>
+    <span v-if="copyFeedback" class="ai-chat-code-block__status" role="status">{{
+      copyStatus
+    }}</span>
   </div>
 </template>
 
 <style scoped>
-.ai-code-block {
-  container: ai-chat-code / inline-size;
-  min-width: 0;
-  margin: 8px 0;
-  border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
-  position: relative;
-  overflow: hidden;
-  background: var(--ai-chat-code-bg, var(--_ai-chat-code-bg, #0d1117));
-  border: 1px solid var(--ai-chat-code-border-color, var(--_ai-chat-code-border-color, #30363d));
-}
-
-.ai-code-block__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: var(--ai-chat-code-header-height, var(--_ai-chat-code-header-height, 44px));
-  gap: 8px;
-  padding: 0 8px 0 13px;
-  font-size: 12px;
-  color: var(--ai-chat-code-lang-color, var(--_ai-chat-code-lang-color, #8b949e));
-  background: var(--ai-chat-code-header-bg, var(--_ai-chat-code-header-bg, #161b22));
-  border-bottom: 1px solid
-    var(--ai-chat-code-border-color, var(--_ai-chat-code-border-color, #30363d));
-}
-
-.ai-code-block__lang {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.ai-code-block__copy {
-  display: grid;
-  place-items: center;
-  width: var(--ai-chat-code-copy-size, var(--_ai-chat-code-copy-size, 44px));
-  height: var(--ai-chat-code-copy-size, var(--_ai-chat-code-copy-size, 44px));
-  flex: none;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-.ai-code-block__copy:hover {
-  background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg, rgba(128, 128, 128, 0.15)));
-}
-.ai-code-block__copy:focus-visible {
-  outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary, #6366f1));
-  outline-offset: -2px;
-}
-.ai-code-block__status {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.ai-code-block__body:focus-visible {
-  outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary, #6366f1));
-  outline-offset: -2px;
-}
-
-.ai-code-block__body {
-  display: var(--_ai-chat-code-body-display, block);
-  grid-template-columns: auto minmax(max-content, 1fr);
-  overflow-x: auto;
-}
-
-.ai-code-block__highlight :deep(pre),
-.ai-code-block__fallback,
-.ai-code-block__line-numbers {
-  margin: 0;
-  padding: var(--ai-chat-code-padding, var(--_ai-chat-code-padding, 12px 14px));
-  white-space: pre;
-  font-size: var(--_ai-chat-responsive-code-font-size, 13px);
-  line-height: 1.6;
-  font-family: var(
-    --ai-chat-code-font-family,
-    var(
-      --_ai-chat-code-font-family,
-      ui-monospace,
-      SFMono-Regular,
-      'SF Mono',
-      Menlo,
-      Consolas,
-      monospace
-    )
-  );
-}
-
-.ai-code-block__body :deep(code) {
-  font: inherit;
-}
-
-.ai-code-block__fallback {
-  color: var(--ai-chat-code-text-color, var(--_ai-chat-code-text-color, #c9d1d9));
-}
-.ai-code-block__line-numbers {
-  display: var(--_ai-chat-code-line-numbers-display, none);
-  text-align: right;
-  user-select: none;
-  color: var(--ai-chat-code-lang-color, var(--_ai-chat-code-lang-color, #8b949e));
-}
-
-/* --ai-chat-breakpoint-sm */
-@container ai-chat-code (max-width: 480px) {
-  .ai-code-block__body {
-    --_ai-chat-responsive-code-font-size: 12px;
+@layer ai-chat-components {
+  .ai-chat-code-block {
+    container: ai-chat-code / inline-size;
+    min-width: 0;
+    margin: 8px 0;
+    border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
+    position: relative;
+    overflow: hidden;
+    background: var(--ai-chat-code-bg, var(--_ai-chat-code-bg, var(--_ai-chat-standalone-code-bg)));
+    border: 1px solid
+      var(
+        --ai-chat-code-border-color,
+        var(--_ai-chat-code-border-color, var(--_ai-chat-standalone-code-border))
+      );
   }
-}
-/* --ai-chat-breakpoint-md */
-@container ai-chat-code (min-width: 640px) {
-  .ai-code-block__body {
-    --_ai-chat-code-body-display: grid;
-    --_ai-chat-code-line-numbers-display: block;
+
+  .ai-chat-code-block__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--ai-chat-code-header-height, var(--_ai-chat-code-header-height, 44px));
+    gap: 8px;
+    padding: 0 8px 0 13px;
+    font-size: 12px;
+    color: var(
+      --ai-chat-code-lang-color,
+      var(--_ai-chat-code-lang-color, var(--_ai-chat-standalone-code-muted))
+    );
+    background: var(
+      --ai-chat-code-header-bg,
+      var(--_ai-chat-code-header-bg, var(--_ai-chat-standalone-code-header))
+    );
+    border-bottom: 1px solid
+      var(
+        --ai-chat-code-border-color,
+        var(--_ai-chat-code-border-color, var(--_ai-chat-standalone-code-border))
+      );
   }
-}
-@supports not (container-type: inline-size) {
-  @media (max-width: 480px) {
-    .ai-code-block__body {
+
+  .ai-chat-code-block__lang {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ai-chat-code-block__copy {
+    display: grid;
+    place-items: center;
+    width: var(--ai-chat-code-copy-size, var(--_ai-chat-code-copy-size, 44px));
+    height: var(--ai-chat-code-copy-size, var(--_ai-chat-code-copy-size, 44px));
+    flex: none;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .ai-chat-code-block__copy:hover {
+    background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg, var(--_ai-chat-standalone-hover)));
+  }
+  .ai-chat-code-block__copy:focus-visible {
+    outline: 2px solid
+      var(--ai-chat-primary, var(--_ai-chat-primary, var(--_ai-chat-standalone-accent)));
+    outline-offset: -2px;
+  }
+  .ai-chat-code-block__status {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ai-chat-code-block__body:focus-visible {
+    outline: 2px solid
+      var(--ai-chat-primary, var(--_ai-chat-primary, var(--_ai-chat-standalone-accent)));
+    outline-offset: -2px;
+  }
+
+  .ai-chat-code-block__body {
+    display: var(--_ai-chat-code-body-display, block);
+    grid-template-columns: auto minmax(max-content, 1fr);
+    overflow-x: auto;
+  }
+
+  .ai-chat-code-block__highlighted-code,
+  .ai-chat-code-block__fallback,
+  .ai-chat-code-block__line-numbers {
+    margin: 0;
+    padding: var(--ai-chat-code-padding, var(--_ai-chat-code-padding, 12px 14px));
+    white-space: pre;
+    font-size: var(--_ai-chat-responsive-code-font-size, 13px);
+    line-height: 1.6;
+    font-family: var(
+      --ai-chat-code-font-family,
+      var(
+        --_ai-chat-code-font-family,
+        ui-monospace,
+        SFMono-Regular,
+        'SF Mono',
+        Menlo,
+        Consolas,
+        monospace
+      )
+    );
+  }
+
+  .ai-chat-code-block__body :deep(code) {
+    font: inherit;
+  }
+
+  .ai-chat-code-block__highlighted-code {
+    color: var(--ai-chat-code-highlight-fg, var(--_ai-chat-code-highlight-fg));
+    background: var(--ai-chat-code-highlight-bg, var(--_ai-chat-code-highlight-bg));
+  }
+
+  .ai-chat-code-block__fallback {
+    color: var(
+      --ai-chat-code-text-color,
+      var(--_ai-chat-code-text-color, var(--_ai-chat-standalone-code-text))
+    );
+  }
+  .ai-chat-code-block__line-numbers {
+    display: var(--_ai-chat-code-line-numbers-display, none);
+    text-align: right;
+    user-select: none;
+    color: var(
+      --ai-chat-code-lang-color,
+      var(--_ai-chat-code-lang-color, var(--_ai-chat-standalone-code-muted))
+    );
+  }
+
+  /* --ai-chat-breakpoint-sm */
+  @container ai-chat-code (max-width: 480px) {
+    .ai-chat-code-block__body {
       --_ai-chat-responsive-code-font-size: 12px;
     }
   }
-  @media (min-width: 640px) {
-    .ai-code-block__body {
+  /* --ai-chat-breakpoint-md */
+  @container ai-chat-code (min-width: 640px) {
+    .ai-chat-code-block__body {
       --_ai-chat-code-body-display: grid;
       --_ai-chat-code-line-numbers-display: block;
+    }
+  }
+  @supports not (container-type: inline-size) {
+    @media (max-width: 480px) {
+      .ai-chat-code-block__body {
+        --_ai-chat-responsive-code-font-size: 12px;
+      }
+    }
+    @media (min-width: 640px) {
+      .ai-chat-code-block__body {
+        --_ai-chat-code-body-display: grid;
+        --_ai-chat-code-line-numbers-display: block;
+      }
     }
   }
 }

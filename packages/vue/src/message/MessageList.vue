@@ -24,8 +24,12 @@ watch(
       :unbounded="anchor ? undefined : true"
       :log="anchor ? undefined : false"
     >
-      <div class="ai-message-list" role="log" aria-label="对话消息" aria-live="polite">
-        <div v-for="(message, index) in messages" :key="message.id" class="ai-message-list__item">
+      <div class="ai-chat-message-list" role="log" aria-label="对话消息" aria-live="polite">
+        <div
+          v-for="(message, index) in messages"
+          :key="message.id"
+          class="ai-chat-message-list__item"
+        >
           <slot :message="message" :index="index">
             <MessageBubble :message="message" />
           </slot>
@@ -36,26 +40,28 @@ watch(
 </template>
 
 <style scoped>
-.ai-message-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ai-chat-gap, var(--_ai-chat-gap));
-  padding: var(--ai-chat-gap, var(--_ai-chat-gap));
-}
-
-.ai-message-list__item {
-  flex-shrink: 0;
-}
-/* --ai-chat-breakpoint-sm */
-@container ai-chat (max-width: 480px) {
-  .ai-message-list {
-    gap: min(8px, var(--ai-chat-gap, var(--_ai-chat-gap)));
+@layer ai-chat-components {
+  .ai-chat-message-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ai-chat-gap, var(--_ai-chat-gap));
+    padding: var(--ai-chat-gap, var(--_ai-chat-gap));
   }
-}
-@supports not (container-type: inline-size) {
-  @media (max-width: 480px) {
-    .ai-message-list {
+
+  .ai-chat-message-list__item {
+    flex-shrink: 0;
+  }
+  /* --ai-chat-breakpoint-sm */
+  @container ai-chat (max-width: 480px) {
+    .ai-chat-message-list {
       gap: min(8px, var(--ai-chat-gap, var(--_ai-chat-gap)));
+    }
+  }
+  @supports not (container-type: inline-size) {
+    @media (max-width: 480px) {
+      .ai-chat-message-list {
+        gap: min(8px, var(--ai-chat-gap, var(--_ai-chat-gap)));
+      }
     }
   }
 }

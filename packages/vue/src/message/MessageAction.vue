@@ -6,7 +6,7 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 <template>
   <button
     type="button"
-    class="ai-message-action"
+    class="ai-chat-message-action"
     :aria-label="label"
     :title="label"
     :disabled="disabled"
@@ -18,27 +18,29 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 </template>
 
 <style scoped>
-.ai-message-action {
-  display: inline-grid;
-  place-items: center;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 6px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
-  background: transparent;
-  cursor: pointer;
-}
-.ai-message-action:hover:not(:disabled) {
-  background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg));
-}
-.ai-message-action[aria-pressed='true'] {
-  color: var(--ai-chat-primary, var(--_ai-chat-primary));
-  background: var(--ai-chat-active-bg, var(--_ai-chat-active-bg));
-}
-.ai-message-action :deep(svg) {
-  width: 16px;
-  height: 16px;
+@layer ai-chat-components {
+  .ai-chat-message-action {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
+    background: transparent;
+    cursor: pointer;
+  }
+  .ai-chat-message-action:hover:not(:disabled) {
+    background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg));
+  }
+  .ai-chat-message-action[aria-pressed='true'] {
+    color: var(--ai-chat-primary, var(--_ai-chat-primary));
+    background: var(--ai-chat-active-bg, var(--_ai-chat-active-bg));
+  }
+  .ai-chat-message-action :deep(svg) {
+    width: 16px;
+    height: 16px;
+  }
 }
 </style>

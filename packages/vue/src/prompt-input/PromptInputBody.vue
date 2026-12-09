@@ -1,3 +1,3 @@
 <template>
-  <div class="ai-prompt-input__body"><slot /></div>
+  <div class="ai-chat-prompt-input__body"><slot /></div>
 </template>

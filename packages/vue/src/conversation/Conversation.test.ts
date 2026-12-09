@@ -41,7 +41,7 @@ describe('Conversation', () => {
       class {
         constructor(private readonly callback: () => void) {}
         observe(target: Element) {
-          if (target.classList.contains('ai-conversation__viewport')) resize = this.callback
+          if (target.classList.contains('ai-chat-conversation__viewport')) resize = this.callback
         }
         disconnect = disconnect
       },
@@ -68,8 +68,8 @@ describe('Conversation', () => {
           ],
         },
       })
-      const viewport = wrapper.get('.ai-conversation__viewport')
-      const content = wrapper.get('.ai-conversation__content')
+      const viewport = wrapper.get('.ai-chat-conversation__viewport')
+      const content = wrapper.get('.ai-chat-conversation__content')
       let height = 500
       Object.defineProperties(viewport.element, {
         clientHeight: { get: () => 200 },
@@ -84,7 +84,7 @@ describe('Conversation', () => {
       expect(viewport.element.scrollTop).toBe(0)
       expect(wrapper.get('[role="log"]').attributes('aria-label')).toBe('消息记录')
       expect(wrapper.text()).toContain('填写建议')
-      await wrapper.get('.ai-conversation__scroll').trigger('click')
+      await wrapper.get('.ai-chat-conversation__scroll').trigger('click')
       expect(viewport.element.scrollTop).toBe(500)
       height = 600
       resize()

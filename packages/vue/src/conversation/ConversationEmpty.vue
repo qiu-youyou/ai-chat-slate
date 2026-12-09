@@ -3,7 +3,7 @@ defineProps<{ icon?: string; title?: string; description?: string }>()
 </script>
 
 <template>
-  <div class="ai-conversation__empty">
+  <div class="ai-chat-conversation__empty">
     <slot name="icon"
       ><span v-if="icon" aria-hidden="true">{{ icon }}</span></slot
     >
@@ -15,15 +15,17 @@ defineProps<{ icon?: string; title?: string; description?: string }>()
 </template>
 
 <style scoped>
-.ai-conversation__empty {
-  display: grid;
-  align-content: center;
-  justify-items: start;
-}
-.ai-conversation__empty h1 {
-  margin: 12px 0 16px;
-}
-.ai-conversation__empty p {
-  color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
+@layer ai-chat-components {
+  .ai-chat-conversation__empty {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+  }
+  .ai-chat-conversation__empty h1 {
+    margin: 12px 0 16px;
+  }
+  .ai-chat-conversation__empty p {
+    color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
+  }
 }
 </style>

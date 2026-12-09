@@ -7,7 +7,7 @@ defineProps<{ attachments?: AttachmentData[]; layout?: 'inline' | 'grid' | 'list
 </script>
 
 <template>
-  <Attachments v-if="attachments?.length" class="ai-message-attachments" :layout="layout">
+  <Attachments v-if="attachments?.length" class="ai-chat-message-attachments" :layout="layout">
     <template v-for="(attachment, index) in attachments" :key="index">
       <slot :attachment="attachment" :index="index"><Attachment :data="attachment" /></slot>
     </template>
@@ -15,7 +15,9 @@ defineProps<{ attachments?: AttachmentData[]; layout?: 'inline' | 'grid' | 'list
 </template>
 
 <style scoped>
-.ai-message-attachments {
-  margin: 0 0 6px;
+@layer ai-chat-components {
+  .ai-chat-message-attachments {
+    margin: 0 0 6px;
+  }
 }
 </style>

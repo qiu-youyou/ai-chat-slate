@@ -34,33 +34,35 @@ watchPostEffect(() => {
 <template>
   <component
     :is="display ? 'div' : 'span'"
-    class="ai-math"
-    :class="{ 'ai-math--display': display }"
+    class="ai-chat-math"
+    :class="{ 'ai-chat-math--display': display }"
     :data-math-source="source"
   >
     <span v-if="markup" ref="preview" />
-    <span v-else class="ai-math__source">{{ source }}</span>
+    <span v-else class="ai-chat-math__source">{{ source }}</span>
   </component>
 </template>
 
 <style scoped>
-.ai-math {
-  display: inline-block;
-  max-width: 100%;
-  overflow-x: auto;
-  vertical-align: middle;
-}
+@layer ai-chat-components {
+  .ai-chat-math {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    vertical-align: middle;
+  }
 
-.ai-math--display {
-  display: block;
-}
+  .ai-chat-math--display {
+    display: block;
+  }
 
-.ai-math--display :deep(.katex-display) {
-  min-width: max-content;
-}
+  .ai-chat-math--display :deep(.katex-display) {
+    min-width: max-content;
+  }
 
-.ai-math__source {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  .ai-chat-math__source {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
 </style>

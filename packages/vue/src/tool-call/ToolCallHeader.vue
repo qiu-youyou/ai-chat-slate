@@ -11,13 +11,13 @@ const title = computed(() => {
 </script>
 
 <template>
-  <summary class="ai-tool-call__header">
+  <summary class="ai-chat-tool-call__header">
     <slot name="icon" />
     <slot
       >{{ title }}<template v-if="count !== undefined"> · {{ count }}</template></slot
     >
     <svg
-      class="ai-tool-call__chevron"
+      class="ai-chat-tool-call__chevron"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -29,31 +29,33 @@ const title = computed(() => {
 </template>
 
 <style scoped>
-.ai-tool-call__header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--ai-chat-tool-header-height, var(--_ai-chat-tool-header-height));
-  padding: 0 11px;
-  border-radius: 9px;
-  cursor: pointer;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-  list-style: none;
-}
-.ai-tool-call__header::-webkit-details-marker {
-  display: none;
-}
-.ai-tool-call__header:hover {
-  background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg));
-}
-.ai-tool-call__chevron {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  margin-left: auto;
-}
-details[open] > .ai-tool-call__header .ai-tool-call__chevron {
-  transform: rotate(180deg);
+@layer ai-chat-components {
+  .ai-chat-tool-call__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--ai-chat-tool-header-height, var(--_ai-chat-tool-header-height));
+    padding: 0 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    list-style: none;
+  }
+  .ai-chat-tool-call__header::-webkit-details-marker {
+    display: none;
+  }
+  .ai-chat-tool-call__header:hover {
+    background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg));
+  }
+  .ai-chat-tool-call__chevron {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    margin-left: auto;
+  }
+  details[open] > .ai-chat-tool-call__header .ai-chat-tool-call__chevron {
+    transform: rotate(180deg);
+  }
 }
 </style>

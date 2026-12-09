@@ -6,32 +6,36 @@ import * as highlighter from './highlighter'
 describe('CodeBlock', () => {
   it('渲染代码内容与语言标签', () => {
     const wrapper = mount(CodeBlock, { props: { code: 'const a = 1', language: 'js' } })
-    expect(wrapper.find('.ai-code-block__lang').text()).toBe('js')
-    expect(wrapper.find('.ai-code-block__fallback').text()).toContain('const a = 1')
+    expect(wrapper.find('.ai-chat-code-block__lang').text()).toBe('js')
+    expect(wrapper.find('.ai-chat-code-block__fallback').text()).toContain('const a = 1')
   })
 
   it('挂载后异步完成语法高亮', async () => {
     const wrapper = mount(CodeBlock, { props: { code: 'const a = 1', language: 'js' } })
     await vi.waitFor(() => {
-      expect(wrapper.find('.ai-code-block__highlight .shiki').exists()).toBe(true)
+      expect(
+        wrapper
+          .find('.ai-chat-code-block__highlight .ai-chat-code-block__highlighted-code')
+          .exists(),
+      ).toBe(true)
     })
     expect(wrapper.text()).toContain('const a = 1')
   })
 
   it('未预置的语言回退为纯文本且不报错', async () => {
     const wrapper = mount(CodeBlock, { props: { code: 'xxxx', language: 'no-such-lang' } })
-    expect(wrapper.get('.ai-code-block__fallback').text()).toBe('xxxx')
-    expect(wrapper.find('.shiki').exists()).toBe(false)
+    expect(wrapper.get('.ai-chat-code-block__fallback').text()).toBe('xxxx')
+    expect(wrapper.find('.ai-chat-code-block__highlighted-code').exists()).toBe(false)
   })
 
   it('code 变化后重新高亮', async () => {
     const wrapper = mount(CodeBlock, { props: { code: 'const a = 1', language: 'js' } })
     await vi.waitFor(() => {
-      expect(wrapper.find('.shiki').exists()).toBe(true)
+      expect(wrapper.find('.ai-chat-code-block__highlighted-code').exists()).toBe(true)
     })
     await wrapper.setProps({ code: 'const b = 2' })
     await vi.waitFor(() => {
-      expect(wrapper.find('.ai-code-block__highlight').text()).toContain('const b = 2')
+      expect(wrapper.find('.ai-chat-code-block__highlight').text()).toContain('const b = 2')
     })
   })
 
@@ -39,7 +43,7 @@ describe('CodeBlock', () => {
     const wrapper = mount(CodeBlock, {
       props: { code: '<script>alert(1)</script>', language: 'text' },
     })
-    expect(wrapper.find('.ai-code-block__fallback').html()).toContain('&lt;script&gt;')
+    expect(wrapper.find('.ai-chat-code-block__fallback').html()).toContain('&lt;script&gt;')
   })
 })
 
@@ -52,14 +56,22 @@ it('文件标题独立于语言，复制源代码并只反馈一次', async () =
     const wrapper = mount(CodeBlock, {
       props: { code: source, language: 'js', filename: 'main.js', theme: 'github-light' },
     })
-    expect(wrapper.get('.ai-code-block__lang').text()).toBe('main.js')
-    await vi.waitFor(() => expect(wrapper.find('.shiki.github-light').exists()).toBe(true))
+    expect(wrapper.get('.ai-chat-code-block__lang').text()).toBe('main.js')
+    await vi.waitFor(() =>
+      expect(
+        wrapper
+          .find('.ai-chat-code-block__highlighted-code[data-ai-chat-code-theme="github-light"]')
+          .exists(),
+      ).toBe(true),
+    )
     await wrapper.get('button[aria-label="复制代码"]').trigger('click')
     expect(writeText).toHaveBeenCalledExactlyOnceWith(source)
     expect(wrapper.emitted('copy')).toEqual([[true]])
     expect(wrapper.get('[role="status"]').text()).toBe('已复制代码')
     await wrapper.setProps({ theme: 'invalid-theme', copyFeedback: false })
-    await vi.waitFor(() => expect(wrapper.find('.ai-code-block__fallback').exists()).toBe(true))
+    await vi.waitFor(() =>
+      expect(wrapper.find('.ai-chat-code-block__fallback').exists()).toBe(true),
+    )
     expect(wrapper.find('[role="status"]').exists()).toBe(false)
   } finally {
     if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor)
@@ -127,7 +139,13 @@ it('弃用改源码、语言、主题或卸载前的异步高亮结果', async (
   try {
     await wrapper.setProps({ code: '当前源码', language: 'ts', theme: 'github-light' })
     resolveCurrent(fake)
-    await vi.waitFor(() => expect(wrapper.get('.shiki.github-light').text()).toBe('当前源码'))
+    await vi.waitFor(() =>
+      expect(
+        wrapper
+          .get('.ai-chat-code-block__highlighted-code[data-ai-chat-code-theme="github-light"]')
+          .text(),
+      ).toBe('当前源码'),
+    )
     resolveOld(fake)
     await Promise.resolve()
     expect(codeToTokens).toHaveBeenCalledExactlyOnceWith('当前源码', {

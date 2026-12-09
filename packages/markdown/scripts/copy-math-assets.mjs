@@ -6,7 +6,9 @@ const require = createRequire(import.meta.url)
 const stylesheet = pathToFileURL(require.resolve('katex/dist/katex.min.css'))
 const output = new URL('../dist/', import.meta.url)
 
-const css = await readFile(stylesheet, 'utf8')
+const css = (await readFile(stylesheet, 'utf8')).replace(/\bfont(?:-family)?:[^;{}]+/g, (value) =>
+  value.replace(/\bKaTeX_/g, 'AIChat-KaTeX_'),
+)
 const fonts = []
 // Keep the vendor font URLs and scope the rendered selectors to our math output.
 const formulaCss = css
@@ -15,7 +17,8 @@ const formulaCss = css
     return ''
   })
   .replace(/(^|\})\s*body\s*\{[^{}]*\}/g, '$1')
-const scopedCss = `${fonts.join('\n')}\n:where(.ai-math) {\n${formulaCss.trim()}\n}\n`
+  .replace(/-ms-high-contrast-adjust\s*:\s*none\s*!important\s*;/g, '')
+const scopedCss = `@layer ai-chat-components {\n${fonts.join('\n')}\n:where(.ai-chat-math) {\n${formulaCss.trim()}\n}\n}\n`
 
 await mkdir(output, { recursive: true })
 await Promise.all([

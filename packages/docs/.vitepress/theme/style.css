@@ -176,16 +176,16 @@
   color: var(--ai-chat-text-color, #1f2328);
 }
 
-.demo-container .ai-input-area__textarea {
+.demo-container .ai-chat-input-area__textarea {
   min-width: 0;
 }
 
-.demo-container .ai-input-area__send,
-.demo-container .ai-input-area__stop {
+.demo-container .ai-chat-input-area__send,
+.demo-container .ai-chat-input-area__stop {
   min-height: 44px;
 }
 
-.demo-container .ai-markdown-html a {
+.demo-container .ai-chat-markdown-html a {
   color: var(--vp-c-brand-1, #1d4ed8);
   text-decoration: underline;
 }
@@ -203,7 +203,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .demo-container .ai-stream-text__cursor {
+  .demo-container .ai-chat-stream-text__cursor {
     animation: none;
   }
 }

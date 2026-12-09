@@ -1,0 +1,14 @@
+@layer ai-chat-tokens {
+  :where(.ai-chat-markdown, .ai-chat-code-block, .ai-chat-mermaid-preview) {
+    --_ai-chat-standalone-code-bg: #0d1117;
+    --_ai-chat-standalone-code-border: #30363d;
+    --_ai-chat-standalone-code-muted: #8b949e;
+    --_ai-chat-standalone-code-header: #161b22;
+    --_ai-chat-standalone-code-text: #c9d1d9;
+    --_ai-chat-standalone-accent: #6366f1;
+    --_ai-chat-standalone-hover: rgba(128, 128, 128, 0.15);
+    --_ai-chat-standalone-border: #e5e7eb;
+    --_ai-chat-standalone-muted: #6b7280;
+    --_ai-chat-standalone-surface: #f9fafb;
+  }
+}

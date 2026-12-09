@@ -27,14 +27,14 @@ describe('消息和附件', () => {
           h(MessageActions, null, () => h(MessageAction, { label: '赞', pressed: true })),
       },
     })
-    expect(wrapper.get('.ai-message--user').element.tagName).toBe('ARTICLE')
-    expect(wrapper.get('.ai-message-content--user').text()).toBe('消息正文')
+    expect(wrapper.get('.ai-chat-message--user').element.tagName).toBe('ARTICLE')
+    expect(wrapper.get('.ai-chat-message-content--user').text()).toBe('消息正文')
     const action = wrapper.getComponent(MessageAction)
     expect(action.attributes()).toMatchObject({ 'aria-label': '赞', 'aria-pressed': 'true' })
     await action.trigger('click')
     expect(action.emitted('click')).toHaveLength(1)
     await wrapper.setProps({ from: 'system' })
-    expect(wrapper.find('.ai-message-content--system').exists()).toBe(true)
+    expect(wrapper.find('.ai-chat-message-content--system').exists()).toBe(true)
   })
 
   it('已发图片可预览，列表显示文件信息', async () => {
@@ -69,7 +69,7 @@ describe('ToolCall', () => {
     expect(panel.element.open).toBe(false)
     expect(wrapper.get('summary').text()).toBe('查找')
     expect(wrapper.get('pre').text()).toBe('{"id":')
-    expect(wrapper.find('.ai-tool-call__output').exists()).toBe(false)
+    expect(wrapper.find('.ai-chat-tool-call__output').exists()).toBe(false)
     panel.element.open = true
     await panel.trigger('toggle')
     await wrapper.setProps({
@@ -82,6 +82,6 @@ describe('ToolCall', () => {
     expect(wrapper.text()).toContain('执行失败')
     await wrapper.setProps({ toolCall: { content: '旧记录' } })
     expect(wrapper.get('summary').text()).toBe('旧记录')
-    expect(wrapper.find('.ai-tool-call__output').exists()).toBe(false)
+    expect(wrapper.find('.ai-chat-tool-call__output').exists()).toBe(false)
   })
 })

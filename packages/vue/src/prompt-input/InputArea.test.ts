@@ -44,7 +44,7 @@ describe('InputArea', () => {
     const wrapper = mountArea()
     expect(wrapper.element.tagName).toBe('DIV')
     await wrapper.find('textarea').setValue('hello')
-    const send = wrapper.get('.ai-input-area__send')
+    const send = wrapper.get('.ai-chat-input-area__send')
     expect(send.attributes('type')).toBe('button')
     await send.trigger('click')
     expect(wrapper.emitted('send')).toEqual([['hello']])
@@ -52,13 +52,13 @@ describe('InputArea', () => {
 
   it('disabled 时不能发送，停止按钮触发 abort', async () => {
     const wrapper = mountArea({ disabled: true })
-    expect(wrapper.find('.ai-input-area__stop').exists()).toBe(true)
-    expect(wrapper.find('.ai-input-area__send').exists()).toBe(false)
+    expect(wrapper.find('.ai-chat-input-area__stop').exists()).toBe(true)
+    expect(wrapper.find('.ai-chat-input-area__send').exists()).toBe(false)
 
     await typeAndSubmit(wrapper, 'hello')
     expect(wrapper.emitted('send')).toBeUndefined()
 
-    await wrapper.find('.ai-input-area__stop').trigger('click')
+    await wrapper.find('.ai-chat-input-area__stop').trigger('click')
     expect(wrapper.emitted('abort')).toHaveLength(1)
   })
 
@@ -67,6 +67,6 @@ describe('InputArea', () => {
       props: {},
       slots: { prepend: () => '📎' },
     })
-    expect(wrapper.find('.ai-input-area__prepend').text()).toContain('📎')
+    expect(wrapper.find('.ai-chat-input-area__prepend').text()).toContain('📎')
   })
 })

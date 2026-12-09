@@ -138,11 +138,11 @@ onUnmounted(abort)
   min-height: 0;
 }
 
-.playground :deep(.ai-bubble__content) {
+.playground :deep(.ai-chat-bubble__content) {
   font-size: 14px;
 }
 
-.playground :deep(.ai-markdown-html p) {
+.playground :deep(.ai-chat-markdown-html p) {
   margin: 0;
 }
 

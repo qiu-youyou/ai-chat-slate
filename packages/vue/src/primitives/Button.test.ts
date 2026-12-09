@@ -8,7 +8,7 @@ describe('Button', () => {
     const button = wrapper.get('button')
 
     expect(button.text()).toBe('发送')
-    expect(button.classes()).toContain('ai-button--primary')
+    expect(button.classes()).toContain('ai-chat-button--primary')
     expect(button.element.type).toBe('button')
     expect(button.element.disabled).toBe(false)
   })
@@ -20,7 +20,7 @@ describe('Button', () => {
     })
     const button = wrapper.get('button')
 
-    expect(button.classes()).toContain('ai-button--secondary')
+    expect(button.classes()).toContain('ai-chat-button--secondary')
     expect(button.element.type).toBe('submit')
     expect(button.attributes('aria-label')).toBe('保存表单')
   })

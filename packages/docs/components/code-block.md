@@ -74,4 +74,4 @@ const code = 'const greeting: string = "你好，AI Chatslate"'
 | `--ai-chat-code-font-family`  | 等宽字体             |
 | `--ai-chat-code-text-color`   | 纯文本回退文字       |
 
-Shiki 生成的代码区域使用所选主题的配色。
+高亮区默认使用所选 Shiki 主题的配色。可用 `--ai-chat-code-highlight-fg` 和 `--ai-chat-code-highlight-bg` 覆盖高亮区的默认文字色和背景色。语法色随 Shiki 主题切换。

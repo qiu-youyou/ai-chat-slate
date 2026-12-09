@@ -1,19 +1,21 @@
-.slate-palette {
-  color-scheme: light;
-  --paper: #ffffff;
-  --ink: #222239;
-  --muted: #626178;
-  --accent: #5144a7;
-  --tint: #eeebfb;
-  --code: #f8f7fc;
-}
+@layer ai-chat-tokens {
+  .ai-chat-preview {
+    color-scheme: light;
+    --ai-chat-preview-bg: #ffffff;
+    --ai-chat-preview-text: #222239;
+    --ai-chat-preview-muted: #626178;
+    --ai-chat-preview-accent: #5144a7;
+    --ai-chat-preview-node: #eeebfb;
+    --ai-chat-preview-surface: #f8f7fc;
+  }
 
-.slate-palette[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: #1e1d29;
-  --ink: #efedf6;
-  --muted: #b6b2c7;
-  --accent: #b8a9ff;
-  --tint: #332a4c;
-  --code: #242233;
+  .ai-chat-preview[data-theme='dark'] {
+    color-scheme: dark;
+    --ai-chat-preview-bg: #1e1d29;
+    --ai-chat-preview-text: #efedf6;
+    --ai-chat-preview-muted: #b6b2c7;
+    --ai-chat-preview-accent: #b8a9ff;
+    --ai-chat-preview-node: #332a4c;
+    --ai-chat-preview-surface: #242233;
+  }
 }

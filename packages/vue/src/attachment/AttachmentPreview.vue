@@ -9,10 +9,10 @@ const thumbnail = computed(() => layout?.value === 'grid' && data.value.type ===
 
 <template>
   <slot :data="data">
-    <img v-if="thumbnail" class="ai-attachment__image" :src="data.url" :alt="data.name" />
+    <img v-if="thumbnail" class="ai-chat-attachment__image" :src="data.url" :alt="data.name" />
     <svg
       v-else
-      class="ai-attachment__icon"
+      class="ai-chat-attachment__icon"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -25,15 +25,17 @@ const thumbnail = computed(() => layout?.value === 'grid' && data.value.type ===
 </template>
 
 <style scoped>
-.ai-attachment__image {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 4px;
-}
-.ai-attachment__icon {
-  width: 18px;
-  height: 18px;
-  flex: none;
+@layer ai-chat-components {
+  .ai-chat-attachment__image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  .ai-chat-attachment__icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
 }
 </style>

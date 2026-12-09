@@ -62,6 +62,8 @@ function pack(name) {
 
 try {
   for (const name of packages) pack(name)
+  const vueCss = readFileSync(join(modules, '@ai-chat', 'vue', 'dist', 'vue.css'), 'utf8')
+  assert(vueCss.includes('light-dark('), 'Expected native light-dark() in published theme CSS')
 
   writeFileSync(
     join(fixture, 'runtime.mjs'),
@@ -185,9 +187,25 @@ createApp({
     .filter((asset) => asset.fileName.endsWith('.css'))
     .map((asset) => asset.source)
     .join('\n')
-  for (const selector of ['.ai-button', '--_ai-chat-primary', '.ai-markdown', '.katex']) {
+  for (const selector of [
+    '.ai-chat-button',
+    '--_ai-chat-primary',
+    '.ai-chat-markdown',
+    '.ai-chat-math',
+    '.katex',
+    'AIChat-KaTeX_Main',
+  ]) {
     assert(css.includes(selector), 'Expected production CSS for ' + selector)
   }
+  const layers = [...css.matchAll(/@layer\s+([^;{]+)[;{]/g)]
+    .flatMap(([, names]) => names.split(',').map((name) => name.trim()))
+    .filter((name) => name.startsWith('ai-chat-'))
+  assert.deepEqual(
+    [...new Set(layers)],
+    ['ai-chat-base', 'ai-chat-tokens', 'ai-chat-components', 'ai-chat-animations'],
+    'Expected the documented cascade layer order',
+  )
+  assert.doesNotMatch(css, /!\s*important\b/i, 'Published styles must yield to the host')
   assert(
     assets.some((asset) => asset.fileName.includes('mermaid-preview')),
     'Expected the preview HTML',

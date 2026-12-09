@@ -42,14 +42,14 @@ async function render(
   try {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     const styles = getComputedStyle(document.documentElement)
-    const background = styles.getPropertyValue('--paper').trim()
-    const text = styles.getPropertyValue('--ink').trim()
+    const background = styles.getPropertyValue('--ai-chat-preview-bg').trim()
+    const text = styles.getPropertyValue('--ai-chat-preview-text').trim()
     const node = accentOverride
       ? tintAccent(accentOverride, background, dark ? 0.24 : 0.12)
-      : styles.getPropertyValue('--tint').trim()
-    const accent = accentOverride ?? styles.getPropertyValue('--accent').trim()
-    const muted = styles.getPropertyValue('--muted').trim()
-    const surface = styles.getPropertyValue('--code').trim()
+      : styles.getPropertyValue('--ai-chat-preview-node').trim()
+    const accent = accentOverride ?? styles.getPropertyValue('--ai-chat-preview-accent').trim()
+    const muted = styles.getPropertyValue('--ai-chat-preview-muted').trim()
+    const surface = styles.getPropertyValue('--ai-chat-preview-surface').trim()
 
     mermaid.initialize({
       theme: 'base',

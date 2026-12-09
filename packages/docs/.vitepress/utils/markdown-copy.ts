@@ -1,4 +1,4 @@
-const replyBlocks = '.sample-intro, .ai-markdown-html, .ai-code-block__body pre'
+const replyBlocks = '.sample-intro, .ai-chat-markdown-html, .ai-chat-code-block__body pre'
 const mathSource = '[data-math-source]'
 
 export function readRenderedReply(body: HTMLElement): string {

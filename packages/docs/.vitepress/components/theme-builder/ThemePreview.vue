@@ -168,7 +168,7 @@ async function send(text: string) {
 </template>
 
 <style scoped>
-.theme-preview.ai-conversation {
+.theme-preview.ai-chat-conversation {
   display: grid;
   grid-template-columns: 144px minmax(0, 1fr);
   height: 100%;
@@ -290,7 +290,7 @@ async function send(text: string) {
   min-width: 0;
   min-height: 0;
 }
-.theme-preview__thread :deep(.ai-conversation__log) {
+.theme-preview__thread :deep(.ai-chat-conversation__log) {
   gap: var(--ai-chat-gap, var(--_ai-chat-gap));
   padding-block: 20px 26px;
 }
@@ -299,14 +299,14 @@ async function send(text: string) {
   margin: 0 auto;
   padding-block: 10px 14px;
 }
-.theme-preview.ai-conversation:is([data-ai-chat-size='compact'], [data-ai-chat-size='sm']) {
+.theme-preview.ai-chat-conversation:is([data-ai-chat-size='compact'], [data-ai-chat-size='sm']) {
   grid-template-columns: minmax(0, 1fr);
 }
 .theme-preview:is([data-ai-chat-size='compact'], [data-ai-chat-size='sm']) .theme-preview__rail {
   display: none;
 }
 @media (max-width: 650px) {
-  .theme-preview.ai-conversation:not([data-ai-chat-size]) {
+  .theme-preview.ai-chat-conversation:not([data-ai-chat-size]) {
     grid-template-columns: minmax(0, 1fr);
   }
   .theme-preview:not([data-ai-chat-size]) .theme-preview__rail {

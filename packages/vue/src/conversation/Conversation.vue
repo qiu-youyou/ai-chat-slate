@@ -69,14 +69,14 @@ defineExpose({ scrollToTop, scrollToBottom })
 <template>
   <div
     ref="container"
-    class="ai-conversation"
+    class="ai-chat-conversation"
     :data-ai-chat-size="size"
     :data-theme="mode"
     :data-ai-chat-theme="theme || customTheme ? '' : undefined"
     :style="themeStyle"
   >
     <slot />
-    <span ref="breakpointProbe" class="ai-conversation__breakpoints" aria-hidden="true">
+    <span ref="breakpointProbe" class="ai-chat-conversation__breakpoints" aria-hidden="true">
       <span
         v-for="{ name, width } in themeBreakpoints"
         :key="name"
@@ -87,48 +87,50 @@ defineExpose({ scrollToTop, scrollToBottom })
 </template>
 
 <style scoped>
-.ai-conversation {
-  container: ai-chat / inline-size;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  --_ai-chat-responsive-inset: var(--_ai-chat-conversation-inset);
-  transition:
-    color var(--ai-chat-duration-normal, 0.2s) var(--ai-chat-easing, ease),
-    background-color var(--ai-chat-duration-normal, 0.2s) var(--ai-chat-easing, ease);
-}
-.ai-conversation[data-ai-chat-size='compact'] {
-  --_ai-chat-responsive-inset: 16px;
-}
-.ai-conversation[data-ai-chat-size='sm'] {
-  --_ai-chat-responsive-inset: 24px;
-}
-.ai-conversation[data-ai-chat-size='md'] {
-  --_ai-chat-responsive-inset: 36px;
-}
-.ai-conversation[data-ai-chat-size='xl'] {
-  --_ai-chat-responsive-inset: 64px;
-}
+@layer ai-chat-components {
+  .ai-chat-conversation {
+    container: ai-chat / inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    --_ai-chat-responsive-inset: var(--_ai-chat-conversation-inset);
+    transition:
+      color var(--ai-chat-duration-normal, 0.2s) var(--ai-chat-easing, ease),
+      background-color var(--ai-chat-duration-normal, 0.2s) var(--ai-chat-easing, ease);
+  }
+  .ai-chat-conversation[data-ai-chat-size='compact'] {
+    --_ai-chat-responsive-inset: 16px;
+  }
+  .ai-chat-conversation[data-ai-chat-size='sm'] {
+    --_ai-chat-responsive-inset: 24px;
+  }
+  .ai-chat-conversation[data-ai-chat-size='md'] {
+    --_ai-chat-responsive-inset: 36px;
+  }
+  .ai-chat-conversation[data-ai-chat-size='xl'] {
+    --_ai-chat-responsive-inset: 64px;
+  }
 
-.ai-conversation__breakpoints {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-}
-.ai-conversation__breakpoints span {
-  display: block;
-  height: 1px;
-}
+  .ai-chat-conversation__breakpoints {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .ai-chat-conversation__breakpoints span {
+    display: block;
+    height: 1px;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .ai-conversation {
-    transition: none;
+  @media (prefers-reduced-motion: reduce) {
+    .ai-chat-conversation {
+      transition: none;
+    }
   }
 }
 </style>

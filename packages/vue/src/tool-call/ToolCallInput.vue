@@ -16,7 +16,7 @@ const input = computed(() => {
 </script>
 
 <template>
-  <div v-if="input" class="ai-tool-call__input">
+  <div v-if="input" class="ai-chat-tool-call__input">
     <slot :input="input"
       ><strong>参数</strong>
       <pre tabindex="0">{{ input }}</pre>
@@ -25,8 +25,10 @@ const input = computed(() => {
 </template>
 
 <style scoped>
-.ai-tool-call__input pre {
-  margin: 4px 0;
-  overflow: auto;
+@layer ai-chat-components {
+  .ai-chat-tool-call__input pre {
+    margin: 4px 0;
+    overflow: auto;
+  }
 }
 </style>

@@ -16,8 +16,8 @@
   width: min(calc(100% - var(--editor-inset)), var(--measure));
   margin: 0 auto;
 }
-.composer-align :deep(.ai-prompt-input__body),
-.composer-align :deep(.ai-prompt-input__footer) {
+.composer-align :deep(.ai-chat-prompt-input__body),
+.composer-align :deep(.ai-chat-prompt-input__footer) {
   grid-column: 1 / -1;
 }
 .attach {
@@ -35,14 +35,14 @@
   .composer__hint .keyboard-hint {
     display: none;
   }
-  .composer-align :deep(.ai-prompt-input__layout) {
+  .composer-align :deep(.ai-chat-prompt-input__layout) {
     padding: 7px;
   }
-  .composer-align :deep(.ai-prompt-input__tools),
-  .composer-align :deep(.ai-prompt-input__footer) {
+  .composer-align :deep(.ai-chat-prompt-input__tools),
+  .composer-align :deep(.ai-chat-prompt-input__footer) {
     gap: 3px;
   }
-  .composer-align :deep(.ai-prompt-input__button) {
+  .composer-align :deep(.ai-chat-prompt-input__button) {
     gap: 4px;
     padding-inline: 5px;
     font-size: 12px;

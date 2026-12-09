@@ -14,7 +14,7 @@ const output = computed(() => {
 </script>
 
 <template>
-  <div v-if="output" class="ai-tool-call__output">
+  <div v-if="output" class="ai-chat-tool-call__output">
     <slot :output="output">
       <strong>{{ output.label }}</strong><span v-if="output.duration !== undefined">
         · {{ output.duration }} ms</span
@@ -25,8 +25,10 @@ const output = computed(() => {
 </template>
 
 <style scoped>
-.ai-tool-call__output pre {
-  margin: 4px 0;
-  overflow: auto;
+@layer ai-chat-components {
+  .ai-chat-tool-call__output pre {
+    margin: 4px 0;
+    overflow: auto;
+  }
 }
 </style>

@@ -22,78 +22,82 @@ defineExpose({ focus })
 <template>
   <div
     ref="viewport"
-    class="ai-conversation__viewport"
+    class="ai-chat-conversation__viewport"
     :tabindex="log ? 0 : undefined"
     :role="log ? 'region' : undefined"
     :aria-label="log ? label : undefined"
   >
     <div
       :ref="setContent"
-      class="ai-conversation__content"
-      :class="{ 'ai-conversation__content--unbounded': unbounded }"
+      class="ai-chat-conversation__content"
+      :class="{ 'ai-chat-conversation__content--unbounded': unbounded }"
     >
       <slot name="header" />
-      <div v-if="log" class="ai-conversation__log" role="log" :aria-label="label"><slot /></div>
+      <div v-if="log" class="ai-chat-conversation__log" role="log" :aria-label="label">
+        <slot />
+      </div>
       <slot v-else />
     </div>
   </div>
 </template>
 
 <style scoped>
-.ai-conversation__viewport {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior-y: contain;
-  scrollbar-gutter: var(--ai-chat-conversation-gutter, var(--_ai-chat-conversation-gutter));
-  scrollbar-width: thin;
-}
-.ai-conversation__viewport:focus-visible {
-  outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary));
-  outline-offset: -2px;
-}
-.ai-conversation__content {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  width: min(
-    calc(
-      100% -
-        var(
-          --ai-chat-conversation-inset,
-          var(--_ai-chat-responsive-inset, var(--_ai-chat-conversation-inset))
-        )
-    ),
-    var(
-      --ai-chat-content-width,
-      var(--_ai-chat-responsive-content-width, var(--_ai-chat-content-width))
-    )
-  );
-  margin: 0 auto;
-}
-.ai-conversation__content--unbounded {
-  width: 100%;
-}
-.ai-conversation__log {
-  display: grid;
-  flex: 1;
-  align-content: start;
-  min-width: 0;
-}
-.ai-conversation__log:has(> .ai-conversation__empty) {
-  align-content: stretch;
-}
-/* --ai-chat-breakpoint-xl */
-@container ai-chat (min-width: 1280px) {
-  .ai-conversation__content {
-    --_ai-chat-responsive-content-width: 1024px;
+@layer ai-chat-components {
+  .ai-chat-conversation__viewport {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: var(--ai-chat-conversation-gutter, var(--_ai-chat-conversation-gutter));
+    scrollbar-width: thin;
   }
-}
-@supports not (container-type: inline-size) {
-  @media (min-width: 1280px) {
-    .ai-conversation__content {
+  .ai-chat-conversation__viewport:focus-visible {
+    outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary));
+    outline-offset: -2px;
+  }
+  .ai-chat-conversation__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    width: min(
+      calc(
+        100% -
+          var(
+            --ai-chat-conversation-inset,
+            var(--_ai-chat-responsive-inset, var(--_ai-chat-conversation-inset))
+          )
+      ),
+      var(
+        --ai-chat-content-width,
+        var(--_ai-chat-responsive-content-width, var(--_ai-chat-content-width))
+      )
+    );
+    margin: 0 auto;
+  }
+  .ai-chat-conversation__content--unbounded {
+    width: 100%;
+  }
+  .ai-chat-conversation__log {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    min-width: 0;
+  }
+  .ai-chat-conversation__log:has(> .ai-chat-conversation__empty) {
+    align-content: stretch;
+  }
+  /* --ai-chat-breakpoint-xl */
+  @container ai-chat (min-width: 1280px) {
+    .ai-chat-conversation__content {
       --_ai-chat-responsive-content-width: 1024px;
+    }
+  }
+  @supports not (container-type: inline-size) {
+    @media (min-width: 1280px) {
+      .ai-chat-conversation__content {
+        --_ai-chat-responsive-content-width: 1024px;
+      }
     }
   }
 }

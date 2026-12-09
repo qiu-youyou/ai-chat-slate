@@ -12,28 +12,30 @@ const layout = inject(attachmentLayoutKey, ref('inline'))
 </script>
 
 <template>
-  <div class="ai-attachment" :class="'ai-attachment--' + layout">
+  <div class="ai-chat-attachment" :class="'ai-chat-attachment--' + layout">
     <slot :data="data"><AttachmentPreview /><AttachmentInfo /></slot>
   </div>
 </template>
 
 <style scoped>
-.ai-attachment {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 3px 8px;
-  border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color));
-  border-radius: 8px;
-  color: var(--ai-chat-attachment-color, var(--_ai-chat-attachment-color));
-  background: var(--ai-chat-attachment-bg, var(--_ai-chat-attachment-bg));
-  font-size: 12px;
-}
-.ai-attachment--grid {
-  flex-direction: column;
-  align-items: stretch;
+@layer ai-chat-components {
+  .ai-chat-attachment {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 3px 8px;
+    border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color));
+    border-radius: 8px;
+    color: var(--ai-chat-attachment-color, var(--_ai-chat-attachment-color));
+    background: var(--ai-chat-attachment-bg, var(--_ai-chat-attachment-bg));
+    font-size: 12px;
+  }
+  .ai-chat-attachment--grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 </style>

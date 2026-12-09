@@ -129,7 +129,7 @@ test('动画、响应式断点和状态色在真实预览中生效', async ({ pa
   await page.getByLabel('预览宽度').selectOption('sm')
   await expect(preview).toHaveCSS('width', '480px')
   await expect(preview).toHaveAttribute('data-ai-chat-size', 'sm')
-  await expect(preview.locator('article.ai-message--assistant')).toHaveAttribute(
+  await expect(preview.locator('article.ai-chat-message--assistant')).toHaveAttribute(
     'data-layout',
     'stacked',
   )

@@ -1,4 +1,14 @@
-@layer ai-chat.tokens {
+@layer ai-chat-base, ai-chat-tokens, ai-chat-components, ai-chat-animations;
+
+@layer ai-chat-base {
+  :where(.ai-chat-conversation, .ai-chat-conversation *),
+  :where(.ai-chat-conversation, .ai-chat-conversation *)::before,
+  :where(.ai-chat-conversation, .ai-chat-conversation *)::after {
+    box-sizing: border-box;
+  }
+}
+
+@layer ai-chat-tokens {
   :root,
   :host {
     /* Primitive palette, radii and typography. */
@@ -49,31 +59,31 @@
   /* Apply the inherited theme to library surfaces only. */
   :where(
     [data-ai-chat-theme],
-    .ai-attachment,
-    .ai-attachment__empty,
-    .ai-attachment__info,
-    .ai-attachment__remove,
-    .ai-button,
-    .ai-code-block,
-    .ai-conversation,
-    .ai-conversation__empty,
-    .ai-conversation__scroll,
-    .ai-conversation__viewport,
-    .ai-markdown,
-    .ai-mermaid-preview,
-    .ai-message,
-    .ai-message-action,
-    .ai-message-content,
-    .ai-message-list,
-    .ai-prompt-input,
-    .ai-prompt-input__button,
-    .ai-prompt-input__submit,
-    .ai-prompt-input__textarea,
-    .ai-shimmer,
-    .ai-status-badge,
-    .ai-stream-text,
-    .ai-tool-call,
-    .ai-tool-call__header
+    .ai-chat-attachment,
+    .ai-chat-attachment__empty,
+    .ai-chat-attachment__info,
+    .ai-chat-attachment__remove,
+    .ai-chat-button,
+    .ai-chat-code-block,
+    .ai-chat-conversation,
+    .ai-chat-conversation__empty,
+    .ai-chat-conversation__scroll,
+    .ai-chat-conversation__viewport,
+    .ai-chat-markdown,
+    .ai-chat-mermaid-preview,
+    .ai-chat-message,
+    .ai-chat-message-action,
+    .ai-chat-message-content,
+    .ai-chat-message-list,
+    .ai-chat-prompt-input,
+    .ai-chat-prompt-input__button,
+    .ai-chat-prompt-input__submit,
+    .ai-chat-prompt-input__textarea,
+    .ai-chat-shimmer,
+    .ai-chat-status-badge,
+    .ai-chat-stream-text,
+    .ai-chat-tool-call,
+    .ai-chat-tool-call__header
   ) {
     color-scheme: var(--_ai-chat-scheme, inherit);
   }

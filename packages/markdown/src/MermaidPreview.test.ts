@@ -82,7 +82,7 @@ describe('MermaidPreview', () => {
     button.element.focus()
     await button.trigger('click')
     const iframe = wrapper.get('iframe')
-    const viewport = wrapper.get('.ai-mermaid-preview__viewport')
+    const viewport = wrapper.get('.ai-chat-mermaid-preview__viewport')
     expect(viewport.attributes('aria-busy')).toBe('true')
     expect(iframe.attributes('sandbox')).toBe('allow-scripts')
     expect(iframe.attributes('title')).toBe('Mermaid 图示预览')
@@ -191,16 +191,16 @@ it('只在配置宿主地址且围栏顶层闭合时提供图示预览', async (
   const fence = '```mermaid\n' + source + '\n```'
   const wrapper = mount(MarkdownRenderer, { props: { content: fence } })
   wrappers.push(wrapper)
-  expect(wrapper.find('.ai-mermaid-preview').exists()).toBe(false)
+  expect(wrapper.find('.ai-chat-mermaid-preview').exists()).toBe(false)
   await wrapper.setProps({ mermaidPreviewUrl: url })
-  expect(wrapper.get('.ai-mermaid-preview button').text()).toBe('预览图示')
-  expect(wrapper.get('.ai-code-block pre').text()).toBe(source)
+  expect(wrapper.get('.ai-chat-mermaid-preview button').text()).toBe('预览图示')
+  expect(wrapper.get('.ai-chat-code-block pre').text()).toBe(source)
   expect(wrapper.find('button[aria-label="复制代码"]').exists()).toBe(true)
   expect(wrapper.find('iframe').exists()).toBe(false)
 
   await wrapper.setProps({ content: fence.slice(0, -3) })
-  expect(wrapper.find('.ai-mermaid-preview').exists()).toBe(false)
-  expect(wrapper.get('.ai-code-block pre').text()).toBe(source)
+  expect(wrapper.find('.ai-chat-mermaid-preview').exists()).toBe(false)
+  expect(wrapper.get('.ai-chat-code-block pre').text()).toBe(source)
 
   await wrapper.setProps({
     content: fence
@@ -208,6 +208,6 @@ it('只在配置宿主地址且围栏顶层闭合时提供图示预览', async (
       .map((line) => '> ' + line)
       .join('\n'),
   })
-  expect(wrapper.find('.ai-mermaid-preview').exists()).toBe(false)
+  expect(wrapper.find('.ai-chat-mermaid-preview').exists()).toBe(false)
   expect(wrapper.get('blockquote pre').text()).toBe(source)
 })

@@ -28,9 +28,9 @@ describe('MarkdownRenderer', () => {
     const wrapper = mount(MarkdownRenderer, {
       props: { content: '```ts\nconst a = 1\n```' },
     })
-    expect(wrapper.find('.ai-code-block').exists()).toBe(true)
-    expect(wrapper.find('.ai-code-block__lang').text()).toBe('ts')
-    expect(wrapper.find('.ai-code-block__fallback').text()).toContain('const a = 1')
+    expect(wrapper.find('.ai-chat-code-block').exists()).toBe(true)
+    expect(wrapper.find('.ai-chat-code-block__lang').text()).toBe('ts')
+    expect(wrapper.find('.ai-chat-code-block__fallback').text()).toContain('const a = 1')
   })
 
   it('代码块异步获得语法高亮', async () => {
@@ -38,10 +38,14 @@ describe('MarkdownRenderer', () => {
       props: { content: '```js\nconst a = 1\n```' },
     })
     await vi.waitFor(() => {
-      expect(wrapper.find('.ai-code-block__highlight .shiki').exists()).toBe(true)
+      expect(
+        wrapper
+          .find('.ai-chat-code-block__highlight .ai-chat-code-block__highlighted-code')
+          .exists(),
+      ).toBe(true)
     })
     // 原代码文本仍然可见
-    expect(wrapper.find('.ai-code-block__highlight').text()).toContain('const a = 1')
+    expect(wrapper.find('.ai-chat-code-block__highlight').text()).toContain('const a = 1')
   })
 
   it('普通文本与代码块交错渲染', async () => {
@@ -51,7 +55,7 @@ describe('MarkdownRenderer', () => {
     const html = wrapper.html()
     expect(html).toContain('前文')
     expect(html).toContain('后文')
-    expect(wrapper.findAll('.ai-code-block')).toHaveLength(1)
+    expect(wrapper.findAll('.ai-chat-code-block')).toHaveLength(1)
   })
 
   it('不解析内嵌 HTML（防 XSS）', () => {
@@ -77,8 +81,14 @@ it('围栏文件名与主题传给 CodeBlock', async () => {
   const wrapper = mount(MarkdownRenderer, {
     props: { content: '```ts src/main.ts\nconst a = 1\n```', theme: 'github-light' },
   })
-  expect(wrapper.get('.ai-code-block__lang').text()).toBe('src/main.ts')
-  await vi.waitFor(() => expect(wrapper.find('.shiki.github-light').exists()).toBe(true))
+  expect(wrapper.get('.ai-chat-code-block__lang').text()).toBe('src/main.ts')
+  await vi.waitFor(() =>
+    expect(
+      wrapper
+        .find('.ai-chat-code-block__highlighted-code[data-ai-chat-code-theme="github-light"]')
+        .exists(),
+    ).toBe(true),
+  )
 })
 
 it('保留引用及列表内的围栏、后续段落和表格对齐', () => {
@@ -91,7 +101,7 @@ it('保留引用及列表内的围栏、后续段落和表格对齐', () => {
   expect(wrapper.get('blockquote pre code').text()).toBe('const a = 1')
   expect(wrapper.get('blockquote p').text()).toBe('引用正文')
   expect(wrapper.get('ol[start="3"] li pre code').text()).toBe('let b = 2')
-  expect(wrapper.findAll('.ai-code-block')).toHaveLength(0)
+  expect(wrapper.findAll('.ai-chat-code-block')).toHaveLength(0)
   expect(wrapper.get('th:last-child').attributes('style')).toContain('text-align: right')
   expect(wrapper.text()).toContain('后文')
 })

@@ -12,7 +12,7 @@ const messages: Message[] = [
 describe('MessageList', () => {
   it('渲染全部消息', () => {
     const wrapper = mount(MessageList, { props: { messages } })
-    expect(wrapper.findAll('.ai-message-list__item')).toHaveLength(2)
+    expect(wrapper.findAll('.ai-chat-message-list__item')).toHaveLength(2)
   })
 
   it('作用域插槽暴露 message 与 index', () => {
@@ -29,7 +29,7 @@ describe('MessageList', () => {
 
   it('未提供插槽时回退渲染 MessageBubble', () => {
     const wrapper = mount(MessageList, { props: { messages } })
-    expect(wrapper.findAll('.ai-bubble')).toHaveLength(2)
+    expect(wrapper.findAll('.ai-chat-bubble')).toHaveLength(2)
     expect(wrapper.text()).toContain('hello')
   })
 
@@ -43,7 +43,7 @@ describe('MessageList', () => {
       createdAt: new Date(),
     })
     await wrapper.setProps({ messages: [...messages, streaming] })
-    expect(wrapper.findAll('.ai-message-list__item')).toHaveLength(3)
+    expect(wrapper.findAll('.ai-chat-message-list__item')).toHaveLength(3)
     expect(wrapper.text()).toContain('a')
 
     streaming.content = 'abc'

@@ -125,31 +125,31 @@ onBeforeUnmount(() => close())
 </script>
 
 <template>
-  <div v-if="eligible" class="ai-mermaid-preview">
+  <div v-if="eligible" class="ai-chat-mermaid-preview">
     <button
       type="button"
-      class="ai-mermaid-preview__button"
+      class="ai-chat-mermaid-preview__button"
       :aria-expanded="Boolean(iframeUrl)"
       @click="toggle"
     >
       {{ iframeUrl ? '收起图示' : '预览图示' }}
     </button>
-    <span v-if="status" class="ai-mermaid-preview__status" role="status">{{ status }}</span>
+    <span v-if="status" class="ai-chat-mermaid-preview__status" role="status">{{ status }}</span>
     <div
       v-if="iframeUrl"
-      class="ai-mermaid-preview__viewport"
+      class="ai-chat-mermaid-preview__viewport"
       :aria-busy="Boolean(status)"
       :style="{ colorScheme: theme }"
     >
       <span
         ref="accentProbe"
-        class="ai-mermaid-preview__accent"
+        class="ai-chat-mermaid-preview__accent"
         aria-hidden="true"
         @transitionend="syncAccent"
       />
       <iframe
         ref="frame"
-        class="ai-mermaid-preview__frame"
+        class="ai-chat-mermaid-preview__frame"
         :src="iframeUrl"
         title="Mermaid 图示预览"
         sandbox="allow-scripts"
@@ -161,66 +161,77 @@ onBeforeUnmount(() => close())
 </template>
 
 <style scoped>
-.ai-mermaid-preview {
-  min-width: 0;
-  max-width: 100%;
-  margin: 8px 0;
-}
+@layer ai-chat-components {
+  .ai-chat-mermaid-preview {
+    min-width: 0;
+    max-width: 100%;
+    margin: 8px 0;
+  }
 
-.ai-mermaid-preview__button {
-  min-height: var(--ai-chat-code-header-height, var(--_ai-chat-code-header-height, 44px));
-  padding: 0 12px;
-  border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color, #e5e7eb));
-  border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
-  background: var(--ai-chat-system-bubble-bg, var(--_ai-chat-system-bubble-bg, #f9fafb));
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
+  .ai-chat-mermaid-preview__button {
+    min-height: var(--ai-chat-code-header-height, var(--_ai-chat-code-header-height, 44px));
+    padding: 0 12px;
+    border: 1px solid
+      var(--ai-chat-border-color, var(--_ai-chat-border-color, var(--_ai-chat-standalone-border)));
+    border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
+    background: var(
+      --ai-chat-system-bubble-bg,
+      var(--_ai-chat-system-bubble-bg, var(--_ai-chat-standalone-surface))
+    );
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
 
-.ai-mermaid-preview__button:hover {
-  background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg, rgba(128, 128, 128, 0.15)));
-}
+  .ai-chat-mermaid-preview__button:hover {
+    background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg, var(--_ai-chat-standalone-hover)));
+  }
 
-.ai-mermaid-preview__button:focus-visible {
-  outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary, #6366f1));
-  outline-offset: 2px;
-}
+  .ai-chat-mermaid-preview__button:focus-visible {
+    outline: 2px solid
+      var(--ai-chat-primary, var(--_ai-chat-primary, var(--_ai-chat-standalone-accent)));
+    outline-offset: 2px;
+  }
 
-.ai-mermaid-preview__status {
-  margin-inline-start: 8px;
-  color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color, #6b7280));
-}
+  .ai-chat-mermaid-preview__status {
+    margin-inline-start: 8px;
+    color: var(
+      --ai-chat-muted-color,
+      var(--_ai-chat-muted-color, var(--_ai-chat-standalone-muted))
+    );
+  }
 
-.ai-mermaid-preview__viewport {
-  box-sizing: border-box;
-  height: 320px;
-  margin-top: 8px;
-  overflow: hidden;
-  border: 1px solid var(--ai-chat-border-color, var(--_ai-chat-border-color, #e5e7eb));
-  border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
-  background: var(--ai-chat-diagram-bg, var(--_ai-chat-diagram-bg, Canvas));
-}
+  .ai-chat-mermaid-preview__viewport {
+    box-sizing: border-box;
+    height: 320px;
+    margin-top: 8px;
+    overflow: hidden;
+    border: 1px solid
+      var(--ai-chat-border-color, var(--_ai-chat-border-color, var(--_ai-chat-standalone-border)));
+    border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
+    background: var(--ai-chat-diagram-bg, var(--_ai-chat-diagram-bg, Canvas));
+  }
 
-.ai-mermaid-preview__accent {
-  position: absolute;
-  visibility: hidden;
-  color: var(
-    --ai-chat-diagram-accent,
-    var(--ai-chat-primary, var(--_ai-chat-diagram-accent, var(--_ai-chat-primary, transparent)))
-  );
-  /* Observe computed palette changes without polling or pushing host CSS into the frame. */
-  transition: color 1ms step-end;
-}
+  .ai-chat-mermaid-preview__accent {
+    position: absolute;
+    visibility: hidden;
+    color: var(
+      --ai-chat-diagram-accent,
+      var(--ai-chat-primary, var(--_ai-chat-diagram-accent, var(--_ai-chat-primary, transparent)))
+    );
+    /* Observe computed palette changes without polling or pushing host CSS into the frame. */
+    transition: color 1ms step-end;
+  }
 
-.ai-mermaid-preview__frame {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
+  .ai-chat-mermaid-preview__frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
 
-.ai-mermaid-preview__viewport[aria-busy='true'] .ai-mermaid-preview__frame {
-  visibility: hidden;
+  .ai-chat-mermaid-preview__viewport[aria-busy='true'] .ai-chat-mermaid-preview__frame {
+    visibility: hidden;
+  }
 }
 </style>

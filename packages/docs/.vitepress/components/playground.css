@@ -443,49 +443,49 @@
   width: 18px;
   height: 18px;
 }
-.thread :deep(.ai-conversation__content) {
+.thread :deep(.ai-chat-conversation__content) {
   padding: clamp(26px, 5vh, 49px) 0 16px;
 }
 .turns {
   min-width: 0;
 }
-.thread :deep(.ai-conversation__empty h1) {
+.thread :deep(.ai-chat-conversation__empty h1) {
   font-size: clamp(24px, 2.5vw, 33px);
   line-height: 1.28;
   letter-spacing: -0.035em;
   font-weight: 710;
 }
-.thread :deep(.ai-message__body) {
+.thread :deep(.ai-chat-message__body) {
   min-width: 0;
 }
-.thread :deep(.ai-message--assistant .ai-message-content) {
+.thread :deep(.ai-chat-message--assistant .ai-chat-message-content) {
   margin-top: 4px;
 }
-.thread :deep(.ai-message--user .ai-message-attachments) {
+.thread :deep(.ai-chat-message--user .ai-chat-message-attachments) {
   justify-content: flex-end;
 }
-.thread :deep(.ai-tool-call__header .icon) {
+.thread :deep(.ai-chat-tool-call__header .icon) {
   width: 15px;
   height: 15px;
   color: var(--accent);
 }
-.thread :deep(.ai-markdown-html p) {
+.thread :deep(.ai-chat-markdown-html p) {
   margin: 0;
 }
-.thread :deep(.ai-markdown-html p + p) {
+.thread :deep(.ai-chat-markdown-html p + p) {
   margin-top: 8px;
 }
-.thread :deep(.ai-code-block) {
+.thread :deep(.ai-chat-code-block) {
   margin: 12px 0 10px;
 }
-.thread :deep(.ai-code-block__lang) {
+.thread :deep(.ai-chat-code-block__lang) {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
-.thread :deep(.ai-code-block__lang .icon) {
+.thread :deep(.ai-chat-code-block__lang .icon) {
   width: 15px;
   height: 15px;
 }
-.thread :deep(.ai-code-block .shiki) {
+.thread :deep(.ai-chat-code-block .ai-chat-code-block__highlighted-code) {
   background: var(--code) !important;
 }
 .waiting {

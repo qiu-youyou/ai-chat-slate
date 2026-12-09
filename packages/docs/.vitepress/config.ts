@@ -36,6 +36,15 @@ export default defineConfig({
   vite: {
     plugins: [
       {
+        name: 'layer-vitepress-reset',
+        enforce: 'pre',
+        transform(css, id) {
+          if (id.endsWith('/vitepress/dist/client/theme-default/styles/base.css')) {
+            return `@layer vitepress-reset {\n${css}\n}`
+          }
+        },
+      },
+      {
         name: 'docs-mermaid-preview',
         configureServer(server) {
           const route = server.config.base + previewFile
