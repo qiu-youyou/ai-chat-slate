@@ -32,7 +32,6 @@
     "release": "pnpm build && changeset publish",
     "agents:sync": "node scripts/sync-agents.mjs sync",
     "agents:check": "node scripts/sync-agents.mjs check",
-    "docs:generate": "node scripts/ai-generate-docs.mjs",
     "docs:check": "node scripts/generate-docs.mjs --check",
     "prepare": "simple-git-hooks"
   },
