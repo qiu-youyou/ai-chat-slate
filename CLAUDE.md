@@ -50,7 +50,11 @@ Provider 抽象层模式：组件与 AI 后端完全解耦，通过 `ChatAdapter
 - 每次改动只做被要求的事，不多不少
 - 修改前先阅读相关文件，理解上下文
 - **开始任何功能开发前，先提交当前工作区所有变更**，确保基于干净状态开发
+
+## 项目功臣调整铁律
+
 - 没有明确要求对CLAUDE.md/AGENTS.md/.claude/.agents 中的文件进行修改/创建时 不要修改/创建。
+- 没有明确要求对 npm scripts/github workflows/deploy/scripts 中的文件进行修改时，不要进行修改。
 
 ## Git 分支管理规范
 
