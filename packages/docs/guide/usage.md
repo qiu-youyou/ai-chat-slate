@@ -89,4 +89,4 @@ onUnmounted(abort)
 
 `maxHistory` 只影响本次发送给 adapter 的上下文条数。每个对话可以建立自己的 `useChat` 实例。需要在组件树中共享实例时，在上层组件调用 `provideChat(chat)`，后代组件通过 `useChatContext()` 读取。
 
-助手回复需要富文本时，在 [MessageList](/components/message-list) 的默认插槽中组合 [MessageBubble](/components/message-bubble) 和 [MarkdownRenderer](/components/markdown-renderer)。
+助手回复需要富文本时，在 [MessageList](/guide/components#messagelist) 的默认插槽中组合 [MessageBubble](/guide/components#messagebubble) 和 [MarkdownRenderer](/components/markdown-renderer)。

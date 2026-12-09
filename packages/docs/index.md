@@ -13,7 +13,7 @@ hero:
       link: /guide/getting-started
     - theme: alt
       text: 浏览组件
-      link: /components/chat-window
+      link: /components/conversation
 
 features:
   - title: 对话状态与后端接入
@@ -22,7 +22,7 @@ features:
     linkText: 阅读使用指南
   - title: 可组合的聊天组件
     details: 组合聊天窗口、消息列表与输入框。用插槽替换消息内容，用 CSS 变量调整主题。
-    link: /components/chat-window
+    link: /components/conversation
     linkText: 浏览 Vue 组件
   - title: Markdown 与代码高亮
     details: 流式渲染列表、引用和表格，使用 Shiki 为助手回复中的代码块添加语法高亮。

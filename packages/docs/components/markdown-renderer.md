@@ -63,7 +63,7 @@ cp "$(node -p "require.resolve('@ai-chat/markdown/mermaid-preview.html')")" publ
 
 图示默认跟随聊天主题的主色。可以设置 `--ai-chat-diagram-accent` 单独调整图示配色，图源中通过 `style`、`classDef` 或 `linkStyle` 声明的颜色优先。升级后请同步更新部署的 `mermaid-preview.html`。
 
-在 [Playground](/playground) 选择「公式和图示」，或发送「富文本」体验流式生成。公式的启用方式见 [LaTeX 公式](/components/latex-block)。
+在 [Playground](/playground) 选择「公式和图示」，或发送「富文本」体验流式生成。要启用 LaTeX 公式，请为 `MarkdownRenderer` 设置 `math` 并引入 `@ai-chat/markdown/math.css`。
 
 ## API
 

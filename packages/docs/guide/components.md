@@ -64,7 +64,7 @@ const { messages, isStreaming, send, abort } = useChat(createMockAdapter())
 
 ## ChatWindow
 
-[查看实时示例与 API](/components/chat-window)
+[查看 Conversation 系列的实时示例与 API](/components/conversation)
 
 布局容器，管理整体高度。消息区放在默认插槽，输入区放在 `footer` 插槽。
 
@@ -76,7 +76,7 @@ const { messages, isStreaming, send, abort } = useChat(createMockAdapter())
 
 ## MessageList
 
-[查看实时示例与 API](/components/message-list)
+[查看 ConversationContent 的滚动与跟随用法](/components/conversation#conversationcontent)
 
 消息列表。受到容器高度约束时，列表跟随底部更新。向上滚动可暂停跟随。
 
@@ -90,7 +90,7 @@ const { messages, isStreaming, send, abort } = useChat(createMockAdapter())
 
 ## MessageBubble
 
-[查看实时示例与 API](/components/message-bubble)
+[查看 Message 系列的实时示例与 API](/components/message)
 
 单条消息气泡，按 `role` 区分样式（用户右对齐、助手左对齐）。
 
@@ -122,7 +122,7 @@ const count = ref(0)
 
 ## InputArea
 
-[查看实时示例与 API](/components/input-area)
+[查看 PromptInput 系列的实时示例与 API](/components/prompt-input)
 
 输入框 + 发送/停止按钮。
 
