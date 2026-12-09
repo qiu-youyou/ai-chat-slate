@@ -302,7 +302,7 @@
   padding: 5px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--paper);
+  background: var(--rail);
   box-shadow: var(--shadow);
 }
 :deep(.menu .button) {
