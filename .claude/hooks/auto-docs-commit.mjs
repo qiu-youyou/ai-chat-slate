@@ -16,38 +16,31 @@ const root = resolve(__dirname, '../..')
  * PreCommit hook - 在 commit 前检查
  */
 function preCommit() {
-  // 只在 git commit 命令时才执行
-  const args = process.argv.slice(2)
-  if (!args.includes('pre-commit')) {
-    return
+  // 检查是否修改了核心代码
+  const status = execSync('git diff --cached --name-only', {
+    cwd: root,
+    encoding: 'utf-8',
+  })
+
+  const affectedFiles = status.split('\n').filter((f) => {
+    return (
+      f.includes('packages/core/src/index.ts') ||
+      f.includes('packages/vue/src/index.ts') ||
+      f.match(/packages\/(core|vue)\/src\/.*\.(ts|vue)$/)
+    )
+  })
+
+  if (affectedFiles.length === 0) {
+    return // 没有修改核心代码
   }
 
   try {
-    // 检查是否修改了核心代码
-    const status = execSync('git diff --cached --name-only', {
-      cwd: root,
-      encoding: 'utf-8',
-    })
-
-    const affectedFiles = status.split('\n').filter((f) => {
-      return (
-        f.includes('packages/core/src/index.ts') ||
-        f.includes('packages/vue/src/index.ts') ||
-        f.match(/packages\/(core|vue)\/src\/.*\.(ts|vue)$/)
-      )
-    })
-
-    if (affectedFiles.length === 0) {
-      return // 没有修改核心代码
-    }
-
     // 检查文档状态
     execSync('node scripts/generate-docs.mjs --check', {
       cwd: root,
       encoding: 'utf-8',
       stdio: 'pipe',
     })
-
     // 没有新增 API
   } catch (error) {
     // exit code 1 表示发现变更

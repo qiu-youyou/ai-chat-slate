@@ -5,10 +5,15 @@
       "matcher": "Bash",
       "hook": {
         "type": "command",
-        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/auto-docs-commit.mjs\" pre-commit",
-        "if": "Bash(git commit*)"
+        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/auto-docs-commit.mjs\""
       }
     },
-    "codex": null
+    "codex": {
+      "event": "SessionStart",
+      "hook": {
+        "type": "command",
+        "command": "node \"$(git rev-parse --show-toplevel)/.claude/hooks/auto-docs-commit.mjs\""
+      }
+    }
   }
 ]
