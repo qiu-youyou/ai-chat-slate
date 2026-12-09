@@ -8,7 +8,7 @@ RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 
 COPY . .
 RUN pnpm install --offline --frozen-lockfile \
-    && pnpm --filter @aichatslate/docs build
+    && pnpm -C packages/docs run build
 
 FROM nginx:alpine
 
