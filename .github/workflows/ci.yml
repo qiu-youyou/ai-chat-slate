@@ -46,7 +46,7 @@ jobs:
         run: pnpm build
 
       - name: Type check
-        run: pnpm typecheck
+        run: pnpm type-check
 
       - name: Test
         run: pnpm test
