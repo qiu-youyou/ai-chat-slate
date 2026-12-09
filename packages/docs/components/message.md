@@ -18,8 +18,8 @@
     <Message from="assistant">
       <MessageContent>好的，这是你要的代码示例。</MessageContent>
       <MessageActions>
-        <MessageAction title="复制">📋</MessageAction>
-        <MessageAction title="重试">🔄</MessageAction>
+        <MessageAction label="复制">📋</MessageAction>
+        <MessageAction label="重试">🔄</MessageAction>
       </MessageActions>
     </Message>
   </div>
@@ -38,7 +38,7 @@ import { Message, MessageContent, MessageActions, MessageAction } from '@ai-chat
     <Message from="assistant">
       <MessageContent>好的，这是你要的代码示例。</MessageContent>
       <MessageActions>
-        <MessageAction title="复制" @click="handleCopy">
+        <MessageAction label="复制" @click="handleCopy">
           <!-- 复制图标 -->
         </MessageAction>
       </MessageActions>
@@ -65,9 +65,9 @@ import { Message, MessageContent, MessageActions, MessageAction } from '@ai-chat
 
 ### MessageAction
 
-| 属性名 | 类型     | 默认值 | 说明            |
-| ------ | -------- | ------ | --------------- |
-| title  | `string` | —      | 按钮 title 属性 |
+| 属性名 | 类型     | 默认值 | 说明                           |
+| ------ | -------- | ------ | ------------------------------ |
+| label  | `string` | —      | 按钮的无障碍名称和提示（必填） |
 
 | 插槽名  | 说明          |
 | ------- | ------------- |

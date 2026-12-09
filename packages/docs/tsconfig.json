@@ -2,9 +2,9 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@aichatslate/core": ["../core/src/index.ts"],
-      "@aichatslate/vue": ["../vue/src/index.ts"],
-      "@aichatslate/markdown": ["../markdown/src/index.ts"]
+      "@ai-chat/core": ["../core/src/index.ts"],
+      "@ai-chat/vue": ["../vue/src/index.ts"],
+      "@ai-chat/markdown": ["../markdown/src/index.ts"]
     }
   },
   "vueCompilerOptions": {

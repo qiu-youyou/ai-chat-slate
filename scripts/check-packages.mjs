@@ -31,14 +31,19 @@ function pack(name) {
   const tarballs = readdirSync(output).filter((file) => file.endsWith('.tgz'))
   assert.equal(tarballs.length, 1, 'Expected one packed tarball')
 
-  const extracted = join(modules, '@aichatslate', name)
+  const extracted = join(modules, '@ai-chat', name)
   mkdirSync(extracted, { recursive: true })
   execFileSync('tar', ['-xzf', join(output, tarballs[0]), '-C', extracted, '--strip-components=1'])
   const manifest = JSON.parse(readFileSync(join(extracted, 'package.json'), 'utf8'))
+  assert.equal(
+    manifest.name,
+    `@ai-chat/${name}`,
+    'Expected the current package name in the tarball',
+  )
   for (const dependencies of [manifest.dependencies, manifest.peerDependencies]) {
     for (const [dependency, range] of Object.entries(dependencies ?? {})) {
       assert(!range.startsWith('workspace:'), 'Published dependencies must use version ranges')
-      if (dependency.startsWith('@aichatslate/')) {
+      if (dependency.startsWith('@ai-chat/')) {
         assert(
           packages.includes(dependency.split('/')[1]),
           'Expected a packed workspace dependency',
@@ -69,7 +74,7 @@ for (const [name, exported] of [
   ['vue', 'PromptInput'],
   ['markdown', 'MarkdownRenderer'],
 ]) {
-  const id = '@aichatslate/' + name
+  const id = '@ai-chat/' + name
   assert(import.meta.resolve(id).endsWith('/index.mjs'), id + ' ESM entry')
   assert(require.resolve(id).endsWith('/index.cjs'), id + ' CJS entry')
   assert((await import(id))[exported], id + ' ESM export')
@@ -81,7 +86,7 @@ for (const [name, exported] of [
 
   writeFileSync(
     join(fixture, 'core.mts'),
-    `import { createMockAdapter, useChat, type ChatAdapter, type Message } from '@aichatslate/core'
+    `import { createMockAdapter, useChat, type ChatAdapter, type Message } from '@ai-chat/core'
 const adapter: ChatAdapter = createMockAdapter()
 const initialMessages: Message[] = []
 await useChat(adapter, { initialMessages }).send('Hello')
@@ -89,7 +94,7 @@ await useChat(adapter, { initialMessages }).send('Hello')
   )
   writeFileSync(
     join(fixture, 'core.cts'),
-    `import core = require('@aichatslate/core')
+    `import core = require('@ai-chat/core')
 const adapter: core.ChatAdapter = core.createMockAdapter()
 void core.useChat(adapter).send('Hello')
 `,
@@ -112,8 +117,8 @@ void core.useChat(adapter).send('Hello')
 
   writeFileSync(
     join(fixture, 'components.mts'),
-    `import { Button, PromptInput } from '@aichatslate/vue'
-import { MarkdownRenderer } from '@aichatslate/markdown'
+    `import { Button, PromptInput } from '@ai-chat/vue'
+import { MarkdownRenderer } from '@ai-chat/markdown'
 
 const button: InstanceType<typeof Button>['$props'] = { variant: 'secondary' }
 const prompt: InstanceType<typeof PromptInput>['$props'] = { status: 'ready' }
@@ -148,12 +153,12 @@ console.log(button, prompt, markdown, invalid)
   writeFileSync(
     join(fixture, 'main.js'),
     `import { createApp, h } from 'vue'
-import { Button } from '@aichatslate/vue'
-import { MarkdownRenderer } from '@aichatslate/markdown'
-import '@aichatslate/vue/style.css'
-import '@aichatslate/markdown/style.css'
-import '@aichatslate/markdown/math.css'
-import mermaidPreviewUrl from '@aichatslate/markdown/mermaid-preview.html?url'
+import { Button } from '@ai-chat/vue'
+import { MarkdownRenderer } from '@ai-chat/markdown'
+import '@ai-chat/vue/style.css'
+import '@ai-chat/markdown/style.css'
+import '@ai-chat/markdown/math.css'
+import mermaidPreviewUrl from '@ai-chat/markdown/mermaid-preview.html?url'
 
 createApp({
   render: () => h('main', [

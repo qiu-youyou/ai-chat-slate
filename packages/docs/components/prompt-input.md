@@ -21,7 +21,7 @@
       <PromptInputFooter>
         <template #tools>
           <PromptInputTools>
-            <PromptInputButton title="上传">📎</PromptInputButton>
+            <PromptInputButton label="上传">📎</PromptInputButton>
           </PromptInputTools>
         </template>
         <template #hint>
@@ -58,7 +58,7 @@ const handleSend = (text: string) => {
       <PromptInputFooter>
         <template #tools>
           <PromptInputTools>
-            <PromptInputButton title="上传">
+            <PromptInputButton label="上传">
               <!-- 图标 -->
             </PromptInputButton>
           </PromptInputTools>
@@ -99,7 +99,7 @@ const handleSend = (text: string) => {
 
 ### PromptInputButton
 
-| 属性名 | 类型      | 默认值  | 说明       |
-| ------ | --------- | ------- | ---------- |
-| title  | `string`  | —       | 按钮 title |
-| active | `boolean` | `false` | 激活状态   |
+| 属性名 | 类型      | 默认值  | 说明                           |
+| ------ | --------- | ------- | ------------------------------ |
+| label  | `string`  | —       | 按钮的无障碍名称和提示（必填） |
+| active | `boolean` | `false` | 激活状态                       |

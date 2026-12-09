@@ -115,7 +115,7 @@ pnpm build
 
 # 运行测试与检查
 pnpm test
-pnpm typecheck
+pnpm type-check
 pnpm lint
 pnpm format:check
 ```
