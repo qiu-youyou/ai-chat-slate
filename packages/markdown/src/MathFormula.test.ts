@@ -115,12 +115,22 @@ describe('KaTeX 输出', () => {
   })
 
   it('公式不能输出可交互节点、外部资源或自定义属性', async () => {
-    const result = await renderMath(
-      '\\href{https://example.com}{x}\\includegraphics{https://example.com/sample.png}\\htmlId{demo}{y}',
-      false,
-    )
-    expect(result).not.toBeNull()
-    expect(result?.querySelector('a, img, iframe, [href], [src], [id], [data-demo]')).toBeNull()
+    const originalWarn = console.warn.bind(console)
+    const warn = vi.spyOn(console, 'warn').mockImplementation((message, ...args) => {
+      // KaTeX warns about the intentional \htmlId input in this test.
+      if (typeof message === 'string' && message.endsWith('[htmlExtension]')) return
+      originalWarn(message, ...args)
+    })
+    try {
+      const result = await renderMath(
+        '\\href{https://example.com}{x}\\includegraphics{https://example.com/sample.png}\\htmlId{demo}{y}',
+        false,
+      )
+      expect(result).not.toBeNull()
+      expect(result?.querySelector('a, img, iframe, [href], [src], [id], [data-demo]')).toBeNull()
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   it('过期排版结果不能覆盖最新源码', async () => {
