@@ -30,8 +30,6 @@
     "clean": "pnpm -r exec rm -rf dist",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish",
-    "agents:sync": "node scripts/sync-agents.mjs sync",
-    "agents:check": "node scripts/sync-agents.mjs check",
     "docs:check": "node scripts/generate-docs.mjs --check",
     "prepare": "simple-git-hooks"
   },

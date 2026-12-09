@@ -6,7 +6,6 @@ coverage/
 .DS_Store
 **/.vitepress/cache/
 **/.vitepress/dist/
-/.agents/skills/dependency-updater/typescript
 .env
 .env.*
 .claude/worktrees/

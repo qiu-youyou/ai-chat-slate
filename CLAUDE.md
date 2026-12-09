@@ -51,9 +51,9 @@ Provider 抽象层模式：组件与 AI 后端完全解耦，通过 `ChatAdapter
 - 修改前先阅读相关文件，理解上下文
 - **开始任何功能开发前，先提交当前工作区所有变更**，确保基于干净状态开发
 
-## 项目功臣调整铁律
+## 项目配置调整铁律
 
-- 没有明确要求对CLAUDE.md/AGENTS.md/.claude/.agents 中的文件进行修改/创建时 不要修改/创建。
+- 没有明确要求对 CLAUDE.md/AGENTS.md/.claude 中的文件进行修改/创建时 不要修改/创建。
 - 没有明确要求对 npm scripts/github workflows/deploy/scripts 中的文件进行修改时，不要进行修改。
 
 ## Git 分支管理规范
@@ -111,35 +111,3 @@ packages/<pkg>/package.json
 - 单元测试用 Vitest，放在对应模块的 `.test.ts` 文件旁
 - 组件测试用 `@vue/test-utils`
 - `pnpm test` 从根目录跑所有包的测试
-
-## 与 Codex 共享项目配置
-
-- 新增技能放到 `.claude/skills/<名称>/SKILL.md`，用 YAML frontmatter 声明 `name` 和 `description`。脚本和参考资料放在同一技能目录。
-- 新增规则放到 `.claude/rules/`。用 YAML frontmatter 的 `paths` 列表限定作用范围。修改规则正文或已有技能内容后，两端直接读取源文件。
-- 项目会话 hook 配置在 `.claude/settings.json`。共享脚本放在 `.claude/hooks/`，按需为 Codex 增加适配入口。各客户端的权限按需配置。
-- 新增、移动技能或规则，修改规则的 `paths` 或调整 hook 后，运行 `pnpm agents:sync` 和 `pnpm agents:check`。提交生成的 `.agents/skills/`、`.agents/rules-index.md` 和 `.codex/hooks.json`。移除或改名技能时，确认后运行 `pnpm agents:sync --prune` 清理指向已移除 Claude 技能的生成链接。
-- Agent 配置同步和检查在本地运行。提交和推送继续使用仓库的 Git hooks。
-
-### 添加或修改项目 hook
-
-在 `.claude/settings.json` 中定义 Claude hook。只有要同时在 Codex 运行的 hook 才需要登记到 `.claude/hooks/codex-map.json`。用 `claude.event` 和 `claude.script` 引用源脚本。若同一事件下用不同匹配器调用同一个脚本，补充 `claude.matcher` 来区分。Codex 自己的执行方式写在 `codex` 中。
-
-```json
-[
-  {
-    "claude": {
-      "event": "SessionStart",
-      "script": ".claude/hooks/session-start.mjs"
-    },
-    "codex": {
-      "event": "SessionStart",
-      "hook": {
-        "type": "command",
-        "command": "node \"$(git rev-parse --show-toplevel)/.claude/hooks/session-start.mjs\""
-      }
-    }
-  }
-]
-```
-
-启用双端 hook 前，核对 Codex 事件、匹配器、输入及返回行为，再到新会话验证。Codex 加载项目 hooks 需要信任项目并完成对应审批。
