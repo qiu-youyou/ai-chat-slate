@@ -1,6 +1,4 @@
-# AI Chat Slate - Claude Code 项目配置说明
-
-本项目使用 Claude Code 作为 AI 辅助开发工具。
+# AI Chat Slate - 项目配置说明
 
 ## 开工前必读
 
