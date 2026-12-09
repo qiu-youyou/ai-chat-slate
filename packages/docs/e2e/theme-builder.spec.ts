@@ -116,6 +116,34 @@ test('按令牌层级分组，展开后可同时使用数值框和滑块', async
   await expect(page.getByRole('textbox', { name: '对话背景', exact: true })).toBeVisible()
 })
 
+test('用户和助手气泡圆角均可通过滑块实时调整', async ({ page }) => {
+  await page.goto('/theme-builder')
+  const search = page.getByRole('searchbox', { name: '搜索变量' })
+  await search.fill('气泡圆角')
+
+  const preview = page.locator('.theme-preview')
+  const assistantBubble = preview.locator('.ai-chat-bubble--assistant .ai-chat-bubble__content')
+  const userBubble = preview.locator('article.ai-chat-message--user .ai-chat-message-content')
+  const assistantSlider = page.getByRole('slider', { name: '助手气泡圆角滑块' })
+  const userSlider = page.getByRole('slider', { name: '用户气泡圆角滑块' })
+  const userRadius = page.getByRole('textbox', { name: '用户气泡圆角', exact: true })
+
+  await expect(assistantSlider).toHaveValue('12')
+  await expect(userSlider).toHaveValue('17')
+  await assistantSlider.press('ArrowRight')
+  await expect(assistantBubble).toHaveCSS('border-radius', '13px')
+  await userSlider.press('ArrowRight')
+  await expect(userRadius).toHaveValue('18px')
+  await expect(userBubble).toHaveCSS('border-radius', '18px')
+
+  await userRadius.fill('20px 20px 6px 20px')
+  await expect(userSlider).toHaveValue('20')
+  await expect(userBubble).toHaveCSS('border-radius', '20px 20px 6px')
+  await page.getByRole('button', { name: '恢复用户气泡圆角默认值' }).click()
+  await expect(userSlider).toHaveValue('17')
+  await expect(userBubble).toHaveCSS('border-bottom-right-radius', '5px')
+})
+
 test('动画、响应式断点和状态色在真实预览中生效', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/theme-builder')

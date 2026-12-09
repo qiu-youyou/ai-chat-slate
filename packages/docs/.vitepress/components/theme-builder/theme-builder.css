@@ -382,6 +382,10 @@
   flex: 0 1 64px;
   min-width: 44px;
 }
+.builder-groups
+  :deep(.token-field__controls--slider.token-field__controls--radius input[type='text']) {
+  flex-basis: 132px;
+}
 .builder-groups :deep(.token-field__slider) {
   flex: 1 1 64px;
   width: 64px;

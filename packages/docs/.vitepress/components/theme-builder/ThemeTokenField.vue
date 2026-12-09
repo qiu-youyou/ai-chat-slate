@@ -22,7 +22,14 @@ const pickerValue = computed(() => {
   }
   return '#6265f1'
 })
-const pixels = computed(() => /^(\d+(?:\.\d+)?)px$/.exec(props.value ?? props.resolved)?.[1])
+const isRadius = computed(() => props.token.type === 'radius')
+const pixels = computed(() => {
+  if (isRadius.value) {
+    // Start at the first corner for a pixel shorthand. The slider sets a shared radius.
+    return /^(\d+(?:\.\d+)?)px(?:\s+\d+(?:\.\d+)?px){0,3}$/.exec(props.resolved)?.[1]
+  }
+  return /^(\d+(?:\.\d+)?)px$/.exec(props.value ?? props.resolved)?.[1]
+})
 const isBreakpoint = computed(() => props.token.type === 'breakpoint')
 const hasSlider = computed(
   () =>
@@ -72,7 +79,13 @@ watch(
       </div>
       <code class="token-field__key">{{ token.key }}</code>
     </div>
-    <div class="token-field__controls" :class="{ 'token-field__controls--slider': hasSlider }">
+    <div
+      class="token-field__controls"
+      :class="{
+        'token-field__controls--slider': hasSlider,
+        'token-field__controls--radius': isRadius,
+      }"
+    >
       <label
         v-if="token.type === 'color'"
         class="token-field__swatch"
