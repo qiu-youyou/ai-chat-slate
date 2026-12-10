@@ -1,5 +1,13 @@
+<script setup lang="ts">
+import { useAiChatI18n } from '../i18n/index'
+
+const { t } = useAiChatI18n()
+</script>
+
 <template>
-  <p class="ai-chat-attachment__empty"><slot>暂无附件</slot></p>
+  <p class="ai-chat-attachment__empty">
+    <slot>{{ t('attachment.empty') }}</slot>
+  </p>
 </template>
 
 <style scoped>

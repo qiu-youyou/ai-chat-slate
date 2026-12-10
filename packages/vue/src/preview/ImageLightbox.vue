@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useAiChatI18n } from '../i18n/index'
 
 defineOptions({ name: 'ChatImageLightbox' })
 
@@ -9,6 +10,7 @@ const props = defineProps<{
 }>()
 
 const open = defineModel<boolean>({ default: false })
+const { t } = useAiChatI18n()
 
 const dialog = ref<HTMLDialogElement | null>(null)
 const currentIndex = ref(props.initialIndex ?? 0)
@@ -81,14 +83,14 @@ onBeforeUnmount(() => {
     v-if="images.length"
     ref="dialog"
     class="ai-chat-image-lightbox"
-    aria-label="图片预览"
+    :aria-label="t('preview.imageAriaLabel')"
     @close="onClose"
     @keydown="onKeydown"
   >
     <button
       type="button"
       class="ai-chat-image-lightbox__close"
-      aria-label="关闭图片预览"
+      :aria-label="t('preview.closeAriaLabel')"
       autofocus
       @click="close"
     >
@@ -108,7 +110,7 @@ onBeforeUnmount(() => {
         v-if="images.length > 1"
         type="button"
         class="ai-chat-image-lightbox__nav"
-        aria-label="上一张"
+        :aria-label="t('preview.prevAriaLabel')"
         @click="move(-1)"
       >
         <svg
@@ -132,14 +134,14 @@ onBeforeUnmount(() => {
           @error="failed = true"
         />
         <span v-else class="ai-chat-image-lightbox__fallback" role="alert">
-          {{ images[currentIndex].alt || '图片加载失败' }}
+          {{ images[currentIndex].alt || t('preview.fallbackAlt') }}
         </span>
       </template>
       <button
         v-if="images.length > 1"
         type="button"
         class="ai-chat-image-lightbox__nav"
-        aria-label="下一张"
+        :aria-label="t('preview.nextAriaLabel')"
         @click="move(1)"
       >
         <svg

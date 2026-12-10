@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { toolCallKey } from './toolCallContext'
+import { useAiChatI18n } from '../i18n/index'
 
 const props = defineProps<{ summary?: string; count?: string | number }>()
 const toolCall = inject(toolCallKey)
+const { t } = useAiChatI18n()
 const title = computed(() => {
   const call = toolCall?.value
-  return props.summary ?? (call?.id === undefined ? call?.content : call.name) ?? '工具调用'
+  return (
+    props.summary ??
+    (call?.id === undefined ? call?.content : call.name) ??
+    t('toolCall.defaultTitle')
+  )
 })
 </script>
 

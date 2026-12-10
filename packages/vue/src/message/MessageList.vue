@@ -5,9 +5,11 @@ import Conversation from '../conversation/Conversation.vue'
 import ConversationContent from '../conversation/ConversationContent.vue'
 import MessageBubble from './MessageBubble.vue'
 import { scrollAnchorKey } from '../conversation/useScrollAnchor'
+import { useAiChatI18n } from '../i18n/index'
 
 const props = defineProps<{ messages: Message[] }>()
 const anchor = inject(scrollAnchorKey, null)
+const { t } = useAiChatI18n()
 
 // ResizeObserver handles layout changes. Also follow content mutations in environments without it.
 watch(
@@ -24,7 +26,12 @@ watch(
       :unbounded="anchor ? undefined : true"
       :log="anchor ? undefined : false"
     >
-      <div class="ai-chat-message-list" role="log" aria-label="对话消息" aria-live="polite">
+      <div
+        class="ai-chat-message-list"
+        role="log"
+        :aria-label="t('messageList.ariaLabel')"
+        aria-live="polite"
+      >
         <div
           v-for="(message, index) in messages"
           :key="message.id"

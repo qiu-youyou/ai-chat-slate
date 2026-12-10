@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { formatToolValue, toolCallKey } from './toolCallContext'
+import { useAiChatI18n } from '../i18n/index'
 
 const toolCall = inject(toolCallKey)
+const { t } = useAiChatI18n()
 const output = computed(() => {
   const call = toolCall?.value
   if (call?.id === undefined) return undefined
-  if ('error' in call) return { label: '执行失败', text: call.error, duration: call.duration }
+  if ('error' in call)
+    return { label: t('toolCall.outputFailed'), text: call.error, duration: call.duration }
   if ('result' in call)
-    return { label: '执行成功', text: formatToolValue(call.result), duration: call.duration }
+    return {
+      label: t('toolCall.outputSuccess'),
+      text: formatToolValue(call.result),
+      duration: call.duration,
+    }
   return undefined
 })
 </script>

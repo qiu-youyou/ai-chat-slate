@@ -3,11 +3,14 @@ import { computed, ref } from 'vue'
 import PromptInputTextarea from './PromptInputTextarea.vue'
 import PromptInputSubmit from './PromptInputSubmit.vue'
 import { providePromptInput } from './promptInputContext'
+import { useAiChatI18n } from '../i18n/index'
 
+const { t } = useAiChatI18n()
 const props = withDefaults(defineProps<{ disabled?: boolean; placeholder?: string }>(), {
   disabled: false,
-  placeholder: '输入消息，Enter 发送，Shift+Enter 换行',
+  placeholder: undefined,
 })
+const defaultPlaceholder = t('promptInput.placeholder')
 const emit = defineEmits<{ send: [content: string]; abort: [] }>()
 const draft = ref('')
 const disabled = computed(() => props.disabled)
@@ -31,7 +34,7 @@ const { submit } = providePromptInput(
       <div v-if="$slots.prepend" class="ai-chat-input-area__prepend"><slot name="prepend" /></div>
       <PromptInputTextarea
         class="ai-chat-input-area__textarea"
-        :placeholder="placeholder"
+        :placeholder="placeholder ?? defaultPlaceholder"
         :max-height="200"
       />
       <PromptInputSubmit />
