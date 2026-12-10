@@ -4,6 +4,7 @@ import { withBase } from 'vitepress'
 import type { Message as ChatMessage, ThinkingInfo } from '@ai-chat/core'
 import { MarkdownRenderer } from '@ai-chat/markdown'
 import {
+  ComparisonMessage,
   Message,
   MessageContent,
   MessageAttachments,
@@ -113,6 +114,26 @@ function copyReply() {
             math
             @copy="emit('copyCode', $event)"
           />
+          <ComparisonMessage
+            v-if="message.comparison"
+            :comparison="message.comparison"
+            style="margin-top: 10px"
+          >
+            <template #left>
+              <MarkdownRenderer
+                :content="message.comparison.left.content"
+                :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
+                :copy-feedback="false"
+              />
+            </template>
+            <template #right>
+              <MarkdownRenderer
+                :content="message.comparison.right.content"
+                :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
+                :copy-feedback="false"
+              />
+            </template>
+          </ComparisonMessage>
         </div>
       </template>
       <template v-else>{{ message.content }}</template>

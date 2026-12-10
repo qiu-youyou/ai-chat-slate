@@ -34,6 +34,25 @@ const sampleReply = [
   '小屏幕上把侧栏收进抽屉，给消息和输入框留出完整宽度。',
 ].join('\n')
 
+/** 思考过程示例：模拟已完成的思考块 */
+const thinkingExample =
+  '用户想要一个对比组件。先确认两侧内容是否都需要 Markdown 渲染，' +
+  '再决定布局用 grid 还是 flex。窄屏需要降级为单列，最后核对可访问性要求。'
+
+/** A/B 对比示例：两条候选回复 */
+const comparisonExample = {
+  label: '回复对比',
+  left: {
+    label: '简洁版',
+    content: 'CSS Grid 布局：`grid-template-rows: auto 1fr auto`，一行搞定三段式布局。',
+  },
+  right: {
+    label: '详尽版',
+    content:
+      '推荐用 CSS Grid：\n\n```css\n.chat-layout {\n  display: grid;\n  grid-template-rows: auto minmax(0, 1fr) auto;\n  height: 100dvh;\n}\n```\n\n消息区 `minmax(0, 1fr)` 独立滚动，输入区始终可见。',
+  },
+}
+
 const markdownExample = [
   '# 聊天工作台排版示例',
   '',
@@ -171,6 +190,20 @@ const examples = [
     '移动端输入区怎么安排附件和发送按钮？',
     '把附件放在工具栏左侧，把发送放在最右侧。键盘弹起时保持输入框与发送按钮可见，并预留底部安全区。',
   ],
+  [
+    'thinking-demo',
+    '思考过程展示',
+    '最近 7 天',
+    '怎么在消息中展示模型的思考过程？',
+    '在消息顶部加一个可折叠的思考块。流式期间自动展开实时显示，结束后折叠为"已思考 X 秒"。',
+  ],
+  [
+    'comparison-demo',
+    'A/B 回复对比',
+    '最近 7 天',
+    '怎么让用户对比两条不同的回复？',
+    '用左右双栏展示两条候选，各自独立滚动，标题说明差异。',
+  ],
 ] as const
 
 export const suggestions = [
@@ -201,14 +234,25 @@ export function createPlaygroundSessions(settings: () => { mode: ReplyMode; mode
 
   const history = examples.map(([id, title, group, question, answer]) => {
     const createdAt = new Date('2026-12-07T10:24:00+08:00')
+    const assistantMsg: Message = {
+      id: id + '-assistant',
+      role: 'assistant',
+      content: answer,
+      createdAt,
+    }
+    // 思考过程示例：给 assistant 消息附加已完成的 thinking
+    if (id === 'thinking-demo') {
+      assistantMsg.thinking = { content: thinkingExample, active: false, duration: 3200 }
+    }
+    // A/B 对比示例：给 assistant 消息附加 comparison
+    if (id === 'comparison-demo') {
+      assistantMsg.comparison = comparisonExample
+    }
     return createSession(
       id,
       title,
       group,
-      [
-        { id: id + '-user', role: 'user', content: question, createdAt },
-        { id: id + '-assistant', role: 'assistant', content: answer, createdAt },
-      ],
+      [{ id: id + '-user', role: 'user', content: question, createdAt }, assistantMsg],
       id === sampleId ? '帮我补一版移动端的输入区。' : '',
     )
   })
