@@ -12,7 +12,7 @@ export default defineConfig({
       fileName: (format) => (format === 'es' ? 'index.mjs' : 'index.cjs'),
     },
     rollupOptions: {
-      external: ['vue', '@ai-chat/core'],
+      external: ['vue', '@ai-chat/core', 'vue-i18n'],
     },
   },
 })
