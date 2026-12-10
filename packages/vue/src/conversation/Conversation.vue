@@ -10,6 +10,7 @@ import type { ThemeOverrides, ThemePresetKey } from '../theme/presets'
 import { useSystemTheme } from '../theme/useTheme'
 import { useThemePreset } from '../theme/useThemePreset'
 import { scrollAnchorKey, useScrollAnchor } from './useScrollAnchor'
+import { provideAiChatI18n } from '../i18n/index'
 
 defineOptions({ name: 'ChatConversation' })
 const props = withDefaults(
@@ -21,6 +22,7 @@ const props = withDefaults(
   }>(),
   { autoScroll: true, darkMode: undefined, theme: undefined, customTheme: undefined },
 )
+provideAiChatI18n()
 const systemTheme = useSystemTheme()
 const mode = computed(() =>
   props.darkMode === 'auto'
