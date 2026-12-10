@@ -62,3 +62,5 @@ export { themeTokens, tokenGroups, tokenProperties } from './theme/tokens-meta'
 export type { ThemeMode, ThemeToken, TokenLayer } from './theme/tokens-meta'
 export { themeBreakpoints } from './theme/breakpoints'
 export type { ThemeBreakpoint } from './theme/breakpoints'
+
+export { default as ImageLightbox } from './preview/ImageLightbox.vue'
