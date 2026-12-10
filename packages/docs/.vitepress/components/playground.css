@@ -2,6 +2,10 @@
   position: relative;
   isolation: isolate;
   --docs-header-height: calc(var(--vp-nav-height, 64px) + var(--vp-layout-top-height, 0px));
+  --paper: #ffffff;
+  --ink: #25243a;
+  --muted: #67657d;
+  --accent: #5144a7;
   --rail: #f7f6fb;
   --line: #e8e6ef;
   --accent-deep: #43358f;
@@ -30,6 +34,10 @@
   background: var(--paper);
 }
 .slate-playground[data-theme='dark'] {
+  --paper: #1e1d29;
+  --ink: #efedf6;
+  --muted: #b6b2c7;
+  --accent: #b8a9ff;
   --rail: #181721;
   --line: #38364a;
   --accent-deep: #d3c8ff;

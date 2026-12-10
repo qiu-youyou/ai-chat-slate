@@ -318,7 +318,7 @@ onUnmounted(() => {
             </div>
           </div>
         </header>
-        <Conversation ref="thread" class="thread">
+        <Conversation ref="thread" class="thread" :dark-mode="theme === 'dark'">
           <ConversationContent :id="prefix + '-thread'" ref="viewport" label="对话内容">
             <template v-if="messages.length" #header>
               <div class="thread__intro">

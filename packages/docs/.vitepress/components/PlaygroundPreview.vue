@@ -59,7 +59,7 @@ onUnmounted(abort)
       </span>
       <a :href="withBase('/playground')">打开 Playground</a>
     </div>
-    <ChatWindow height="274px" class="playground__window">
+    <ChatWindow height="274px" class="playground__window" :dark-mode="isDark">
       <ConversationEmpty v-if="!messages.length" title="输入消息，开始对话" />
       <MessageList v-else v-slot="{ message }" :messages="messages">
         <Message :from="message.role">
