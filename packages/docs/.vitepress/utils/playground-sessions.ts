@@ -39,17 +39,52 @@ const thinkingExample =
   '用户想要一个对比组件。先确认两侧内容是否都需要 Markdown 渲染，' +
   '再决定布局用 grid 还是 flex。窄屏需要降级为单列，最后核对可访问性要求。'
 
-/** A/B 对比示例：两条候选回复 */
+/** A/B 对比示例：两条候选回复，对标图 1 效果 */
 const comparisonExample = {
   label: '回复对比',
   left: {
-    label: '简洁版',
-    content: 'CSS Grid 布局：`grid-template-rows: auto 1fr auto`，一行搞定三段式布局。',
+    label: '回复 A · 基础视角',
+    content: [
+      '**一律用 `ref`，心智模型最简单。**',
+      '',
+      '```ts',
+      "import { ref, computed } from 'vue'",
+      '',
+      'const count = ref(0)',
+      'const double = computed(() => count.value * 2)',
+      '```',
+      '',
+      '要点：',
+      '',
+      '- `ref` 可包装任意类型，访问统一走 `.value`',
+      '- 整体替换不丢响应性，解构安全',
+      '- `computed` 派生值自动追踪依赖并缓存',
+    ].join('\n'),
   },
   right: {
-    label: '详尽版',
-    content:
-      '推荐用 CSS Grid：\n\n```css\n.chat-layout {\n  display: grid;\n  grid-template-rows: auto minmax(0, 1fr) auto;\n  height: 100dvh;\n}\n```\n\n消息区 `minmax(0, 1fr)` 独立滚动，输入区始终可见。',
+    label: '回复 B · 工程视角',
+    content: [
+      '**按场景分工，工程上更好维护。**',
+      '',
+      '```ts',
+      "import { reactive, ref } from 'vue'",
+      '',
+      '// 组合式函数返回值 → ref（调用方可安全解构）',
+      'function useCounter() {',
+      '  const count = ref(0)',
+      '  return { count }',
+      '}',
+      '',
+      '// 组件内表单聚合 → reactive（免 .value 样板）',
+      "const form = reactive({ name: '', age: 0 })",
+      '```',
+      '',
+      '要点：',
+      '',
+      '- 对外暴露的 composable 一律返回 `ref`',
+      '- 组件内部聚合对象可用 `reactive` 减少样板',
+      '- 团队约定优先，风格统一胜于局部最优',
+    ].join('\n'),
   },
 }
 
@@ -201,8 +236,8 @@ const examples = [
     'comparison-demo',
     'A/B 回复对比',
     '最近 7 天',
-    '怎么让用户对比两条不同的回复？',
-    '用左右双栏展示两条候选，各自独立滚动，标题说明差异。',
+    'Vue 3 里响应式状态选 ref 还是 reactive？给我两个不同角度的回答',
+    '下面是两种常见立场的对比，各有侧重，可以根据团队实际情况选择。',
   ],
 ] as const
 

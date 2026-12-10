@@ -133,6 +133,16 @@ function copyReply() {
                 :copy-feedback="false"
               />
             </template>
+            <template #left-footer>
+              <button class="comparison-vote-btn" type="button" @click="emit('feedback', 'like')">
+                喜欢这个
+              </button>
+            </template>
+            <template #right-footer>
+              <button class="comparison-vote-btn" type="button" @click="emit('feedback', 'like')">
+                喜欢这个
+              </button>
+            </template>
           </ComparisonMessage>
         </div>
       </template>
@@ -140,3 +150,28 @@ function copyReply() {
     </MessageContent>
   </Message>
 </template>
+
+<style scoped>
+.comparison-vote-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 20px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.comparison-vote-btn:hover {
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+}
+</style>
