@@ -2,15 +2,18 @@
 import { inject, onMounted, onUnmounted, ref, watch } from 'vue'
 import { promptInputKey } from './promptInputContext'
 import { promptInputFilesKey } from './promptInputFiles'
+import { useAiChatI18n } from '../i18n/index'
 
+const { t } = useAiChatI18n()
 const props = withDefaults(
   defineProps<{
     placeholder?: string
     label?: string
     maxHeight?: number
   }>(),
-  { label: '消息', maxHeight: 130, placeholder: '' },
+  { label: undefined, maxHeight: 130, placeholder: '' },
 )
+const defaultLabel = t('promptInput.label')
 const { draft, disabled, submit, submission } = inject(promptInputKey)!
 const attachments = inject(promptInputFilesKey, null)
 const textarea = ref<HTMLTextAreaElement | null>(null)
@@ -82,7 +85,7 @@ defineExpose({ focus: () => textarea.value?.focus() })
     v-model="draft"
     class="ai-chat-prompt-input__textarea"
     :class="{ 'ai-chat-prompt-input__textarea--legacy': submission === 'manual' }"
-    :aria-label="label"
+    :aria-label="label ?? defaultLabel"
     :placeholder="placeholder"
     :disabled="disabled"
     rows="1"

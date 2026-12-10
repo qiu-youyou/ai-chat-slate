@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
 import type { ThinkingInfo } from '@ai-chat/core'
+import { useAiChatI18n } from '../i18n/index'
 
 const props = defineProps<{ info: ThinkingInfo }>()
 
+const { t } = useAiChatI18n()
 const expanded = ref(false)
 const userTouched = ref(false)
 
@@ -24,15 +26,15 @@ function toggle() {
 }
 
 const label = computed(() => {
-  if (props.info.active === true) return '正在思考…'
+  if (props.info.active === true) return t('thinking.active')
   if (props.info.active === false && props.info.duration != null) {
     const secs =
       props.info.duration < 10000
         ? (props.info.duration / 1000).toFixed(1)
         : String(Math.round(props.info.duration / 1000))
-    return `已思考 ${secs} 秒`
+    return t('thinking.completed', { seconds: secs })
   }
-  return '思考过程'
+  return t('thinking.defaultTitle')
 })
 </script>
 

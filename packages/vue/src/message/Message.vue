@@ -5,6 +5,7 @@ import { messageRoleKey } from './messageRole'
 import MessageAction from './MessageAction.vue'
 import MessageActions from './MessageActions.vue'
 import MessageAvatar from './MessageAvatar.vue'
+import { useAiChatI18n } from '../i18n/index'
 import type { MessageRole } from '@ai-chat/core'
 
 defineOptions({ name: 'ChatMessage' })
@@ -17,9 +18,10 @@ const props = withDefaults(
   }>(),
   { showActions: true, actionsMode: 'hover' },
 )
+const { t } = useAiChatI18n()
 const ratings = [
-  { value: 'like', label: '赞同回复' },
-  { value: 'dislike', label: '不赞同回复' },
+  { value: 'like', label: t('message.thumbUp') },
+  { value: 'dislike', label: t('message.thumbDown') },
 ] as const
 const feedback = defineModel<'like' | 'dislike' | null>('feedback')
 const emit = defineEmits<{ copy: [event: MouseEvent]; like: []; dislike: [] }>()
@@ -34,12 +36,12 @@ async function copy(event: MouseEvent) {
   if (!text?.trim()) return
   try {
     await navigator.clipboard.writeText(text)
-    copyStatus.value = '已复制回复'
+    copyStatus.value = t('message.copied')
     setTimeout(() => {
       copyStatus.value = ''
     }, 2000)
   } catch {
-    copyStatus.value = '复制失败'
+    copyStatus.value = t('message.copyFailed')
     setTimeout(() => {
       copyStatus.value = ''
     }, 2000)
@@ -78,7 +80,7 @@ const layout = computed(() => {
         v-else-if="from === 'assistant' && showActions"
         :class="{ 'ai-chat-message-actions--hidden': actionsMode === 'hover' && !isHovered }"
       >
-        <MessageAction label="复制回复" :disabled="copyDisabled" @click="copy"
+        <MessageAction :label="t('message.copy')" :disabled="copyDisabled" @click="copy"
           ><svg
             viewBox="0 0 24 24"
             fill="none"

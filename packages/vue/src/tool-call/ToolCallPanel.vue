@@ -7,19 +7,23 @@ import ToolCallContent from './ToolCallContent.vue'
 import ToolCallInput from './ToolCallInput.vue'
 import ToolCallOutput from './ToolCallOutput.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
+import { useAiChatI18n } from '../i18n/index'
 
 const props = defineProps<{ toolCall?: ToolCall | LegacyToolCall; defaultOpen?: boolean }>()
 provide(toolCallKey, toRef(props, 'toolCall'))
 const open = ref(props.defaultOpen ?? false)
+const { t } = useAiChatI18n()
 
 /** 计算工具调用的状态 */
 const status = computed(() => {
   const call = props.toolCall
-  if (!call || call.id === undefined) return { label: '未知', tone: 'warning' as const }
-  if ('error' in call && call.error) return { label: '失败', tone: 'error' as const }
+  if (!call || call.id === undefined)
+    return { label: t('toolCall.statusUnknown'), tone: 'warning' as const }
+  if ('error' in call && call.error)
+    return { label: t('toolCall.statusFailed'), tone: 'error' as const }
   if ('result' in call && call.result !== undefined)
-    return { label: '完成', tone: 'success' as const }
-  return { label: '调用中', tone: 'warning' as const }
+    return { label: t('toolCall.statusCompleted'), tone: 'success' as const }
+  return { label: t('toolCall.statusRunning'), tone: 'warning' as const }
 })
 
 /** 格式化耗时 */
@@ -32,7 +36,7 @@ const durationText = computed(() => {
 /** 标题显示的工具名 */
 const title = computed(() => {
   const call = props.toolCall
-  return call?.id === undefined ? call?.content : (call?.name ?? '工具调用')
+  return call?.id === undefined ? call?.content : (call?.name ?? t('toolCall.defaultTitle'))
 })
 </script>
 

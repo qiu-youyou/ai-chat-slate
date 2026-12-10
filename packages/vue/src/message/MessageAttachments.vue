@@ -4,6 +4,7 @@ import type { Attachment as AttachmentData } from '@ai-chat/core'
 import Attachment from '../attachment/Attachment.vue'
 import Attachments from '../attachment/Attachments.vue'
 import ImageLightbox from '../preview/ImageLightbox.vue'
+import { useAiChatI18n } from '../i18n/index'
 
 const props = defineProps<{
   attachments?: AttachmentData[]
@@ -11,6 +12,7 @@ const props = defineProps<{
   clickable?: boolean
 }>()
 
+const { t } = useAiChatI18n()
 const lightboxOpen = ref(false)
 const lightboxIndex = ref(0)
 
@@ -35,7 +37,7 @@ function openLightbox(attachment: AttachmentData) {
           <button
             type="button"
             class="ai-chat-message-attachments__thumb-btn"
-            :aria-label="'查看大图：' + attachment.name"
+            :aria-label="t('attachment.viewImage', { name: attachment.name })"
             @click="openLightbox(attachment)"
           >
             <Attachment :data="attachment" />

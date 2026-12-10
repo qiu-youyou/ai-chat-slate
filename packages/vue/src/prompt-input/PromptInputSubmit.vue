@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { inject } from 'vue'
 import { promptInputKey } from './promptInputContext'
+import { useAiChatI18n } from '../i18n/index'
 
 const { streaming, canSend, submit, abort, submission } = inject(promptInputKey)!
+const { t } = useAiChatI18n()
 
 function handleClick(event: MouseEvent) {
   if (streaming.value) {
@@ -24,8 +26,8 @@ function handleClick(event: MouseEvent) {
     "
     :type="streaming || submission === 'manual' ? 'button' : 'submit'"
     :disabled="!streaming && !canSend"
-    :aria-label="streaming ? '停止回复' : '发送消息'"
-    :title="streaming ? '停止回复' : '发送消息'"
+    :aria-label="streaming ? t('promptInput.stop') : t('promptInput.send')"
+    :title="streaming ? t('promptInput.stop') : t('promptInput.send')"
     @click="handleClick"
   >
     <slot v-if="streaming" name="stop"

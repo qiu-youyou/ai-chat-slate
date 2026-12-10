@@ -8,6 +8,7 @@ import type {
   PromptInputFileValidator,
   PromptInputUploader,
 } from './promptInputFiles'
+import { useAiChatI18n } from '../i18n/index'
 
 const props = withDefaults(
   defineProps<{
@@ -19,6 +20,7 @@ const props = withDefaults(
   }>(),
   { status: 'ready', attachments: () => [], uploadFiles: undefined, validateFile: undefined },
 )
+const { t } = useAiChatI18n()
 const draft = defineModel<string>({ default: '' })
 const files = defineModel<PromptInputFile[]>('files', { default: () => [] })
 const emit = defineEmits<{ send: [text: string, attachments?: Attachment[]]; abort: [] }>()
@@ -111,7 +113,7 @@ async function submitWithFiles(rawDraft: string) {
           !['image', 'file', 'audio'].includes(item.type),
       )
     ) {
-      throw new Error('上传返回的附件不完整，请重试。')
+      throw new Error(t('promptInput.uploadIncomplete'))
     }
     const draftChanged =
       draft.value !== rawDraft ||
@@ -127,7 +129,7 @@ async function submitWithFiles(rawDraft: string) {
   } catch (error) {
     if (upload !== attempt) return
     uploadError.value =
-      error instanceof Error && error.message ? error.message : '附件上传失败，请重试。'
+      error instanceof Error && error.message ? error.message : t('promptInput.uploadError')
     cancelUpload()
   } finally {
     if (upload === attempt) {
@@ -206,7 +208,9 @@ function onDrop(event: DragEvent) {
     @drop="onDrop"
   >
     <div class="ai-chat-prompt-input__layout"><slot /></div>
-    <p v-if="uploading" class="ai-chat-prompt-input__status" role="status">正在上传附件…</p>
+    <p v-if="uploading" class="ai-chat-prompt-input__status" role="status">
+      {{ t('promptInput.uploading') }}
+    </p>
     <p v-if="uploadError" class="ai-chat-prompt-input__error" role="alert">{{ uploadError }}</p>
     <ul v-if="fileErrors.length" class="ai-chat-prompt-input__error" role="alert">
       <li v-for="(error, index) in fileErrors" :key="index">{{ error }}</li>

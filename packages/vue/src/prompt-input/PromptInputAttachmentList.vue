@@ -9,8 +9,10 @@ import {
   Attachments,
 } from '../attachment'
 import { promptInputFilesKey } from './promptInputFiles'
+import { useAiChatI18n } from '../i18n/index'
 
 const { files, disabled, removeFile } = inject(promptInputFilesKey)!
+const { t } = useAiChatI18n()
 const images = shallowReactive(new Map<string, { file: File; url: string }>())
 const failedImages = shallowReactive(new Set<string>())
 const selected = ref<string>()
@@ -93,7 +95,11 @@ function attachmentData(id: string, file: File): AttachmentData {
 
 <template>
   <div v-if="files.length" class="ai-chat-prompt-attachments">
-    <Attachments class="ai-chat-prompt-attachments__list" aria-label="待发送附件" role="list">
+    <Attachments
+      class="ai-chat-prompt-attachments__list"
+      :aria-label="t('promptInput.attachmentsAriaLabel')"
+      role="list"
+    >
       <Attachment
         v-for="{ id, file } in files"
         :key="id"
@@ -108,7 +114,7 @@ function attachmentData(id: string, file: File): AttachmentData {
           v-if="images.has(id) && !failedImages.has(id)"
           type="button"
           class="ai-chat-prompt-attachments__thumbnail"
-          :aria-label="'查看大图：' + file.name"
+          :aria-label="t('attachment.viewImage', { name: file.name })"
           @click="preview(id, $event)"
         >
           <img :src="images.get(id)?.url" :alt="file.name" @error="failedImages.add(id)" />
@@ -136,7 +142,7 @@ function attachmentData(id: string, file: File): AttachmentData {
     <dialog
       ref="dialog"
       class="ai-chat-prompt-attachments__dialog"
-      aria-label="图片预览"
+      :aria-label="t('preview.imageAriaLabel')"
       @close="onClose"
       @keydown="onPreviewKey"
     >
@@ -152,7 +158,7 @@ function attachmentData(id: string, file: File): AttachmentData {
         <button
           type="button"
           class="ai-chat-prompt-attachments__preview-control"
-          aria-label="关闭图片预览"
+          :aria-label="t('preview.closeAriaLabel')"
           autofocus
           @click="closeImage"
         >
@@ -176,7 +182,7 @@ function attachmentData(id: string, file: File): AttachmentData {
           v-if="previewIds.length > 1"
           type="button"
           class="ai-chat-prompt-attachments__preview-control"
-          aria-label="上一张"
+          :aria-label="t('preview.prevAriaLabel')"
           @click="moveImage(-1)"
         >
           <svg
@@ -201,7 +207,7 @@ function attachmentData(id: string, file: File): AttachmentData {
           v-if="previewIds.length > 1"
           type="button"
           class="ai-chat-prompt-attachments__preview-control"
-          aria-label="下一张"
+          :aria-label="t('preview.nextAriaLabel')"
           @click="moveImage(1)"
         >
           <svg
