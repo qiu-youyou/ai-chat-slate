@@ -10,3 +10,4 @@ coverage/
 .env.*
 .claude/worktrees/
 .claude/run/*.lock
+.codex/worktrees/

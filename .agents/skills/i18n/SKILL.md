@@ -1,7 +1,6 @@
 ---
 name: i18n
-description: 自动为新组件和页面添加 i18n 支持并翻译文案
-trigger: 创建新组件、页面或发现硬编码文案时使用
+description: 为 ai-chat-slate 的 Vue 组件和 VitePress 页面添加中英文文案。创建组件或页面、修改用户可见文案或发现硬编码文案时使用。
 ---
 
 # i18n Skill
@@ -140,7 +139,7 @@ const { t } = useAiChatI18n()
 - [ ] 翻译准确且自然
 - [ ] 组件导入了 `useAiChatI18n`
 - [ ] 插值参数正确传递
-- [ ] 运行 `pnpm build` 验证类型检查通过
+- [ ] 运行 `pnpm build` 验证构建
 
 ## 示例
 

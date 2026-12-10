@@ -1,12 +1,3 @@
----
-paths:
-  - 'packages/vue/src/**/*'
-  - 'packages/markdown/src/**/*'
-  - 'packages/markdown/scripts/copy-math-assets.mjs'
-  - 'packages/markdown/preview/**/*'
-  - 'packages/docs/.vitepress/**/*'
----
-
 # 前端主题与样式
 
 ## 样式边界

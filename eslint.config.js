@@ -7,6 +7,8 @@ import tseslint from 'typescript-eslint'
 export default defineConfig(
   globalIgnores([
     '.claude/',
+    '.agents/',
+    '.codex/',
     'scripts/',
     '**/.pnpm-store/',
     '**/dist/',

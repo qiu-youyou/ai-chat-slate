@@ -1,0 +1,10 @@
+version = 1
+name = "ai-chat-slate"
+
+[setup]
+script = ""
+
+[[actions]]
+name = "Run"
+icon = "run"
+command = "pnpm dev"

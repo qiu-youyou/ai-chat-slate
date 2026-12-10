@@ -6,8 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/auto-docs-commit.mjs\" pre-commit",
-            "if": "Bash(git commit*)"
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/check-api-docs.mjs\"",
+            "timeout": 30
           }
         ]
       }

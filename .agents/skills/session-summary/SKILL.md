@@ -17,10 +17,9 @@ description: 当用户询问项目状态或需要总结当前工作进展时使�
 
 1. 运行 `git log --oneline -20` 查看最近提交
 2. 运行 `git status` 和 `git diff --name-only` 查看变更
-3. 运行 `find . -name "*.ts" -o -name "*.vue" -o -name "*.js" | wc -l` 统计代码规模
-4. 运行 `grep -r "TODO\|FIXME\|HACK\|XXX" --include="*.ts" --include="*.vue" . 2>/dev/null | head -20` 查找技术债
+3. 运行 `rg --files packages -g '*.ts' -g '*.vue' -g '*.js' -g '!**/dist/**' -g '!**/node_modules/**'` 列出源码文件，再统计文件数和总行数
+4. 运行 `rg -n 'TODO|FIXME|HACK|XXX' packages -g '*.ts' -g '*.vue' -g '!**/dist/**' -g '!**/node_modules/**' | head -20` 查找技术债
 5. 运行 `ls -la packages/` 了解项目结构
-6. 如果存在 `.claude/reflect-queue.md`，读取其中的学习记录
 
 ## 输出格式
 
@@ -54,5 +53,5 @@ description: 当用户询问项目状态或需要总结当前工作进展时使�
 ## 注意事项
 
 - 如果没有找到特定信息，如实告知用户
-- 技术债部分如果为空，说明当前代码比较干净
+- 技术债部分如果为空，说明本次检查未发现相关标记
 - 下一步建议应该具体、可执行

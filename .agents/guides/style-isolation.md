@@ -1,11 +1,3 @@
----
-paths:
-  - 'packages/vue/src/**/*'
-  - 'packages/markdown/src/**/*'
-  - 'packages/markdown/scripts/copy-math-assets.mjs'
-  - 'packages/markdown/preview/**/*'
----
-
 # 组件样式隔离
 
 - 自有类名使用 `ai-chat-` 前缀，组件的子元素和变体使用 BEM 命名。
