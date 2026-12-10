@@ -177,4 +177,3 @@ const messages: Message[] = [
 ## 相关组件
 
 - [ToolCall](/components/tool-call) - 底层工具调用容器
-- [StatusBadge](/components/status-badge) - 状态徽章组件

@@ -109,6 +109,7 @@ export default defineConfig({
           text: 'AI 过程展示',
           items: [
             { text: 'ToolCall', link: '/components/tool-call' },
+            { text: 'ToolCallPanel', link: '/components/tool-call-panel' },
             { text: 'ThinkingBlock', link: '/components/thinking-block' },
             { text: 'ThinkingChain', link: '/components/thinking-chain' },
             { text: 'ComparisonMessage', link: '/components/comparison-message' },
