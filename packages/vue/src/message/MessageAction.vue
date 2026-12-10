@@ -1,5 +1,11 @@
 <script setup lang="ts">
-defineProps<{ label: string; disabled?: boolean; pressed?: boolean }>()
+defineProps<{
+  label: string
+  disabled?: boolean
+  pressed?: boolean
+  activeIcon?: string
+  inactiveIcon?: string
+}>()
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 </script>
 
@@ -7,6 +13,7 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
   <button
     type="button"
     class="ai-chat-message-action"
+    :class="{ 'ai-chat-message-action--pressed': pressed }"
     :aria-label="label"
     :title="label"
     :disabled="disabled"
@@ -34,9 +41,8 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
   .ai-chat-message-action:hover:not(:disabled) {
     background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg));
   }
-  .ai-chat-message-action[aria-pressed='true'] {
+  .ai-chat-message-action--pressed {
     color: var(--ai-chat-primary, var(--_ai-chat-primary));
-    background: var(--ai-chat-active-bg, var(--_ai-chat-active-bg));
   }
   .ai-chat-message-action:focus-visible {
     outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary));
