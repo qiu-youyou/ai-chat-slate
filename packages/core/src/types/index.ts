@@ -10,6 +10,10 @@ export interface Attachment {
   name: string
   mimeType: string
   size?: number
+  /** 本地稳定 ID，用于上传去重和大图导航（可选） */
+  id?: string
+  /** base64 数据 URL，随消息发给多模态模型（可选） */
+  dataUrl?: string
 }
 
 /** 按调用 ID 累积的工具调用，参数保留为 JSON 文本 */
@@ -30,6 +34,35 @@ export interface LegacyToolCall {
   metadata?: Record<string, unknown>
 }
 
+/** 结构化思维链的单个步骤（RAG / Agent 场景服务端组装） */
+export interface ThinkingStep {
+  id: string
+  label: string
+  status: 'pending' | 'active' | 'complete' | 'error'
+  content?: string
+  error?: string
+  duration?: number
+}
+
+/** 思考型模型的推理过程信息 */
+export interface ThinkingInfo {
+  content: string
+  /** 思考是否仍在进行：流式期间由 useChat 维护，首个非 thinking 内容帧到达即置 false */
+  active?: boolean
+  /** 思考耗时（毫秒） */
+  duration?: number
+  startTime?: Date
+  /** 结构化多步骤思维链（可选渐进增强） */
+  steps?: ThinkingStep[]
+}
+
+/** A/B 对比回复的单侧内容 */
+export interface ComparisonItem {
+  label?: string
+  content: string
+  metadata?: Record<string, unknown>
+}
+
 export interface MessageMetadata extends Record<string, unknown> {
   thinking?: string[]
   toolCalls?: Array<ToolCall | LegacyToolCall>
@@ -40,7 +73,11 @@ export interface Message {
   id: string
   role: MessageRole
   content: string
+  /** 思考型模型的推理过程（流式期间由 useChat 维护） */
+  thinking?: ThinkingInfo
   attachments?: Attachment[]
+  /** A/B 对比回复载荷（服务端在两个候选中给出） */
+  comparison?: { left: ComparisonItem; right: ComparisonItem; label?: string }
   metadata?: MessageMetadata
   createdAt: Date
 }
