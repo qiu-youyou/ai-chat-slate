@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { inject, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
+import { useAiChatI18n } from '../i18n/index'
 import { scrollAnchorKey } from './useScrollAnchor'
 
-withDefaults(defineProps<{ label?: string; unbounded?: boolean; log?: boolean }>(), {
-  label: '对话内容',
+const props = withDefaults(defineProps<{ label?: string; unbounded?: boolean; log?: boolean }>(), {
+  label: undefined,
   log: true,
 })
+const { t } = useAiChatI18n()
+const logLabel = computed(() => props.label ?? t('conversation.content'))
 const anchor = inject(scrollAnchorKey, null)
 const viewport = anchor?.viewport ?? ref(null)
 
@@ -25,7 +28,7 @@ defineExpose({ focus })
     class="ai-chat-conversation__viewport"
     :tabindex="log ? 0 : undefined"
     :role="log ? 'region' : undefined"
-    :aria-label="log ? label : undefined"
+    :aria-label="log ? logLabel : undefined"
   >
     <div
       :ref="setContent"
@@ -33,7 +36,7 @@ defineExpose({ focus })
       :class="{ 'ai-chat-conversation__content--unbounded': unbounded }"
     >
       <slot name="header" />
-      <div v-if="log" class="ai-chat-conversation__log" role="log" :aria-label="label">
+      <div v-if="log" class="ai-chat-conversation__log" role="log" :aria-label="logLabel">
         <slot />
       </div>
       <slot v-else />

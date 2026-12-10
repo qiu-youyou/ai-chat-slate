@@ -10,6 +10,11 @@ export default {
     copyFailed: 'Copy failed',
     thumbUp: 'Like reply',
     thumbDown: 'Dislike reply',
+    system: 'System',
+  },
+  conversation: {
+    content: 'Conversation',
+    scrollToLatest: 'Jump to latest message',
   },
   messageList: {
     ariaLabel: 'Conversation messages',
@@ -17,6 +22,8 @@ export default {
   attachment: {
     viewImage: 'View image: {name}',
     empty: 'No attachments',
+    remove: 'Remove attachment',
+    removeNamed: 'Remove {name}',
   },
   thinking: {
     active: 'Thinking…',
@@ -31,6 +38,7 @@ export default {
     statusRunning: 'Running',
     outputFailed: 'Execution failed',
     outputSuccess: 'Execution succeeded',
+    arguments: 'Arguments',
   },
   promptInput: {
     send: 'Send message',
@@ -41,6 +49,8 @@ export default {
     uploadError: 'Failed to upload attachment. Please try again.',
     uploadIncomplete: 'Uploaded attachment is incomplete. Please try again.',
     attachmentsAriaLabel: 'Attachments to send',
+    addImage: 'Add image',
+    addFile: 'Add attachment',
   },
   preview: {
     imageAriaLabel: 'Image preview',

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
+import { useAiChatI18n } from '../i18n/index'
 import { formatToolValue, toolCallKey } from './toolCallContext'
 
 const toolCall = inject(toolCallKey)
+const { t } = useAiChatI18n()
 const input = computed(() => {
   const call = toolCall?.value
   if (call?.id === undefined) return call?.content
@@ -18,7 +20,7 @@ const input = computed(() => {
 <template>
   <div v-if="input" class="ai-chat-tool-call__input">
     <slot :input="input"
-      ><strong>参数</strong>
+      ><strong>{{ t('toolCall.arguments') }}</strong>
       <pre tabindex="0">{{ input }}</pre>
     </slot>
   </div>

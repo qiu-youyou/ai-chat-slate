@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { inject } from 'vue'
+import { computed, inject } from 'vue'
+import { useAiChatI18n } from '../i18n/index'
 import { scrollAnchorKey } from './useScrollAnchor'
-withDefaults(defineProps<{ label?: string }>(), { label: '回到最新消息' })
+const props = defineProps<{ label?: string }>()
+const { t } = useAiChatI18n()
+const buttonLabel = computed(() => props.label ?? t('conversation.scrollToLatest'))
 const anchor = inject(scrollAnchorKey, null)
 
 function returnToBottom() {
@@ -15,8 +18,8 @@ function returnToBottom() {
     v-if="anchor && !anchor.atBottom.value"
     type="button"
     class="ai-chat-conversation__scroll"
-    :aria-label="label"
-    :title="label"
+    :aria-label="buttonLabel"
+    :title="buttonLabel"
     @click="returnToBottom"
   >
     <slot>↓</slot>

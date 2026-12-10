@@ -13,7 +13,6 @@ const props = withDefaults(
   }>(),
   { label: undefined, maxHeight: 130, placeholder: '' },
 )
-const defaultLabel = t('promptInput.label')
 const { draft, disabled, submit, submission } = inject(promptInputKey)!
 const attachments = inject(promptInputFilesKey, null)
 const textarea = ref<HTMLTextAreaElement | null>(null)
@@ -85,7 +84,7 @@ defineExpose({ focus: () => textarea.value?.focus() })
     v-model="draft"
     class="ai-chat-prompt-input__textarea"
     :class="{ 'ai-chat-prompt-input__textarea--legacy': submission === 'manual' }"
-    :aria-label="label ?? defaultLabel"
+    :aria-label="label ?? t('promptInput.label')"
     :placeholder="placeholder"
     :disabled="disabled"
     rows="1"

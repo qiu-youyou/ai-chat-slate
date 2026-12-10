@@ -10,6 +10,11 @@ export default {
     copyFailed: '复制失败',
     thumbUp: '赞同回复',
     thumbDown: '不赞同回复',
+    system: '系统',
+  },
+  conversation: {
+    content: '对话内容',
+    scrollToLatest: '回到最新消息',
   },
   messageList: {
     ariaLabel: '对话消息',
@@ -17,6 +22,8 @@ export default {
   attachment: {
     viewImage: '查看大图：{name}',
     empty: '暂无附件',
+    remove: '移除附件',
+    removeNamed: '移除 {name}',
   },
   thinking: {
     active: '正在思考…',
@@ -31,6 +38,7 @@ export default {
     statusRunning: '调用中',
     outputFailed: '执行失败',
     outputSuccess: '执行成功',
+    arguments: '参数',
   },
   promptInput: {
     send: '发送消息',
@@ -41,6 +49,8 @@ export default {
     uploadError: '附件上传失败，请重试。',
     uploadIncomplete: '上传返回的附件不完整，请重试。',
     attachmentsAriaLabel: '待发送附件',
+    addImage: '添加图片',
+    addFile: '添加附件',
   },
   preview: {
     imageAriaLabel: '图片预览',

@@ -1,30 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useAiChatI18n } from './index'
-import type { SupportedLocale } from './types'
 
 const { t, locale } = useAiChatI18n()
 
-const locales: { value: SupportedLocale; label: string }[] = [
-  { value: 'zh-CN', label: t('languageToggle.zhCN') },
-  { value: 'en', label: t('languageToggle.en') },
-]
-
-const currentLocaleLabel = computed(() => {
-  return locales.find((l) => l.value === locale.value)?.label ?? locale.value
-})
-
 function toggleLocale() {
-  const currentIndex = locales.findIndex((l) => l.value === locale.value)
-  const nextIndex = (currentIndex + 1) % locales.length
-  locale.value = locales[nextIndex].value
-
-  // 持久化到 localStorage
-  try {
-    localStorage.setItem('ai-chat-locale', locale.value)
-  } catch {
-    // ignore storage errors
-  }
+  locale.value = locale.value === 'zh-CN' ? 'en' : 'zh-CN'
 }
 </script>
 
@@ -33,6 +13,7 @@ function toggleLocale() {
     type="button"
     class="ai-chat-language-toggle"
     :aria-label="t('languageToggle.ariaLabel')"
+    :lang="locale"
     @click="toggleLocale"
   >
     <svg
@@ -49,7 +30,9 @@ function toggleLocale() {
       <path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z" />
       <path d="M2 12h20" />
     </svg>
-    <span class="ai-chat-language-toggle__label">{{ currentLocaleLabel }}</span>
+    <span class="ai-chat-language-toggle__label">
+      {{ t(locale === 'zh-CN' ? 'languageToggle.zhCN' : 'languageToggle.en') }}
+    </span>
   </button>
 </template>
 

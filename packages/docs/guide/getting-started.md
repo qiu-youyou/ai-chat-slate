@@ -7,7 +7,7 @@ AI Chatslate 是一套 Vue 3 聊天组件。用 `useChat` 管理消息和流式�
 包发布后，在 Vue 项目中安装聊天核心和组件。
 
 ```bash
-pnpm add @ai-chat/core @ai-chat/vue
+pnpm add @ai-chat/core @ai-chat/vue vue-i18n@^11
 ```
 
 包发布前，可以在仓库中运行 `pnpm install` 和 `pnpm dev`，直接体验 [Playground](/playground)。需要把包接入另一个项目时，参照[从源码安装](/guide/installation#从源码安装)。

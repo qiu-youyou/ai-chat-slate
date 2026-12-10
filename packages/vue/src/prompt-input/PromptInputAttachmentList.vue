@@ -121,7 +121,7 @@ function attachmentData(id: string, file: File): AttachmentData {
         </button>
         <template v-else><AttachmentPreview /><AttachmentInfo /></template>
         <AttachmentRemove
-          :label="'移除 ' + file.name"
+          :label="t('attachment.removeNamed', { name: file.name })"
           class="ai-chat-prompt-attachments__remove"
           :disabled="disabled"
           @remove="removeFile(id)"

@@ -13,7 +13,7 @@
 包发布后，在 Vue 项目中安装聊天核心和组件。
 
 ```bash
-pnpm add @ai-chat/core @ai-chat/vue
+pnpm add @ai-chat/core @ai-chat/vue vue-i18n@^11
 ```
 
 在应用入口引入 Vue 组件的样式。
@@ -54,7 +54,7 @@ pnpm --dir packages/markdown pack --pack-destination "$PWD/dist"
 然后在 Vue 项目中安装生成的包，把路径和版本号换成实际值。
 
 ```bash
-pnpm add /path/to/ai-chat-slate/dist/aichatslate-core-0.1.0.tgz /path/to/ai-chat-slate/dist/aichatslate-vue-0.1.0.tgz
+pnpm add /path/to/ai-chat-slate/dist/aichatslate-core-0.1.0.tgz /path/to/ai-chat-slate/dist/aichatslate-vue-0.1.0.tgz vue-i18n@^11
 pnpm add /path/to/ai-chat-slate/dist/aichatslate-markdown-0.1.0.tgz
 ```
 

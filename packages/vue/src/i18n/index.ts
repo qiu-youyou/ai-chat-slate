@@ -1,4 +1,4 @@
-import { inject, provide, type InjectionKey } from 'vue'
+import { effectScope, getCurrentInstance, inject, provide, type App, type InjectionKey } from 'vue'
 import { createI18n } from 'vue-i18n'
 import zhCN from './locales/zh-CN'
 import en from './locales/en'
@@ -6,23 +6,21 @@ import type { LocaleOptions, MessageSchema, SupportedLocale } from './types'
 
 export type { MessageSchema, SupportedLocale, LocaleOptions } from './types'
 
-/**
- * 全局默认 i18n 实例
- */
-let defaultI18n: AiChatI18n | undefined
+const defaultI18nByApp = new WeakMap<App, AiChatI18n>()
 
 /**
  * 创建 AI Chat 组件库的 i18n 实例
  */
 export function createAiChatI18n(options?: LocaleOptions) {
-  return createI18n<[MessageSchema], SupportedLocale>({
+  const messages: Record<SupportedLocale, MessageSchema> = {
+    'zh-CN': structuredClone(zhCN),
+    en: structuredClone(en),
+  }
+  return createI18n({
     legacy: false,
     locale: options?.locale ?? 'zh-CN',
     fallbackLocale: options?.fallbackLocale ?? 'en',
-    messages: {
-      'zh-CN': zhCN,
-      en,
-    },
+    messages,
   })
 }
 
@@ -41,9 +39,7 @@ export const aiChatI18nKey: InjectionKey<AiChatI18n> = Symbol('aiChatI18n')
  * @param i18n 可选的自定义 i18n 实例，不传则创建默认实例
  */
 export function provideAiChatI18n(i18n?: AiChatI18n): void {
-  const instance = i18n ?? createAiChatI18n()
-  defaultI18n = instance
-  provide(aiChatI18nKey, instance)
+  provide(aiChatI18nKey, i18n ?? createAiChatI18n())
 }
 
 /**
@@ -51,17 +47,23 @@ export function provideAiChatI18n(i18n?: AiChatI18n): void {
  * @returns Composer 实例，提供 t、locale 等 API
  */
 export function useAiChatI18n() {
-  const i18nInstance = inject<AiChatI18n | null>(aiChatI18nKey, null)
+  const app = getCurrentInstance()?.appContext.app
+  if (!app) throw new Error('useAiChatI18n() must be called in component setup.')
 
-  // 如果外层提供了实例，直接使用
-  if (i18nInstance) {
-    return i18nInstance.global
+  const provided = inject(aiChatI18nKey, null)
+  if (provided) return provided.global
+
+  let fallback = defaultI18nByApp.get(app)
+  if (!fallback) {
+    // 默认实例的生命周期跟随 Vue 应用，可供独立挂载的兄弟组件共享。
+    const scope = effectScope(true)
+    fallback = scope.run(() => createAiChatI18n())!
+    defaultI18nByApp.set(app, fallback)
+    app.onUnmount(() => {
+      scope.stop()
+      defaultI18nByApp.delete(app)
+    })
   }
 
-  // 否则使用默认实例，不存在则创建
-  if (!defaultI18n) {
-    defaultI18n = createAiChatI18n()
-  }
-
-  return defaultI18n.global
+  return fallback.global
 }

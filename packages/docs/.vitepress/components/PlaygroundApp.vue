@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, useId } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import { withBase } from 'vitepress'
 import type { Attachment as AttachmentData } from '@ai-chat/core'
 import {
@@ -7,6 +7,9 @@ import {
   ConversationContent,
   ConversationEmpty,
   ConversationScrollBtn,
+  createAiChatI18n,
+  LanguageToggle,
+  provideAiChatI18n,
   Shimmer,
   useTheme,
 } from '@ai-chat/vue'
@@ -22,6 +25,10 @@ import { usePlaygroundMenu } from '../utils/usePlaygroundMenu'
 
 const mobileQuery = '(max-width: 800px), (max-width: 900px) and (max-height: 540px)'
 const themeKey = 'ai-chatslate-playground-theme'
+const localeKey = 'ai-chat-locale'
+const i18n = createAiChatI18n()
+provideAiChatI18n(i18n)
+const { locale } = i18n.global
 const prefix = useId()
 const chat = usePlaygroundChat()
 const {
@@ -179,6 +186,12 @@ async function copyText(text: string) {
 
 let cleanupMedia: (() => void) | undefined
 onMounted(() => {
+  try {
+    const savedLocale = localStorage.getItem(localeKey)
+    if (savedLocale === 'zh-CN' || savedLocale === 'en') locale.value = savedLocale
+  } catch {
+    // 浏览器禁用存储时仍可切换语言。
+  }
   const narrow = matchMedia(mobileQuery)
   const setNarrow = () => {
     mobile.value = narrow.matches
@@ -190,6 +203,13 @@ onMounted(() => {
   if (/Mac|iPhone|iPad|iPod/.test(navigator.platform)) sendShortcut.value = '⌘ + Enter'
   else shortcut.value = 'Ctrl K'
   document.addEventListener('keydown', onKey, true)
+})
+watch(locale, (value) => {
+  try {
+    localStorage.setItem(localeKey, value)
+  } catch {
+    // 浏览器禁用存储时仍可切换语言。
+  }
 })
 onUnmounted(() => {
   cleanupMedia?.()
@@ -276,6 +296,7 @@ onUnmounted(() => {
             <strong :title="title">{{ title }}</strong>
           </div>
           <div class="header__tools">
+            <LanguageToggle />
             <button
               type="button"
               class="button button--square theme-toggle"
@@ -319,7 +340,7 @@ onUnmounted(() => {
           </div>
         </header>
         <Conversation ref="thread" class="thread" :dark-mode="theme === 'dark'">
-          <ConversationContent :id="prefix + '-thread'" ref="viewport" label="对话内容">
+          <ConversationContent :id="prefix + '-thread'" ref="viewport">
             <template v-if="messages.length" #header>
               <div class="thread__intro">
                 <h1 class="thread__title">{{ title }}</h1>

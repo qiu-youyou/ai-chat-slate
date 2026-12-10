@@ -10,7 +10,6 @@ const props = withDefaults(defineProps<{ disabled?: boolean; placeholder?: strin
   disabled: false,
   placeholder: undefined,
 })
-const defaultPlaceholder = t('promptInput.placeholder')
 const emit = defineEmits<{ send: [content: string]; abort: [] }>()
 const draft = ref('')
 const disabled = computed(() => props.disabled)
@@ -34,7 +33,7 @@ const { submit } = providePromptInput(
       <div v-if="$slots.prepend" class="ai-chat-input-area__prepend"><slot name="prepend" /></div>
       <PromptInputTextarea
         class="ai-chat-input-area__textarea"
-        :placeholder="placeholder ?? defaultPlaceholder"
+        :placeholder="placeholder ?? t('promptInput.placeholder')"
         :max-height="200"
       />
       <PromptInputSubmit />

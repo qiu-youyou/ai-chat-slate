@@ -1,5 +1,10 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ label?: string }>(), { label: '移除附件' })
+import { computed } from 'vue'
+import { useAiChatI18n } from '../i18n/index'
+
+const props = defineProps<{ label?: string }>()
+const { t } = useAiChatI18n()
+const buttonLabel = computed(() => props.label ?? t('attachment.remove'))
 const emit = defineEmits<{ remove: [] }>()
 </script>
 
@@ -7,8 +12,8 @@ const emit = defineEmits<{ remove: [] }>()
   <button
     type="button"
     class="ai-chat-attachment__remove"
-    :aria-label="label"
-    :title="label"
+    :aria-label="buttonLabel"
+    :title="buttonLabel"
     @click="emit('remove')"
   >
     <slot>×</slot>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { MessageRole } from '@ai-chat/core'
-import { messageRoleLabels } from './messageRole'
+import { useAiChatI18n } from '../i18n/index'
 
 defineProps<{ role: MessageRole }>()
+const { t } = useAiChatI18n()
 </script>
 
 <template>
@@ -34,7 +35,7 @@ defineProps<{ role: MessageRole }>()
     <path d="M12 3.5 20.5 8 12 12.5 3.5 8 12 3.5Z" />
     <path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5" />
   </svg>
-  <span v-else>{{ messageRoleLabels[role] }}</span>
+  <span v-else>{{ t('message.system') }}</span>
 </template>
 
 <style scoped>

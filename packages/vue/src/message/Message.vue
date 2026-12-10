@@ -20,8 +20,8 @@ const props = withDefaults(
 )
 const { t } = useAiChatI18n()
 const ratings = [
-  { value: 'like', label: t('message.thumbUp') },
-  { value: 'dislike', label: t('message.thumbDown') },
+  { value: 'like', label: 'message.thumbUp' },
+  { value: 'dislike', label: 'message.thumbDown' },
 ] as const
 const feedback = defineModel<'like' | 'dislike' | null>('feedback')
 const emit = defineEmits<{ copy: [event: MouseEvent]; like: []; dislike: [] }>()
@@ -96,7 +96,7 @@ const layout = computed(() => {
         <MessageAction
           v-for="{ value, label } in ratings"
           :key="value"
-          :label="label"
+          :label="t(label)"
           :pressed="feedback === value"
           @click="rate(value)"
         >

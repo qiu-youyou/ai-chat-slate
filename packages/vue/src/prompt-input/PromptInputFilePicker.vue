@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue'
+import { useAiChatI18n } from '../i18n/index'
 import PromptInputButton from './PromptInputButton.vue'
 import { promptInputFilesKey } from './promptInputFiles'
 
 const props = defineProps<{ kind: 'image' | 'file'; label?: string }>()
+const { t } = useAiChatI18n()
 const { enabled, disabled, addFiles } = inject(promptInputFilesKey)!
 const input = ref<HTMLInputElement | null>(null)
 const buttonLabel = computed(
-  () => props.label ?? (props.kind === 'image' ? '添加图片' : '添加附件'),
+  () => props.label ?? t(props.kind === 'image' ? 'promptInput.addImage' : 'promptInput.addFile'),
 )
 
 function onChange(event: Event) {

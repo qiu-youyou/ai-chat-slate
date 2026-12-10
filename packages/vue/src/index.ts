@@ -67,5 +67,6 @@ export type { ThemeBreakpoint } from './theme/breakpoints'
 export { default as ImageLightbox } from './preview/ImageLightbox.vue'
 
 export { createAiChatI18n, provideAiChatI18n, useAiChatI18n, aiChatI18nKey } from './i18n/index'
+export type { AiChatI18n } from './i18n/index'
 export type { MessageSchema, SupportedLocale, LocaleOptions } from './i18n/types'
 export { default as LanguageToggle } from './i18n/LanguageToggle.vue'

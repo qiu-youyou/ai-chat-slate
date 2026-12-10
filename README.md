@@ -56,7 +56,7 @@ ai-chat-slate/
 在 Vue 3.5+ 应用中使用组件库时，先安装 `core` 和 `vue`，需要富文本时再引入 `markdown`。库包发布后可以通过 npm registry 安装。
 
 ```bash
-pnpm add @ai-chat/core @ai-chat/vue
+pnpm add @ai-chat/core @ai-chat/vue vue-i18n@^11
 # 可选，安装 Markdown 渲染组件
 pnpm add @ai-chat/markdown
 ```

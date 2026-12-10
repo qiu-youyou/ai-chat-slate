@@ -1,13 +1,18 @@
 /**
- * 语言包消息类型（从中文语言包推断结构）
+ * 内置语言包共享的消息结构
  */
-export interface MessageSchema {
+export type MessageSchema = {
   message: {
     copy: string
     copied: string
     copyFailed: string
     thumbUp: string
     thumbDown: string
+    system: string
+  }
+  conversation: {
+    content: string
+    scrollToLatest: string
   }
   messageList: {
     ariaLabel: string
@@ -15,6 +20,8 @@ export interface MessageSchema {
   attachment: {
     viewImage: string
     empty: string
+    remove: string
+    removeNamed: string
   }
   thinking: {
     active: string
@@ -29,6 +36,7 @@ export interface MessageSchema {
     statusRunning: string
     outputFailed: string
     outputSuccess: string
+    arguments: string
   }
   promptInput: {
     send: string
@@ -39,6 +47,8 @@ export interface MessageSchema {
     uploadError: string
     uploadIncomplete: string
     attachmentsAriaLabel: string
+    addImage: string
+    addFile: string
   }
   preview: {
     imageAriaLabel: string
