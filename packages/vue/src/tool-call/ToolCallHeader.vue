@@ -12,7 +12,20 @@ const title = computed(() => {
 
 <template>
   <summary class="ai-chat-tool-call__header">
-    <slot name="icon" />
+    <slot name="icon"
+      ><svg
+        class="ai-chat-tool-call__icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m7 9 3 3-3 3m6 0h4" /></svg
+    ></slot>
     <slot
       >{{ title }}<template v-if="count !== undefined"> · {{ count }}</template></slot
     >
@@ -47,6 +60,12 @@ const title = computed(() => {
   }
   .ai-chat-tool-call__header:hover {
     background: var(--ai-chat-hover-bg, var(--_ai-chat-hover-bg));
+  }
+  .ai-chat-tool-call__icon {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
   }
   .ai-chat-tool-call__chevron {
     width: 15px;

@@ -27,6 +27,11 @@ withDefaults(defineProps<{ stream: string; showCursor?: boolean }>(), {
     background: var(--ai-chat-primary, var(--_ai-chat-primary));
     animation: ai-chat-stream-cursor 1s steps(2, start) infinite;
   }
+  @media (prefers-reduced-motion: reduce) {
+    .ai-chat-stream-text__cursor {
+      animation: none;
+    }
+  }
 }
 
 @layer ai-chat-animations {

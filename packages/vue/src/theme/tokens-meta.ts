@@ -311,6 +311,7 @@ export const tokenGroups: TokenGroup[] = [
       token('gap', '组件间距', 'size', '12px'),
       token('content-width', '对话内容宽度', 'size', '744px'),
       token('conversation-inset', '对话两侧留白', 'size', '48px'),
+      token('conversation-padding-block', '对话上下留白', 'size', '0px'),
       token('conversation-gutter', '滚动条占位', 'gutter', 'stable both-edges'),
       token(
         'conversation-scroll-bg',

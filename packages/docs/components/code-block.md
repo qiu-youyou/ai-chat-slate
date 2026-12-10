@@ -5,23 +5,13 @@ const { isDark } = useData()
 const code = 'const greeting: string = "你好，AI Chatslate"\nconsole.log(greeting)'
 </script>
 
-<style scoped>
-.code-demo {
-  --ai-chat-code-bg: var(--vp-c-bg, #fff);
-  --ai-chat-code-header-bg: var(--vp-c-bg-soft, #f6f8fa);
-  --ai-chat-code-border-color: var(--vp-c-divider, #e5e7eb);
-  --ai-chat-code-lang-color: var(--vp-c-text-2, #475569);
-  --ai-chat-code-text-color: var(--vp-c-text-1, #1f2328);
-}
-</style>
-
 # CodeBlock
 
 来自 `@ai-chat/markdown`，用 Shiki 为代码添加语法高亮。高亮异步加载，加载期间和高亮失败时显示原始代码。
 
 ## 基础用法
 
-<DemoContainer class="code-demo">
+<DemoContainer>
   <CodeBlock :code="code" language="typescript" filename="greeting.ts" :theme="isDark ? 'github-dark' : 'github-light'" />
 </DemoContainer>
 

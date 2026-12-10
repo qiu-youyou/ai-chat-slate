@@ -38,9 +38,17 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
     color: var(--ai-chat-primary, var(--_ai-chat-primary));
     background: var(--ai-chat-active-bg, var(--_ai-chat-active-bg));
   }
+  .ai-chat-message-action:focus-visible {
+    outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary));
+    outline-offset: -2px;
+  }
+  .ai-chat-message-action:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
   .ai-chat-message-action :deep(svg) {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
   }
 }
 </style>

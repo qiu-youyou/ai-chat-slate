@@ -326,24 +326,12 @@ onUnmounted(() => {
                 <p class="thread__meta">{{ active.group }}</p>
               </div>
             </template>
-            <ConversationEmpty v-if="!messages.length" title="今天想聊什么？">
-              <template #icon
-                ><span class="mark"><PlaygroundIcon name="slate" /></span
-              ></template>
-              <template #suggestions>
-                <div class="empty__prompts">
-                  <button
-                    v-for="[label, prompt] of suggestions"
-                    :key="label"
-                    class="button"
-                    type="button"
-                    @click="useSuggestion(prompt)"
-                  >
-                    {{ label }}
-                  </button>
-                </div>
-              </template>
-            </ConversationEmpty>
+            <ConversationEmpty
+              v-if="!messages.length"
+              title="今天想聊什么？"
+              :suggestions="suggestions"
+              @suggest="useSuggestion"
+            />
             <div v-else class="turns">
               <PlaygroundMessage
                 v-for="message in messages"

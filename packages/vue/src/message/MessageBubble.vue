@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, provide } from 'vue'
 import type { Message as ChatMessage } from '@ai-chat/core'
-import { messageRoleKey, messageRoleLabels } from './messageRole'
+import MessageAvatar from './MessageAvatar.vue'
+import { messageRoleKey } from './messageRole'
 
 const props = defineProps<{ message: ChatMessage }>()
 const role = computed(() => props.message.role)
@@ -14,7 +15,7 @@ provide(messageRoleKey, role)
     :class="[`ai-chat-message--${role}`, `ai-chat-bubble--${role}`]"
   >
     <div class="ai-chat-message__avatar ai-chat-bubble__avatar">
-      <slot name="avatar">{{ messageRoleLabels[role] }}</slot>
+      <slot name="avatar"><MessageAvatar :role="role" /></slot>
     </div>
     <div class="ai-chat-message__main ai-chat-bubble__main">
       <div class="ai-chat-message__body">

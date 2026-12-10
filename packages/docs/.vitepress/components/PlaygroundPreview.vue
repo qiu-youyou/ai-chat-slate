@@ -1,15 +1,29 @@
 <script setup lang="ts">
-import { computed, onUnmounted } from 'vue'
-import { withBase } from 'vitepress'
+import { computed, onUnmounted, ref } from 'vue'
+import { useData, withBase } from 'vitepress'
 import { useChat } from '@ai-chat/core'
-import type { Message } from '@ai-chat/core'
-import { ChatWindow, InputArea, MessageBubble, MessageList } from '@ai-chat/vue'
+import type { Message as ChatMessage } from '@ai-chat/core'
+import {
+  ChatWindow,
+  ConversationEmpty,
+  Message,
+  MessageContent,
+  MessageList,
+  PromptInput,
+  PromptInputBody,
+  PromptInputFooter,
+  PromptInputSubmit,
+  PromptInputTextarea,
+} from '@ai-chat/vue'
 import { MarkdownRenderer } from '@ai-chat/markdown'
 import '@ai-chat/markdown/math.css'
 import DemoContainer from './DemoContainer.vue'
 import { createPreviewAdapter } from '../utils/mock-adapter'
 
-const previewMessages: Message[] = [
+const { isDark } = useData()
+const draft = ref('')
+
+const previewMessages: ChatMessage[] = [
   {
     id: 'welcome-user',
     role: 'user',
@@ -45,30 +59,37 @@ onUnmounted(abort)
       </span>
       <a :href="withBase('/playground')">打开 Playground</a>
     </div>
-    <ChatWindow height="274px">
-      <div v-if="!messages.length" class="playground__empty">
-        <p>输入消息，或选择下方的回复示例。</p>
-      </div>
-      <MessageList v-else v-slot="{ message }" class="playground__messages" :messages="messages">
-        <MessageBubble :message="message">
-          <MarkdownRenderer
-            v-if="message.role === 'assistant'"
-            :content="message.content"
-            :streaming="message.id === streamingMessageId"
-            :mermaid-preview-url="withBase('/mermaid-preview.html')"
-            math
-          />
-          <template v-else>{{ message.content }}</template>
-        </MessageBubble>
+    <ChatWindow height="274px" class="playground__window">
+      <ConversationEmpty v-if="!messages.length" title="输入消息，开始对话" />
+      <MessageList v-else v-slot="{ message }" :messages="messages">
+        <Message :from="message.role">
+          <MessageContent>
+            <MarkdownRenderer
+              v-if="message.role === 'assistant'"
+              :content="message.content"
+              :theme="isDark ? 'github-dark' : 'github-light'"
+              :mermaid-theme="isDark ? 'dark' : 'light'"
+              :streaming="message.id === streamingMessageId"
+              :mermaid-preview-url="withBase('/mermaid-preview.html')"
+              math
+            />
+            <template v-else>{{ message.content }}</template>
+          </MessageContent>
+        </Message>
       </MessageList>
       <template #footer>
         <div class="playground__footer">
-          <InputArea
-            :disabled="isStreaming"
-            placeholder="试着发送一条消息"
+          <PromptInput
+            v-model="draft"
+            :status="isStreaming ? 'streaming' : 'ready'"
             @send="send"
             @abort="abort"
-          />
+          >
+            <PromptInputBody
+              ><PromptInputTextarea placeholder="试着发送一条消息"
+            /></PromptInputBody>
+            <PromptInputFooter><PromptInputSubmit /></PromptInputFooter>
+          </PromptInput>
           <p v-if="error" class="playground__error" role="alert">{{ error.message }}</p>
         </div>
       </template>
@@ -78,20 +99,12 @@ onUnmounted(abort)
 
 <style scoped>
 .playground {
-  --ai-chat-gap: 16px;
-  --ai-chat-radius: 0;
-  --ai-chat-input-radius: 10px;
-
   padding: 0;
   overflow: hidden;
   background: var(--ai-chat-bg, #fff);
 }
 
 .playground {
-  --ai-chat-gap: 12px;
-  --ai-chat-avatar-bg: var(--docs-demo-bubble, #eef3fa);
-  --ai-chat-avatar-text-color: var(--vp-c-brand-1, #2353a3);
-
   margin: 0;
   border-color: var(--docs-preview-border, #d4e0f0);
   box-shadow: 0 12px 32px rgb(23 52 93 / 12%);
@@ -120,40 +133,13 @@ onUnmounted(abort)
   text-underline-offset: 3px;
 }
 
-.playground > :deep(.ai-chat-window) {
-  border: 0;
-}
-
-.playground__empty {
-  display: flex;
-  height: 100%;
-  padding: 16px;
-  align-items: center;
-  justify-content: center;
-  color: var(--ai-chat-muted-color, #6b7280);
-  text-align: center;
-}
-
-.playground__messages {
-  min-height: 0;
-}
-
-.playground :deep(.ai-chat-bubble__content) {
-  font-size: 14px;
-}
-
-.playground :deep(.ai-chat-markdown-html p) {
-  margin: 0;
+.playground__window {
+  --ai-chat-border-color: transparent;
+  --ai-chat-radius: 0;
 }
 
 .playground__error {
   margin-top: 8px;
   color: var(--vp-c-danger-1, #dc2626);
-}
-
-@media (max-width: 480px) {
-  .playground {
-    --ai-chat-gap: 8px;
-  }
 }
 </style>

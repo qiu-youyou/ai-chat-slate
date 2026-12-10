@@ -79,7 +79,7 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
           :highlight="block.closed"
           @copy="emit('copy', $event)"
         >
-          <template #icon><slot name="code-icon" /></template>
+          <template v-if="$slots['code-icon']" #icon><slot name="code-icon" /></template>
         </CodeBlock>
         <MermaidPreview
           v-if="
@@ -131,7 +131,11 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
   }
 
   .ai-chat-markdown-html :deep(p) {
-    margin: 8px 0;
+    margin: 0;
+  }
+
+  .ai-chat-markdown-html :deep(p + p) {
+    margin-top: 8px;
   }
 
   .ai-chat-markdown-html :deep(ul),

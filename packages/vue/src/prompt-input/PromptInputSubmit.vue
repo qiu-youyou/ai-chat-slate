@@ -28,8 +28,30 @@ function handleClick(event: MouseEvent) {
     :title="streaming ? '停止回复' : '发送消息'"
     @click="handleClick"
   >
-    <slot v-if="streaming" name="stop">停止</slot>
-    <slot v-else>发送</slot>
+    <slot v-if="streaming" name="stop"
+      ><svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor" stroke="none" /></svg
+    ></slot>
+    <slot v-else
+      ><svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 19V5m-6 6 6-6 6 6" /></svg
+    ></slot>
   </button>
 </template>
 
@@ -38,11 +60,11 @@ function handleClick(event: MouseEvent) {
   .ai-chat-prompt-input__submit:not(.ai-chat-input-area__send, .ai-chat-input-area__stop) {
     display: inline-grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: var(--_ai-chat-prompt-control-size, 38px);
+    height: var(--_ai-chat-prompt-control-size, 38px);
     flex: none;
     border: 0;
-    border-radius: var(--ai-chat-send-radius, var(--_ai-chat-send-radius));
+    border-radius: var(--ai-chat-send-radius, 50%);
     cursor: pointer;
     color: var(--ai-chat-send-text-color, var(--_ai-chat-send-text-color));
     background: var(--ai-chat-send-bg, var(--_ai-chat-send-bg));
@@ -61,6 +83,10 @@ function handleClick(event: MouseEvent) {
     background: var(--ai-chat-send-disabled-bg, var(--_ai-chat-send-disabled-bg));
     color: var(--ai-chat-send-disabled-color, var(--_ai-chat-send-disabled-color));
     cursor: default;
+  }
+  .ai-chat-prompt-input__submit:focus-visible {
+    outline: 2px solid var(--ai-chat-primary, var(--_ai-chat-primary));
+    outline-offset: 1px;
   }
   .ai-chat-prompt-input__submit :deep(svg) {
     width: 19px;

@@ -74,6 +74,10 @@ defineExpose({ focus })
       )
     );
     margin: 0 auto;
+    padding-block: var(
+      --ai-chat-conversation-padding-block,
+      var(--_ai-chat-conversation-padding-block)
+    );
   }
   .ai-chat-conversation__content--unbounded {
     width: 100%;

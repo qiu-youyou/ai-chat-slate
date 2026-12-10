@@ -92,7 +92,21 @@ onBeforeUnmount(() => {
 <template>
   <div class="ai-chat-code-block">
     <div class="ai-chat-code-block__header">
-      <span class="ai-chat-code-block__lang"><slot name="icon" />{{ filename || language }}</span>
+      <span class="ai-chat-code-block__lang"
+        ><slot name="icon"
+          ><svg
+            class="ai-chat-code-block__icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14" /></svg></slot
+        >{{ filename || language }}</span
+      >
       <button
         type="button"
         class="ai-chat-code-block__copy"
@@ -144,7 +158,7 @@ onBeforeUnmount(() => {
   .ai-chat-code-block {
     container: ai-chat-code / inline-size;
     min-width: 0;
-    margin: 8px 0;
+    margin: 12px 0 10px;
     border-radius: var(--ai-chat-bubble-radius, var(--_ai-chat-bubble-radius, 12px));
     position: relative;
     overflow: hidden;
@@ -185,6 +199,13 @@ onBeforeUnmount(() => {
     gap: 7px;
     min-width: 0;
     overflow-wrap: anywhere;
+    font-family: var(--ai-chat-code-font-family, ui-monospace, SFMono-Regular, Consolas, monospace);
+  }
+
+  .ai-chat-code-block__icon {
+    width: 15px;
+    height: 15px;
+    flex: none;
   }
 
   .ai-chat-code-block__copy {

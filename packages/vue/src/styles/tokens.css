@@ -190,6 +190,7 @@
     --_ai-chat-gap: 12px;
     --_ai-chat-content-width: 744px;
     --_ai-chat-conversation-inset: 48px;
+    --_ai-chat-conversation-padding-block: 0px;
     --_ai-chat-conversation-gutter: stable both-edges;
     --_ai-chat-conversation-scroll-bg: var(
       --ai-chat-color-bg-secondary,

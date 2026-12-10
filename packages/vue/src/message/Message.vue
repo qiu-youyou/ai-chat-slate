@@ -1,11 +1,45 @@
 <script setup lang="ts">
-import { computed, inject, provide, toRef } from 'vue'
+import { computed, inject, provide, ref, toRef } from 'vue'
 import { conversationSizeKey } from '../theme/breakpoints'
-import { messageRoleKey, messageRoleLabels } from './messageRole'
+import { messageRoleKey } from './messageRole'
+import MessageAction from './MessageAction.vue'
+import MessageActions from './MessageActions.vue'
+import MessageAvatar from './MessageAvatar.vue'
 import type { MessageRole } from '@ai-chat/core'
 
 defineOptions({ name: 'ChatMessage' })
-const props = defineProps<{ from: MessageRole }>()
+const props = withDefaults(
+  defineProps<{ from: MessageRole; showActions?: boolean; copyDisabled?: boolean }>(),
+  { showActions: true },
+)
+const ratings = [
+  { value: 'like', label: '赞同回复' },
+  { value: 'dislike', label: '不赞同回复' },
+] as const
+const feedback = defineModel<'like' | 'dislike' | null>('feedback')
+const emit = defineEmits<{ copy: [event: MouseEvent]; like: []; dislike: [] }>()
+const body = ref<HTMLElement | null>(null)
+const copyStatus = ref('')
+
+async function copy(event: MouseEvent) {
+  emit('copy', event)
+  if (event.defaultPrevented) return
+  const text = body.value?.innerText
+  if (!text?.trim()) return
+  copyStatus.value = ''
+  try {
+    await navigator.clipboard.writeText(text)
+    copyStatus.value = '已复制回复'
+  } catch {
+    copyStatus.value = '复制失败'
+  }
+}
+
+function rate(value: 'like' | 'dislike') {
+  feedback.value = feedback.value === value ? null : value
+  if (value === 'like') emit('like')
+  else emit('dislike')
+}
 provide(messageRoleKey, toRef(props, 'from'))
 const size = inject(conversationSizeKey, null)
 const layout = computed(() => {
@@ -17,12 +51,50 @@ const layout = computed(() => {
 <template>
   <article class="ai-chat-message" :class="`ai-chat-message--${from}`" :data-layout="layout">
     <div class="ai-chat-message__avatar">
-      <slot name="avatar">{{ messageRoleLabels[from] }}</slot>
+      <slot name="avatar"><MessageAvatar :role="from" /></slot>
     </div>
     <div class="ai-chat-message__main">
       <div v-if="$slots.header" class="ai-chat-message__header"><slot name="header" /></div>
-      <div class="ai-chat-message__body"><slot /></div>
-      <slot name="actions" />
+      <div ref="body" class="ai-chat-message__body"><slot /></div>
+      <slot v-if="$slots.actions" name="actions" />
+      <MessageActions v-else-if="from === 'assistant' && showActions">
+        <MessageAction label="复制回复" :disabled="copyDisabled" @click="copy"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="8" y="8" width="12" height="12" rx="2" />
+            <path d="M16 5a1 1 0 0 0-1-1H6a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1" /></svg
+        ></MessageAction>
+        <MessageAction
+          v-for="{ value, label } in ratings"
+          :key="value"
+          :label="label"
+          :pressed="feedback === value"
+          @click="rate(value)"
+        >
+          <svg
+            :class="{ 'ai-chat-message__dislike': value === 'dislike' }"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M8 10v10H4V10h4Zm0 0 4-6c2 0 2.5 2 2 4l-.5 2H19a1.5 1.5 0 0 1 1.5 2l-1.6 6a2.5 2.5 0 0 1-2.4 2H8"
+            />
+          </svg>
+        </MessageAction>
+        <span class="ai-chat-message__copy-status" role="status">{{ copyStatus }}</span>
+      </MessageActions>
     </div>
   </article>
 </template>
@@ -65,7 +137,8 @@ const layout = computed(() => {
     font-size: 12px;
     font-weight: 750;
   }
-  .ai-chat-message__main {
+  .ai-chat-message__main,
+  .ai-chat-message__body {
     min-width: 0;
   }
   .ai-chat-message__header {
@@ -75,6 +148,27 @@ const layout = computed(() => {
     min-height: var(--_ai-chat-responsive-avatar-size);
     font-size: 14px;
     font-weight: 730;
+  }
+  .ai-chat-message__header :slotted(time) {
+    color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
+    font-size: 11px;
+    font-weight: 400;
+  }
+  .ai-chat-message__dislike {
+    transform: rotate(180deg);
+  }
+  .ai-chat-message__copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ai-chat-message--assistant .ai-chat-message__body :deep(.ai-chat-message-content) {
+    margin-top: 4px;
+  }
+  .ai-chat-message--user .ai-chat-message__body :deep(.ai-chat-message-attachments) {
+    justify-content: flex-end;
   }
   .ai-chat-message--assistant .ai-chat-message__main {
     display: var(--_ai-chat-assistant-main-display, block);

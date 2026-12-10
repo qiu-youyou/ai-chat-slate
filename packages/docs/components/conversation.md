@@ -9,35 +9,39 @@
 
 ## 基础用法
 
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const selectedPrompt = ref('')
+const suggestions = [{ label: '解释 CSS Grid', prompt: '解释 CSS Grid 如何安排聊天界面。' }]
+</script>
+
 <DemoContainer>
-  <div style="height: 400px; border-radius: 12px; overflow: hidden; border: 1px solid var(--vp-c-divider);">
-    <Conversation>
-      <ConversationContent>
-        <ConversationEmpty>
-          <div style="text-align: center; padding: 48px 24px;">
-            <h3 style="margin-bottom: 8px;">欢迎使用 AI Chat UI</h3>
-            <p style="color: var(--vp-c-text-2);">发送一条消息开始对话</p>
-          </div>
-        </ConversationEmpty>
-      </ConversationContent>
-    </Conversation>
-  </div>
+  <Conversation style="height: 260px">
+    <ConversationContent>
+      <ConversationEmpty title="今天想聊什么？" :suggestions="suggestions" @suggest="selectedPrompt = $event">
+        <p v-if="selectedPrompt" role="status">{{ selectedPrompt }}</p>
+      </ConversationEmpty>
+    </ConversationContent>
+  </Conversation>
 </DemoContainer>
 
 ```vue
 <script setup lang="ts">
 import { Conversation, ConversationContent, ConversationEmpty } from '@ai-chat/vue'
+
+const emit = defineEmits<{ suggest: [prompt: string] }>()
+const suggestions = [{ label: '解释 CSS Grid', prompt: '解释 CSS Grid 如何安排聊天界面。' }]
 </script>
 
 <template>
   <Conversation>
     <ConversationContent>
-      <ConversationEmpty>
-        <div style="text-align: center; padding: 48px 24px;">
-          <h3 style="margin-bottom: 8px;">欢迎使用 AI Chat UI</h3>
-          <p style="color: var(--vp-c-text-2);">发送一条消息开始对话</p>
-        </div>
-      </ConversationEmpty>
+      <ConversationEmpty
+        title="今天想聊什么？"
+        :suggestions="suggestions"
+        @suggest="emit('suggest', $event)"
+      />
     </ConversationContent>
   </Conversation>
 </template>
@@ -62,9 +66,7 @@ const chat = useChat(adapter)
 <template>
   <Conversation>
     <ConversationContent>
-      <ConversationEmpty v-if="chat.messages.length === 0">
-        <h3>有什么可以帮你的？</h3>
-      </ConversationEmpty>
+      <ConversationEmpty v-if="chat.messages.length === 0" title="有什么可以帮你的？" />
 
       <Message v-for="msg in chat.messages" :key="msg.id" :from="msg.role">
         <MessageContent>{{ msg.content }}</MessageContent>
@@ -88,9 +90,14 @@ const chat = useChat(adapter)
 
 ### ConversationEmpty
 
-| 插槽名  | 说明                 |
-| ------- | -------------------- |
-| default | 空状态内容（欢迎屏） |
+| 属性          | 说明                                  |
+| ------------- | ------------------------------------- |
+| `title`       | 空状态标题                            |
+| `description` | 描述文字                              |
+| `icon`        | 替换默认图标的文本                    |
+| `suggestions` | 由 `label` 和 `prompt` 组成的建议列表 |
+
+点击建议时发出 `suggest` 事件，参数为对应的 `prompt`。可用 `icon` 和 `suggestions` 插槽分别定制图标和建议区，默认插槽用于补充空状态内容。
 
 ### ConversationScrollBtn
 

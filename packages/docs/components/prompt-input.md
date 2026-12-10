@@ -4,10 +4,12 @@
 
 <DemoContainer>
   <PromptInput>
-    <PromptInputBody inline>
+    <PromptInputBody>
       <PromptInputTextarea placeholder="输入消息…" />
-      <PromptInputSubmit />
     </PromptInputBody>
+    <PromptInputFooter>
+      <PromptInputSubmit />
+    </PromptInputFooter>
   </PromptInput>
 </DemoContainer>
 

@@ -7,7 +7,8 @@
   .ai-chat-prompt-input__tools {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 2px;
+    flex-wrap: wrap;
   }
 }
 </style>

@@ -174,9 +174,9 @@ const examples = [
 ] as const
 
 export const suggestions = [
-  ['构思聊天工作台', '帮我构思一个 AI 聊天工作台。'],
-  ['解释 CSS Grid', '解释 CSS Grid 如何安排聊天界面。'],
-  ['起草项目说明', '给新项目写一个简短的使用说明。'],
+  { label: '构思聊天工作台', prompt: '帮我构思一个 AI 聊天工作台。' },
+  { label: '解释 CSS Grid', prompt: '解释 CSS Grid 如何安排聊天界面。' },
+  { label: '起草项目说明', prompt: '给新项目写一个简短的使用说明。' },
 ] as const
 
 export function createPlaygroundSessions(settings: () => { mode: ReplyMode; model: Model }) {

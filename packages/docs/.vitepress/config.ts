@@ -39,8 +39,11 @@ export default defineConfig({
         name: 'layer-vitepress-reset',
         enforce: 'pre',
         transform(css, id) {
-          if (id.endsWith('/vitepress/dist/client/theme-default/styles/base.css')) {
-            return `@layer vitepress-reset {\n${css}\n}`
+          if (
+            id.endsWith('/vitepress/dist/client/theme-default/styles/base.css') ||
+            id.endsWith('/vitepress/dist/client/theme-default/styles/components/vp-doc.css')
+          ) {
+            return `@layer vitepress-reset, ai-chat-base, ai-chat-tokens, ai-chat-components, ai-chat-animations;\n@layer vitepress-reset {\n${css}\n}`
           }
         },
       },
