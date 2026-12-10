@@ -102,11 +102,17 @@ export default defineConfig({
           items: [
             { text: 'Message', link: '/components/message' },
             { text: 'MessageActions', link: '/components/message-actions' },
+            { text: 'MessageAttachments', link: '/components/message-attachments' },
           ],
         },
         {
           text: 'AI 过程展示',
-          items: [{ text: 'ToolCall', link: '/components/tool-call' }],
+          items: [
+            { text: 'ToolCall', link: '/components/tool-call' },
+            { text: 'ThinkingBlock', link: '/components/thinking-block' },
+            { text: 'ThinkingChain', link: '/components/thinking-chain' },
+            { text: 'ComparisonMessage', link: '/components/comparison-message' },
+          ],
         },
         {
           text: '输入与附件',
