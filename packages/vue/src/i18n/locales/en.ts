@@ -54,4 +54,4 @@ export default {
     zhCN: '中文',
     en: 'English',
   },
-} as const satisfies MessageSchema
+} satisfies MessageSchema

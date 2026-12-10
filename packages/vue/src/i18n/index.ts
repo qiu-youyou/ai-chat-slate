@@ -1,5 +1,5 @@
 import { inject, provide, type InjectionKey } from 'vue'
-import { createI18n, useI18n as vueUseI18n, type Composer } from 'vue-i18n'
+import { createI18n, useI18n as vueUseI18n } from 'vue-i18n'
 import zhCN from './locales/zh-CN'
 import en from './locales/en'
 import type { LocaleOptions, MessageSchema, SupportedLocale } from './types'
@@ -44,7 +44,7 @@ export function provideAiChatI18n(i18n?: AiChatI18n): void {
  * 组件内使用 i18n
  * @returns Composer 实例，提供 t、locale 等 API
  */
-export function useAiChatI18n(): Composer<MessageSchema, unknown, unknown, SupportedLocale> {
+export function useAiChatI18n() {
   const i18nInstance = inject(aiChatI18nKey, null)
 
   // 如果外层提供了 i18n 实例，使用全局 scope

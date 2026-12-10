@@ -1,3 +1,5 @@
+import type { MessageSchema } from '../types'
+
 /**
  * 中文（简体）语言包
  */
@@ -52,4 +54,4 @@ export default {
     zhCN: '中文',
     en: 'English',
   },
-} as const
+} satisfies MessageSchema
