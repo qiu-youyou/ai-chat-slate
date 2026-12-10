@@ -47,6 +47,22 @@ function waitForFirstChunk(signal?: AbortSignal): Promise<void> {
   })
 }
 
+/** 可中断的延时 */
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason)
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', abort)
+      resolve()
+    }, ms)
+    function abort() {
+      clearTimeout(timer)
+      reject(signal?.reason)
+    }
+    signal?.addEventListener('abort', abort, { once: true })
+  })
+}
+
 export function createPlaygroundAdapter(
   settings: () => { mode: ReplyMode; model: Model },
 ): ChatAdapter {
@@ -69,7 +85,18 @@ export function createPlaygroundAdapter(
       }
 
       if (mode === '深入分析') {
-        yield { type: 'thinking', content: '正在检查会话和输入区的状态…' }
+        // 逐段思考，展示流式思考过程
+        const thinkingParts = [
+          '先确认用户的输入内容：',
+          '检查附件列表与会话状态，',
+          '再核对输入区组件的布局参数，',
+          '确认上传链路是否就绪。',
+        ]
+        for (const part of thinkingParts) {
+          await sleep(220, signal)
+          yield { type: 'thinking', content: part }
+        }
+        await sleep(400, signal)
         yield {
           type: 'tool_call',
           toolCall: { id: 'layout', name: '检查输入区', argumentsDelta: '{"view":' },
@@ -110,6 +137,10 @@ export function createPlaygroundAdapter(
         chunkSize: 3,
       })
       yield* adapter.sendMessage(options)
+      // 深入分析模式：模拟服务端返回思考耗时
+      if (mode === '深入分析') {
+        yield { type: 'done', metadata: { thinkingDuration: 1800 } }
+      }
     },
   }
 }
