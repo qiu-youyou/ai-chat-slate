@@ -1,8 +1,8 @@
 import { inject, provide, type InjectionKey } from 'vue'
-import { createI18n, useI18n as vueUseI18n } from 'vue-i18n'
+import { createI18n, useI18n as vueUseI18n, type Composer } from 'vue-i18n'
 import zhCN from './locales/zh-CN'
 import en from './locales/en'
-import type { LocaleOptions } from './types'
+import type { LocaleOptions, MessageSchema, SupportedLocale } from './types'
 
 export type { MessageSchema, SupportedLocale, LocaleOptions } from './types'
 
@@ -10,7 +10,7 @@ export type { MessageSchema, SupportedLocale, LocaleOptions } from './types'
  * 创建 AI Chat 组件库的 i18n 实例
  */
 export function createAiChatI18n(options?: LocaleOptions) {
-  return createI18n({
+  return createI18n<[MessageSchema], SupportedLocale>({
     legacy: false,
     locale: options?.locale ?? 'zh-CN',
     fallbackLocale: options?.fallbackLocale ?? 'en',
@@ -44,16 +44,16 @@ export function provideAiChatI18n(i18n?: AiChatI18n): void {
  * 组件内使用 i18n
  * @returns Composer 实例，提供 t、locale 等 API
  */
-export function useAiChatI18n() {
+export function useAiChatI18n(): Composer<MessageSchema, unknown, unknown, SupportedLocale> {
   const i18nInstance = inject(aiChatI18nKey, null)
 
   // 如果外层提供了 i18n 实例，使用全局 scope
   if (i18nInstance) {
-    return vueUseI18n({ useScope: 'global' })
+    return vueUseI18n<[MessageSchema], SupportedLocale>({ useScope: 'global' })
   }
 
   // 否则创建 local scope（带默认消息）
-  return vueUseI18n({
+  return vueUseI18n<[MessageSchema], SupportedLocale>({
     messages: {
       'zh-CN': zhCN,
       en,

@@ -86,6 +86,7 @@ export default defineConfig({
             { text: '组件一览', link: '/guide/components' },
             { text: 'ChatAdapter', link: '/guide/adapter' },
             { text: '主题定制', link: '/guide/theming' },
+            { text: '国际化', link: '/guide/i18n' },
           ],
         },
       ],
