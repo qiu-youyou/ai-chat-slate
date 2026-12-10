@@ -48,6 +48,11 @@ export { default as ToolCallContent } from './tool-call/ToolCallContent.vue'
 export { default as ToolCallInput } from './tool-call/ToolCallInput.vue'
 export { default as ToolCallOutput } from './tool-call/ToolCallOutput.vue'
 
+export { default as ComparisonMessage } from './comparison/ComparisonMessage.vue'
+
+export { default as ThinkingBlock } from './thinking/ThinkingBlock.vue'
+export { default as ThinkingChain } from './thinking/ThinkingChain.vue'
+
 export { useTheme, themeStorageKey } from './theme/useTheme'
 export type { ThemePreference, UseThemeOptions } from './theme/useTheme'
 export { useThemePreset } from './theme/useThemePreset'
@@ -57,3 +62,5 @@ export { themeTokens, tokenGroups, tokenProperties } from './theme/tokens-meta'
 export type { ThemeMode, ThemeToken, TokenLayer } from './theme/tokens-meta'
 export { themeBreakpoints } from './theme/breakpoints'
 export type { ThemeBreakpoint } from './theme/breakpoints'
+
+export { default as ImageLightbox } from './preview/ImageLightbox.vue'

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
-import type { Message as ChatMessage } from '@ai-chat/core'
+import type { Message as ChatMessage, ThinkingInfo } from '@ai-chat/core'
 import { MarkdownRenderer } from '@ai-chat/markdown'
 import {
+  ComparisonMessage,
   Message,
   MessageContent,
   MessageAttachments,
@@ -18,7 +19,7 @@ import { readRenderedReply } from '../utils/markdown-copy'
 import { sampleIntro, sampleReplyId } from '../utils/playground-sessions'
 import type { Feedback } from '../utils/playground-sessions'
 
-defineProps<{
+const props = defineProps<{
   message: ChatMessage
   theme: 'light' | 'dark'
   feedback?: Feedback
@@ -36,6 +37,17 @@ const formatTime = new Intl.DateTimeFormat('zh-CN', {
   minute: '2-digit',
   hour12: false,
   timeZone: 'Asia/Shanghai',
+})
+
+// 优先用顶层 thinking 字段，降级兼容旧 metadata.thinking
+const thinkingInfo = computed<ThinkingInfo | undefined>(() => {
+  const msg = props.message
+  if (msg.role !== 'assistant') return undefined
+  if (msg.thinking) return msg.thinking
+  if (msg.metadata?.thinking?.length) {
+    return { content: msg.metadata.thinking.join(''), active: false }
+  }
+  return undefined
 })
 
 function copyReply() {
@@ -62,11 +74,10 @@ function copyReply() {
     </template>
     <MessageAttachments
       :attachments="message.attachments"
+      :clickable="true"
       :layout="message.attachments?.some((item) => item.type === 'image') ? 'grid' : 'inline'"
     />
-    <MessageContent
-      :thinking="message.role === 'assistant' ? message.metadata?.thinking?.join('') : undefined"
-    >
+    <MessageContent :thinking="thinkingInfo">
       <template v-if="message.role === 'assistant'">
         <div ref="body">
           <p v-if="message.id === sampleReplyId" class="sample-intro">{{ sampleIntro }}</p>
@@ -103,6 +114,26 @@ function copyReply() {
             math
             @copy="emit('copyCode', $event)"
           />
+          <ComparisonMessage
+            v-if="message.comparison"
+            :comparison="message.comparison"
+            style="margin-top: 10px"
+          >
+            <template #left>
+              <MarkdownRenderer
+                :content="message.comparison.left.content"
+                :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
+                :copy-feedback="false"
+              />
+            </template>
+            <template #right>
+              <MarkdownRenderer
+                :content="message.comparison.right.content"
+                :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
+                :copy-feedback="false"
+              />
+            </template>
+          </ComparisonMessage>
         </div>
       </template>
       <template v-else>{{ message.content }}</template>

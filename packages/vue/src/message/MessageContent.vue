@@ -1,18 +1,16 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { messageRoleKey } from './messageRole'
-import type { MessageRole } from '@ai-chat/core'
-const props = defineProps<{ from?: MessageRole; thinking?: string }>()
+import type { MessageRole, ThinkingInfo } from '@ai-chat/core'
+import ThinkingBlock from '../thinking/ThinkingBlock.vue'
+const props = defineProps<{ from?: MessageRole; thinking?: ThinkingInfo }>()
 const parentRole = inject(messageRoleKey)
 const role = computed(() => props.from ?? parentRole?.value)
 </script>
 
 <template>
   <div class="ai-chat-message-content" :class="role && 'ai-chat-message-content--' + role">
-    <details v-if="thinking" class="ai-chat-message-content__thinking">
-      <summary>分析过程</summary>
-      <p>{{ thinking }}</p>
-    </details>
+    <ThinkingBlock v-if="thinking" :info="thinking" />
     <slot />
   </div>
 </template>
@@ -23,18 +21,6 @@ const role = computed(() => props.from ?? parentRole?.value)
     font-size: 15px;
     line-height: 1.74;
     overflow-wrap: anywhere;
-  }
-  .ai-chat-message-content__thinking {
-    margin: 8px 0;
-    color: var(--ai-chat-muted-color, var(--_ai-chat-muted-color));
-    font-size: 12px;
-  }
-  .ai-chat-message-content__thinking summary {
-    cursor: pointer;
-  }
-  .ai-chat-message-content__thinking p {
-    margin: 0;
-    line-height: inherit;
   }
   .ai-chat-message-content--user {
     border: 1px solid
