@@ -1,5 +1,36 @@
 import { expect, test } from '@playwright/test'
 
+test('语言下拉框默认中文，切换后同步更新界面并保留草稿', async ({ page }) => {
+  await page.goto('/playground')
+  const language = page.getByRole('combobox')
+  await expect(language).toHaveValue('zh-CN')
+  await expect(page.getByRole('heading', { name: '设计 Vue 聊天输入区' })).toBeVisible()
+
+  const draft = page.getByRole('textbox', { name: '消息' })
+  await draft.fill('保留这条草稿')
+  await language.selectOption('en')
+
+  await expect(page.getByRole('heading', { name: 'Design a Vue chat composer' })).toBeVisible()
+  const englishDraft = page.getByRole('textbox', { name: 'Message' })
+  await expect(englishDraft).toHaveValue('保留这条草稿')
+  await expect(englishDraft).toHaveAttribute('placeholder', 'Type a message to continue…')
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Standard reply' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Copy code' })).toBeVisible()
+  await page.getByRole('button', { name: 'Search conversations' }).click()
+  await expect(page.getByRole('searchbox', { name: 'Search conversation titles' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'New chat' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'What would you like to chat about?' }),
+  ).toBeVisible()
+
+  await page.reload()
+  await expect(language).toHaveValue('en')
+  await language.selectOption('zh-CN')
+  await expect(page.getByRole('heading', { name: '设计 Vue 聊天输入区' })).toBeVisible()
+})
+
 test('发送并停止回复后，切换会话会保留消息和各自的草稿', async ({ page }) => {
   const sample = '设计 Vue 聊天输入区'
   const message = '验证会话切换'

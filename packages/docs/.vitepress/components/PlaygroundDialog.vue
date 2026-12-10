@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
+import { useAiChatI18n } from '@ai-chat/vue'
 import PlaygroundIcon from './PlaygroundIcon.vue'
 import type { Session } from '../utils/playground-sessions'
 
@@ -7,6 +8,7 @@ type Dialog = 'search' | 'shortcuts'
 
 const props = defineProps<{
   sessions: readonly Session[]
+  sessionTitle: (session: Session) => string
   activeId: string
   shortcut: string
   sendShortcut: string
@@ -16,6 +18,7 @@ const emit = defineEmits<{
   'return-focus': []
 }>()
 
+const { t } = useAiChatI18n()
 const dialog = ref<HTMLDialogElement | null>(null)
 const queryInput = ref<HTMLInputElement | null>(null)
 const closeDialogButton = ref<HTMLButtonElement | null>(null)
@@ -23,7 +26,9 @@ const dialogKind = ref<Dialog>('search')
 const query = ref('')
 const matches = computed(() => {
   const term = query.value.trim().toLowerCase()
-  return props.sessions.filter((session) => session.title.toLowerCase().includes(term))
+  return props.sessions.filter((session) =>
+    props.sessionTitle(session).toLowerCase().includes(term),
+  )
 })
 let trigger: HTMLElement | null = null
 
@@ -59,7 +64,7 @@ defineExpose({ open, close: closeDialog, isOpen })
 <template>
   <dialog
     ref="dialog"
-    :aria-label="dialogKind === 'search' ? '搜索会话' : '快捷键说明'"
+    :aria-label="t(dialogKind === 'search' ? 'playground.search' : 'playground.shortcuts')"
     @cancel.prevent="closeDialog()"
   >
     <div class="search__field">
@@ -69,17 +74,17 @@ defineExpose({ open, close: closeDialog, isOpen })
           ref="queryInput"
           v-model="query"
           type="search"
-          aria-label="搜索会话标题"
-          placeholder="搜索会话标题…"
+          :aria-label="t('playground.searchTitle')"
+          :placeholder="t('playground.searchPlaceholder')"
           @keydown.enter.prevent="matches.length && closeDialog(matches[0])"
         />
       </template>
-      <strong v-else class="dialog-title">快捷键说明</strong>
+      <strong v-else class="dialog-title">{{ t('playground.shortcuts') }}</strong>
       <button
         ref="closeDialogButton"
         class="button button--square"
         type="button"
-        aria-label="关闭弹窗"
+        :aria-label="t('playground.closeDialog')"
         @click="closeDialog()"
       >
         <PlaygroundIcon name="close" />
@@ -91,23 +96,23 @@ defineExpose({ open, close: closeDialog, isOpen })
         :key="session.id"
         type="button"
         class="button history__item"
-        :title="session.title"
+        :title="sessionTitle(session)"
         :aria-current="activeId === session.id ? 'true' : undefined"
         @click="closeDialog(session)"
       >
-        <PlaygroundIcon name="chat" /><span>{{ session.title }}</span>
+        <PlaygroundIcon name="chat" /><span>{{ sessionTitle(session) }}</span>
       </button>
-      <p v-if="!matches.length" role="status">没有匹配的会话</p>
+      <p v-if="!matches.length" role="status">{{ t('playground.noMatches') }}</p>
     </div>
     <ul v-else class="shortcuts">
       <li>
-        <kbd>{{ shortcut }}</kbd> 搜索会话
+        <kbd>{{ shortcut }}</kbd> {{ t('playground.search') }}
       </li>
-      <li><kbd>Enter</kbd> 换行</li>
+      <li><kbd>Enter</kbd> {{ t('playground.newline') }}</li>
       <li>
-        <kbd>{{ sendShortcut }}</kbd> 发送消息
+        <kbd>{{ sendShortcut }}</kbd> {{ t('promptInput.send') }}
       </li>
-      <li><kbd>Esc</kbd> 关闭弹窗、菜单或抽屉</li>
+      <li><kbd>Esc</kbd> {{ t('playground.dismiss') }}</li>
     </ul>
   </dialog>
 </template>

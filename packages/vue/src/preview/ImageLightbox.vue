@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
 @layer ai-chat-components {
   .ai-chat-image-lightbox {
     box-sizing: border-box;
-    display: flex;
+    display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -179,6 +179,9 @@ onBeforeUnmount(() => {
     border: 0;
     background: transparent;
     overflow: visible;
+  }
+  .ai-chat-image-lightbox[open] {
+    display: flex;
   }
   .ai-chat-image-lightbox::backdrop {
     background: rgba(0, 0, 0, 0.75);

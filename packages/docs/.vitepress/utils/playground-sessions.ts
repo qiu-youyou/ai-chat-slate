@@ -9,7 +9,8 @@ export type Feedback = 'like' | 'dislike'
 export interface Session {
   id: string
   title: string
-  group: '今天' | '最近 7 天'
+  isSample: boolean
+  group: 'today' | 'recent'
   chat: ChatState
   editor: {
     draft: string
@@ -177,81 +178,65 @@ const markdownExample = [
 const examples = [
   [
     sampleId,
-    '设计 Vue 聊天输入区',
-    '今天',
+    'today',
     '帮我设计一个 AI 聊天工作台。要有会话侧栏、消息区和始终可用的输入框，手机上也要好用。',
     sampleIntro + '\n\n' + sampleReply,
   ],
   [
     'tool-call-demo',
-    '工具调用示例',
-    '今天',
+    'today',
     '查询一下北京的天气，然后根据天气推荐一些活动',
     '我来帮你查询北京的天气信息。',
   ],
   [
     'scrolling',
-    '流式消息的滚动策略',
-    '今天',
+    'today',
     '流式输出时怎么决定要不要自动滚动？',
     '用户停留在底部时可以跟随输出。向上滚动后保留阅读位置，并提供一个”回到最新消息”的入口。',
   ],
   [
     'markdown-example',
-    'Markdown 格式示例',
-    '今天',
+    'today',
     '用一条回复展示聊天里的标题、列表、表格、代码、公式和图示。',
     markdownExample,
   ],
-  ['rich-text', '公式和图示', '今天', '演示如何渲染消息中的公式和流程图。', richTextExample],
+  ['rich-text', 'today', '演示如何渲染消息中的公式和流程图。', richTextExample],
   [
     'release',
-    '整理组件库发布清单',
-    '最近 7 天',
+    'recent',
     '帮我列一份组件库的发布清单。',
     '先核对版本和变更记录，再运行测试与构建。发布前检查导出的类型、样式和文档示例能否在消费项目中正常使用。',
   ],
   [
     'landing',
-    '草拟组件库首页文案',
-    '最近 7 天',
+    'recent',
     '写一段可以放在组件库首页的简介。',
     '用 Vue 搭建自己的 AI 聊天界面。选择需要的组件，接入已有后端，按产品的交互和视觉要求组合。',
   ],
   [
     'highlight',
-    '高亮代码块的主题选择',
-    '最近 7 天',
+    'recent',
     '代码块的亮色主题需要注意什么？',
     '代码背景可以比正文略深一档。让关键字和字符串有稳定的对比度，并给长代码行保留独立的横向滚动。',
   ],
   [
     'mobile',
-    '移动端输入区布局',
-    '最近 7 天',
+    'recent',
     '移动端输入区怎么安排附件和发送按钮？',
     '把附件放在工具栏左侧，把发送放在最右侧。键盘弹起时保持输入框与发送按钮可见，并预留底部安全区。',
   ],
   [
     'thinking-demo',
-    '思考过程展示',
-    '最近 7 天',
+    'recent',
     '怎么在消息中展示模型的思考过程？',
     '在消息顶部加一个可折叠的思考块。流式期间自动展开实时显示，结束后折叠为"已思考 X 秒"。',
   ],
   [
     'comparison-demo',
-    'A/B 回复对比',
-    '最近 7 天',
+    'recent',
     'Vue 3 里响应式状态选 ref 还是 reactive？给我两个不同角度的回答',
     '下面是两种常见立场的对比，各有侧重，可以根据团队实际情况选择。',
   ],
-] as const
-
-export const suggestions = [
-  { label: '构思聊天工作台', prompt: '帮我构思一个 AI 聊天工作台。' },
-  { label: '解释 CSS Grid', prompt: '解释 CSS Grid 如何安排聊天界面。' },
-  { label: '起草项目说明', prompt: '给新项目写一个简短的使用说明。' },
 ] as const
 
 export function createPlaygroundSessions(settings: () => { mode: ReplyMode; model: Model }) {
@@ -260,21 +245,21 @@ export function createPlaygroundSessions(settings: () => { mode: ReplyMode; mode
 
   function createSession(
     id: string,
-    title: string,
     group: Session['group'],
     initialMessages: Message[] = [],
     draft = '',
   ): Session {
     return shallowReactive({
       id,
-      title,
+      title: '',
+      isSample: initialMessages.length > 0,
       group,
       chat: useChat(adapter, { conversationId: id, initialMessages, maxHistory: 20 }),
       editor: reactive({ draft, files: [], feedback: {} }),
     })
   }
 
-  const history = examples.map(([id, title, group, question, answer]) => {
+  const history = examples.map(([id, group, question, answer]) => {
     const createdAt = new Date('2026-12-07T10:24:00+08:00')
     const assistantMsg: Message = {
       id: id + '-assistant',
@@ -327,7 +312,6 @@ export function createPlaygroundSessions(settings: () => { mode: ReplyMode; mode
     }
     return createSession(
       id,
-      title,
       group,
       [{ id: id + '-user', role: 'user', content: question, createdAt }, assistantMsg],
       id === sampleId ? '帮我补一版移动端的输入区。' : '',
@@ -336,6 +320,6 @@ export function createPlaygroundSessions(settings: () => { mode: ReplyMode; mode
 
   return {
     history,
-    createDraft: () => createSession('chat-' + ++nextId, '', '今天'),
+    createDraft: () => createSession('chat-' + ++nextId, 'today'),
   }
 }

@@ -6,12 +6,14 @@ import MermaidPreview from './MermaidPreview.vue'
 import { DEFAULT_THEME } from './highlighter'
 import { parseMarkdown, renderMarkdownNodes } from './markdown'
 import type { MarkdownBlock } from './markdown'
+import type { MarkdownLocale } from './locale'
 import type { MathTokenMeta } from './math'
 import { canPreviewMermaid, resolvePreviewUrl } from './mermaid-preview'
 
 const props = withDefaults(
   defineProps<{
     content: string
+    locale?: MarkdownLocale
     theme?: string
     copyFeedback?: boolean
     streaming?: boolean
@@ -23,6 +25,7 @@ const props = withDefaults(
   }>(),
   {
     copyFeedback: true,
+    locale: 'zh-CN',
     theme: DEFAULT_THEME,
     streaming: false,
     linkBaseUrl: '',
@@ -75,6 +78,7 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
           :language="block.language"
           :filename="block.filename"
           :theme="theme"
+          :locale="locale"
           :copy-feedback="copyFeedback"
           :highlight="block.closed"
           @copy="emit('copy', $event)"
@@ -91,6 +95,7 @@ const RenderNodes = ({ block }: { block: Extract<MarkdownBlock, { kind: 'nodes' 
           :source="block.code"
           :url="previewUrl"
           :theme="mermaidTheme"
+          :locale="locale"
         />
       </template>
       <div v-else class="ai-chat-markdown-html"><RenderNodes :block="block" /></div>

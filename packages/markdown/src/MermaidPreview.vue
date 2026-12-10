@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { markdownMessages, type MarkdownLocale } from './locale'
 import {
   canPreviewMermaid,
   isMermaidPreviewResult,
@@ -9,13 +10,18 @@ import {
   resolvePreviewUrl,
 } from './mermaid-preview'
 
-const props = defineProps<{ source: string; url: string; theme?: 'light' | 'dark' }>()
+const props = withDefaults(
+  defineProps<{ source: string; url: string; theme?: 'light' | 'dark'; locale?: MarkdownLocale }>(),
+  { theme: undefined, locale: 'zh-CN' },
+)
+const messages = computed(() => markdownMessages[props.locale])
+type PreviewStatus = 'loading' | 'timeout' | 'invalidSource' | 'previewFailed' | 'loadFailed'
 const previewUrl = computed(() => resolvePreviewUrl(props.url))
 const eligible = computed(() => previewUrl.value && canPreviewMermaid(props.source))
 
 const iframeUrl = ref('')
 const frame = ref<HTMLIFrameElement | null>(null)
-const status = ref('')
+const status = ref<PreviewStatus>()
 const accentProbe = ref<HTMLElement | null>(null)
 let current:
   | {
@@ -53,7 +59,7 @@ function syncAccent() {
   current.channel.port1.postMessage({ type: MERMAID_ACCENT, accent })
 }
 
-function close(message = '') {
+function close(message?: PreviewStatus) {
   if (current) {
     clearTimeout(current.timer)
     if (current.channel) {
@@ -72,11 +78,11 @@ function toggle() {
     return
   }
   if (!eligible.value || !previewUrl.value) return
-  status.value = '正在加载图示'
+  status.value = 'loading'
   // Resolve relative paths against this page even when the host uses a <base> element.
   iframeUrl.value = new URL(previewUrl.value, window.location.href).href
   current = {
-    timer: setTimeout(() => close('图示预览超时'), MERMAID_TIMEOUT_MS),
+    timer: setTimeout(() => close('timeout'), MERMAID_TIMEOUT_MS),
   }
 }
 
@@ -94,9 +100,9 @@ function sendSource(event: Event) {
       clearTimeout(request.timer)
       channel.port1.onmessage = null
       if (data.type === 'error') {
-        close(data.reason === 'invalid-source' ? '图源不受支持' : '无法预览该图示')
+        close(data.reason === 'invalid-source' ? 'invalidSource' : 'previewFailed')
       } else {
-        status.value = ''
+        status.value = undefined
       }
     }
     // The trusted configured page runs with an opaque origin, so use its current window and port.
@@ -112,7 +118,7 @@ function sendSource(event: Event) {
     )
   } catch {
     current?.channel?.port2.close()
-    close('无法加载图示预览')
+    close('loadFailed')
   }
 }
 
@@ -132,9 +138,11 @@ onBeforeUnmount(() => close())
       :aria-expanded="Boolean(iframeUrl)"
       @click="toggle"
     >
-      {{ iframeUrl ? '收起图示' : '预览图示' }}
+      {{ iframeUrl ? messages.collapse : messages.preview }}
     </button>
-    <span v-if="status" class="ai-chat-mermaid-preview__status" role="status">{{ status }}</span>
+    <span v-if="status" class="ai-chat-mermaid-preview__status" role="status">{{
+      messages[status]
+    }}</span>
     <div
       v-if="iframeUrl"
       class="ai-chat-mermaid-preview__viewport"
@@ -151,7 +159,7 @@ onBeforeUnmount(() => close())
         ref="frame"
         class="ai-chat-mermaid-preview__frame"
         :src="iframeUrl"
-        title="Mermaid 图示预览"
+        :title="messages.previewTitle"
         sandbox="allow-scripts"
         referrerpolicy="no-referrer"
         @load="sendSource"

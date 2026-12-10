@@ -12,6 +12,7 @@ import {
   ToolCallPanel,
   ToolCallHeader,
   ToolCallContent,
+  useAiChatI18n,
 } from '@ai-chat/vue'
 import '@ai-chat/markdown/math.css'
 import { readRenderedReply } from '../utils/markdown-copy'
@@ -30,13 +31,16 @@ const emit = defineEmits<{
   feedback: [value: Feedback]
 }>()
 const body = ref<HTMLElement | null>(null)
-const labels = { user: '你', assistant: 'Chatslate', system: '系统' }
-const formatTime = new Intl.DateTimeFormat('zh-CN', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-  timeZone: 'Asia/Shanghai',
-})
+const { locale, t } = useAiChatI18n()
+const formatTime = computed(
+  () =>
+    new Intl.DateTimeFormat(locale.value, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'Asia/Shanghai',
+    }),
+)
 
 // 优先用顶层 thinking 字段，降级兼容旧 metadata.thinking
 const thinkingInfo = computed<ThinkingInfo | undefined>(() => {
@@ -58,7 +62,7 @@ function copyReply() {
 <template>
   <Message
     :from="message.role"
-    :aria-label="labels[message.role]"
+    :aria-label="t(`playground.role.${message.role}`)"
     :feedback="feedback"
     :copy-disabled="!message.content"
     @copy.prevent="copyReply"
@@ -66,7 +70,7 @@ function copyReply() {
     @dislike="emit('feedback', 'dislike')"
   >
     <template #header>
-      {{ labels[message.role] }}
+      {{ t(`playground.role.${message.role}`) }}
       <time :datetime="message.createdAt.toISOString()">{{
         formatTime.format(message.createdAt)
       }}</time>
@@ -81,7 +85,10 @@ function copyReply() {
         <div ref="body">
           <p v-if="message.id === sampleReplyId" class="sample-intro">{{ sampleIntro }}</p>
           <ToolCall v-if="message.id === sampleReplyId">
-            <ToolCallHeader summary="已查看输入区结构" count="3 个文件" />
+            <ToolCallHeader
+              :summary="t('playground.inspected')"
+              :count="t('playground.fileCount')"
+            />
             <ToolCallContent>
               <ul>
                 <li>ChatWindow.vue</li>
@@ -102,6 +109,7 @@ function copyReply() {
                 ? message.content.slice(sampleIntro.length).trimStart()
                 : message.content
             "
+            :locale="locale"
             :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
             :copy-feedback="false"
             :streaming="streaming"
@@ -118,6 +126,7 @@ function copyReply() {
             <template #left>
               <MarkdownRenderer
                 :content="message.comparison.left.content"
+                :locale="locale"
                 :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
                 :copy-feedback="false"
               />
@@ -125,18 +134,19 @@ function copyReply() {
             <template #right>
               <MarkdownRenderer
                 :content="message.comparison.right.content"
+                :locale="locale"
                 :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
                 :copy-feedback="false"
               />
             </template>
             <template #left-footer>
               <button class="comparison-vote-btn" type="button" @click="emit('feedback', 'like')">
-                喜欢这个
+                {{ t('playground.preferReply') }}
               </button>
             </template>
             <template #right-footer>
               <button class="comparison-vote-btn" type="button" @click="emit('feedback', 'like')">
-                喜欢这个
+                {{ t('playground.preferReply') }}
               </button>
             </template>
           </ComparisonMessage>

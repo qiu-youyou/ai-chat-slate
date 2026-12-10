@@ -1,7 +1,7 @@
 import { createMockAdapter } from '@ai-chat/core'
 import type { ChatAdapter, StreamChunk } from '@ai-chat/core'
 
-export const replyModes = ['标准回复', '深入分析'] as const
+export const replyModes = ['standard', 'deep'] as const
 export const models = ['Slate Mock', 'Slate Mock Fast'] as const
 export type ReplyMode = (typeof replyModes)[number]
 export type Model = (typeof models)[number]
@@ -84,7 +84,7 @@ export function createPlaygroundAdapter(
         return
       }
 
-      if (mode === '深入分析') {
+      if (mode === 'deep') {
         // 逐段思考，展示流式思考过程
         const thinkingParts = [
           '先确认用户的输入内容：',
@@ -129,16 +129,14 @@ export function createPlaygroundAdapter(
                 '收到，这是一条 **本地模拟回复**。',
                 files ? ' 已附上示例附件：' + files + '。' : '',
                 '\n\n消息会逐段显示。你可以继续输入草稿，或在生成过程中停止回复。',
-                mode === '深入分析'
-                  ? '\n\n展开上方的活动摘要，可以查看本轮的工具参数和执行结果。'
-                  : '',
+                mode === 'deep' ? '\n\n展开上方的活动摘要，可以查看本轮的工具参数和执行结果。' : '',
               ].join(''),
         delay: model === 'Slate Mock Fast' ? 18 : 65,
         chunkSize: 3,
       })
       yield* adapter.sendMessage(options)
       // 深入分析模式：模拟服务端返回思考耗时
-      if (mode === '深入分析') {
+      if (mode === 'deep') {
         yield { type: 'done', metadata: { thinkingDuration: 1800 } }
       }
     },

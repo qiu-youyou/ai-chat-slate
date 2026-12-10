@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import { withBase } from 'vitepress'
 import type { Attachment as AttachmentData } from '@ai-chat/core'
 import {
@@ -18,7 +18,7 @@ import PlaygroundDialog from './PlaygroundDialog.vue'
 import PlaygroundIcon from './PlaygroundIcon.vue'
 import PlaygroundIcons from './PlaygroundIcons.vue'
 import PlaygroundMessage from './PlaygroundMessage.vue'
-import { suggestions } from '../utils/playground-sessions'
+import { playgroundMessages, suggestionIds } from '../utils/playground-messages'
 import type { Session } from '../utils/playground-sessions'
 import { usePlaygroundChat } from '../utils/usePlaygroundChat'
 import { usePlaygroundMenu } from '../utils/usePlaygroundMenu'
@@ -27,8 +27,10 @@ const mobileQuery = '(max-width: 800px), (max-width: 900px) and (max-height: 540
 const themeKey = 'ai-chatslate-playground-theme'
 const localeKey = 'ai-chat-locale'
 const i18n = createAiChatI18n()
+const { locale, mergeLocaleMessage, t } = i18n.global
+mergeLocaleMessage('zh-CN', { playground: playgroundMessages['zh-CN'] })
+mergeLocaleMessage('en', { playground: playgroundMessages.en })
 provideAiChatI18n(i18n)
-const { locale } = i18n.global
 const prefix = useId()
 const chat = usePlaygroundChat()
 const {
@@ -36,7 +38,6 @@ const {
   sample,
   sessions,
   grouped,
-  title,
   messages,
   streaming,
   streamingMessageId,
@@ -46,6 +47,18 @@ const {
   mode,
   setFeedback,
 } = chat
+function sessionTitle(session: Session) {
+  if (session.isSample) return t(`playground.sampleTitles.${session.id}`)
+  return session.title || t('playground.untitledChat')
+}
+
+const title = computed(() => sessionTitle(active.value))
+const suggestions = computed(() =>
+  suggestionIds.map((id) => ({
+    label: t(`playground.suggestions.${id}.label`),
+    prompt: t(`playground.suggestions.${id}.prompt`),
+  })),
+)
 const { popup, popupId, togglePopup, closePopup, getTrigger } = usePlaygroundMenu(prefix)
 const thread = ref<InstanceType<typeof Conversation> | null>(null)
 const viewport = ref<InstanceType<typeof ConversationContent> | null>(null)
@@ -169,7 +182,7 @@ function announce(message: string) {
   })
 }
 function copyResult(success: boolean) {
-  announce(success ? '已复制' : '浏览器未允许复制')
+  announce(t(success ? 'playground.copied' : 'playground.copyFailed'))
 }
 function copyTitle() {
   void copyText(title.value)
@@ -220,17 +233,22 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="slate-playground slate-palette" :data-theme="theme">
+  <div class="slate-playground slate-palette" :data-theme="theme" :lang="locale">
     <PlaygroundIcons />
     <a
       class="skip-link"
       :inert="drawer"
       :href="'#' + prefix + '-thread'"
       @click.prevent="viewport?.focus()"
-      >跳到对话内容</a
+      >{{ t('playground.skipToThread') }}</a
     >
     <div class="shell" :class="{ 'is-collapsed': collapsed, 'is-drawer-open': drawer }">
-      <aside :id="prefix + '-sidebar'" ref="sidebar" class="sidebar" aria-label="会话侧栏">
+      <aside
+        :id="prefix + '-sidebar'"
+        ref="sidebar"
+        class="sidebar"
+        :aria-label="t('playground.sidebar')"
+      >
         <div class="sidebar__top">
           <a class="brand" :href="withBase('/')">
             <span class="mark"><PlaygroundIcon name="slate" /></span>AI Chatslate
@@ -239,8 +257,8 @@ onUnmounted(() => {
             ref="sidebarClose"
             class="button button--square"
             type="button"
-            aria-label="收起侧栏"
-            title="收起侧栏"
+            :aria-label="t('playground.closeSidebar')"
+            :title="t('playground.closeSidebar')"
             @click="toggleSidebar(false)"
           >
             <PlaygroundIcon name="panel" />
@@ -248,32 +266,36 @@ onUnmounted(() => {
         </div>
         <div class="actions">
           <button class="button button--row button--new" type="button" @click="newChat">
-            <PlaygroundIcon name="plus" />新建对话
+            <PlaygroundIcon name="plus" />{{ t('playground.newChat') }}
           </button>
           <button class="button button--row" type="button" @click="openDialog('search', $event)">
-            <PlaygroundIcon name="search" />搜索会话
+            <PlaygroundIcon name="search" />{{ t('playground.search') }}
             <kbd class="shortcut" aria-hidden="true">{{ shortcut }}</kbd>
           </button>
         </div>
-        <nav class="history" aria-label="会话历史">
+        <nav class="history" :aria-label="t('playground.history')">
           <template v-for="{ group, items } in grouped" :key="group">
-            <p v-if="items.length" class="history__label">{{ group }}</p>
+            <p v-if="items.length" class="history__label">{{ t(`playground.groups.${group}`) }}</p>
             <button
               v-for="session in items"
               :key="session.id"
               class="button history__item"
               type="button"
-              :title="session.title"
+              :title="sessionTitle(session)"
               :aria-current="active === session ? 'true' : undefined"
               @click="selectSession(session)"
             >
-              <PlaygroundIcon name="chat" /><span>{{ session.title }}</span>
+              <PlaygroundIcon name="chat" /><span>{{ sessionTitle(session) }}</span>
             </button>
           </template>
         </nav>
         <div class="sidebar__foot">
           <span class="avatar" aria-hidden="true">YY</span>
-          <div><strong>本地工作区</strong><small>Playground 预览</small></div>
+          <div>
+            <strong>{{ t('playground.workspace') }}</strong><small>{{
+              t('playground.preview')
+            }}</small>
+          </div>
         </div>
       </aside>
       <div class="scrim" aria-hidden="true" @click="toggleSidebar(false)" />
@@ -284,8 +306,8 @@ onUnmounted(() => {
               ref="sidebarToggle"
               class="button button--square header__toggle"
               type="button"
-              aria-label="打开侧栏"
-              title="打开侧栏"
+              :aria-label="t('playground.openSidebar')"
+              :title="t('playground.openSidebar')"
               :aria-controls="prefix + '-sidebar'"
               :aria-expanded="mobile ? drawer : !collapsed"
               @click="toggleSidebar(true)"
@@ -300,9 +322,9 @@ onUnmounted(() => {
             <button
               type="button"
               class="button button--square theme-toggle"
-              aria-label="深色主题"
+              :aria-label="t('playground.darkTheme')"
               :aria-pressed="theme === 'dark'"
-              :title="theme === 'dark' ? '切换到亮色主题' : '切换到深色主题'"
+              :title="t(theme === 'dark' ? 'playground.useLightTheme' : 'playground.useDarkTheme')"
               @click="toggleTheme"
             >
               <PlaygroundIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
@@ -311,8 +333,8 @@ onUnmounted(() => {
               <button
                 type="button"
                 class="button button--square theme-toggle"
-                aria-label="会话选项"
-                title="会话选项"
+                :aria-label="t('playground.options')"
+                :title="t('playground.options')"
                 :aria-expanded="popup === 'options'"
                 :aria-controls="popupId('options')"
                 @click="togglePopup('options', $event)"
@@ -320,12 +342,14 @@ onUnmounted(() => {
                 <PlaygroundIcon name="sliders" />
               </button>
               <div v-show="popup === 'options'" :id="popupId('options')" class="menu menu--top">
-                <button class="button" type="button" @click="copyTitle">复制会话标题</button>
+                <button class="button" type="button" @click="copyTitle">
+                  {{ t('playground.copyTitle') }}
+                </button>
                 <button class="button" type="button" @click="selectSession(sample, true)">
-                  返回示例会话
+                  {{ t('playground.returnToSample') }}
                 </button>
                 <button class="button" type="button" @click="openDialog('shortcuts')">
-                  快捷键说明
+                  {{ t('playground.shortcuts') }}
                 </button>
                 <button
                   class="button"
@@ -333,7 +357,7 @@ onUnmounted(() => {
                   :disabled="!messages.length && !error"
                   @click="clear"
                 >
-                  清空对话
+                  {{ t('playground.clear') }}
                 </button>
               </div>
             </div>
@@ -344,12 +368,12 @@ onUnmounted(() => {
             <template v-if="messages.length" #header>
               <div class="thread__intro">
                 <h1 class="thread__title">{{ title }}</h1>
-                <p class="thread__meta">{{ active.group }}</p>
+                <p class="thread__meta">{{ t(`playground.groups.${active.group}`) }}</p>
               </div>
             </template>
             <ConversationEmpty
               v-if="!messages.length"
-              title="今天想聊什么？"
+              :title="t('playground.emptyTitle')"
               :suggestions="suggestions"
               @suggest="useSuggestion"
             />
@@ -366,7 +390,7 @@ onUnmounted(() => {
                 @feedback="setFeedback(message.id, $event)"
               />
               <p v-if="waiting" class="waiting" role="status">
-                <Shimmer>正在生成示例回复…</Shimmer>
+                <Shimmer>{{ t('playground.waiting') }}</Shimmer>
               </p>
             </div>
           </ConversationContent>
@@ -380,7 +404,7 @@ onUnmounted(() => {
           v-model:mode="mode"
           v-model:model="model"
           :prefix="prefix"
-          :has-title="Boolean(active.title)"
+          :has-title="Boolean(active.title || active.isSample)"
           :streaming="streaming"
           :error="error"
           :popup="popup"
@@ -398,6 +422,7 @@ onUnmounted(() => {
     <PlaygroundDialog
       ref="dialog"
       :sessions="sessions"
+      :session-title="sessionTitle"
       :active-id="active.id"
       :shortcut="shortcut"
       :send-shortcut="sendShortcut"

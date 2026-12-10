@@ -37,7 +37,7 @@ describe('AI Chat i18n', () => {
     expect(wrapper.get('textarea').attributes('placeholder')).toContain('Type a message')
     expect(wrapper.find('[aria-label="Like reply"]').exists()).toBe(true)
 
-    await wrapper.getComponent(LanguageToggle).trigger('click')
+    await wrapper.get('select').setValue('zh-CN')
 
     expect(i18n.global.locale.value).toBe('zh-CN')
     expect(wrapper.get('[role="log"]').attributes('aria-label')).toBe('对话内容')
@@ -52,7 +52,8 @@ describe('AI Chat i18n', () => {
     const first = mount(root)
     const second = mount(root)
 
-    await first.getComponent(LanguageToggle).trigger('click')
+    expect(first.get('select').element.value).toBe('zh-CN')
+    await first.get('select').setValue('en')
 
     expect(first.get('textarea').attributes('aria-label')).toBe('Message')
     expect(second.get('textarea').attributes('aria-label')).toBe('消息')

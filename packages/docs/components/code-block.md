@@ -32,13 +32,14 @@ const code = 'const greeting: string = "你好，AI Chatslate"'
 
 ### Props
 
-| 属性           | 类型      | 默认值          | 说明                                 |
-| -------------- | --------- | --------------- | ------------------------------------ |
-| `code`         | `string`  | 必填            | 要展示的代码                         |
-| `language`     | `string`  | `'text'`        | 语言标识，未加载的语言以纯文本显示   |
-| `filename`     | `string`  | 语言标识        | 标题栏显示的文件名                   |
-| `copyFeedback` | `boolean` | `true`          | 宣读复制结果。页面自行反馈时可关闭   |
-| `theme`        | `string`  | `'github-dark'` | 内置 `github-dark` 和 `github-light` |
+| 属性           | 类型              | 默认值          | 说明                                 |
+| -------------- | ----------------- | --------------- | ------------------------------------ |
+| `code`         | `string`          | 必填            | 要展示的代码                         |
+| `language`     | `string`          | `'text'`        | 语言标识，未加载的语言以纯文本显示   |
+| `filename`     | `string`          | 语言标识        | 标题栏显示的文件名                   |
+| `copyFeedback` | `boolean`         | `true`          | 宣读复制结果。页面自行反馈时可关闭   |
+| `locale`       | `'zh-CN' \| 'en'` | `'zh-CN'`       | 代码复制按钮与状态提示的语言         |
+| `theme`        | `string`          | `'github-dark'` | 内置 `github-dark` 和 `github-light` |
 
 ### Events
 

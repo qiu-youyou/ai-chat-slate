@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { TokensResult, ThemedToken } from 'shiki/core'
+import { markdownMessages, type MarkdownLocale } from './locale'
 import { canHighlight, getHighlighter, DEFAULT_THEME } from './highlighter'
 
 const props = withDefaults(
   defineProps<{
     code: string
+    locale?: MarkdownLocale
     language?: string
     theme?: string
     filename?: string
@@ -14,6 +16,7 @@ const props = withDefaults(
   }>(),
   {
     language: 'text',
+    locale: 'zh-CN',
     filename: '',
     theme: DEFAULT_THEME,
     copyFeedback: true,
@@ -28,11 +31,12 @@ const lineNumbers = computed(() => {
   return Array.from({ length: lineCount }, (_, index) => index + 1).join('\n')
 })
 const emit = defineEmits<{ copy: [success: boolean] }>()
-const copyStatus = ref('')
+const messages = computed(() => markdownMessages[props.locale])
+const copyStatus = ref<'copied' | 'copyFailed'>()
 let highlightVersion = 0
 
 async function copyCode() {
-  copyStatus.value = ''
+  copyStatus.value = undefined
   let success = false
   try {
     await navigator.clipboard.writeText(props.code)
@@ -40,7 +44,7 @@ async function copyCode() {
   } catch {
     // Clipboard access depends on the browser and its permissions.
   }
-  copyStatus.value = success ? '已复制代码' : '浏览器未允许复制'
+  copyStatus.value = success ? 'copied' : 'copyFailed'
   emit('copy', success)
 }
 
@@ -110,8 +114,8 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="ai-chat-code-block__copy"
-        aria-label="复制代码"
-        title="复制代码"
+        :aria-label="messages.copy"
+        :title="messages.copy"
         @click="copyCode"
       >
         <svg
@@ -148,7 +152,7 @@ onBeforeUnmount(() => {
       <pre v-else class="ai-chat-code-block__fallback"><code>{{ code }}</code></pre>
     </div>
     <span v-if="copyFeedback" class="ai-chat-code-block__status" role="status">{{
-      copyStatus
+      copyStatus ? messages[copyStatus] : ''
     }}</span>
   </div>
 </template>

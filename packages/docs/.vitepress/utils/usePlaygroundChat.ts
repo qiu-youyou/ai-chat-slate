@@ -6,7 +6,7 @@ import type { Model, ReplyMode } from './mock-adapter'
 import { createPlaygroundSessions, sampleId } from './playground-sessions'
 import type { Feedback, Session } from './playground-sessions'
 
-const groups = ['今天', '最近 7 天'] as const
+const groups = ['today', 'recent'] as const
 
 export function usePlaygroundChat() {
   const mode = ref<ReplyMode>(replyModes[0])
@@ -27,7 +27,6 @@ export function usePlaygroundChat() {
       items: sessions.filter((session) => session.group === group),
     })),
   )
-  const title = computed(() => active.value.title || '新对话')
   const messages = computed(() => active.value.chat.messages.value)
   const streaming = computed(() => active.value.chat.isStreaming.value)
   const streamingMessageId = computed(() => {
@@ -66,7 +65,7 @@ export function usePlaygroundChat() {
   function send(text: string, attachments?: Attachment[]) {
     const session = active.value
     if (session.chat.isStreaming.value) return
-    if (!session.title) {
+    if (!session.isSample && !session.title) {
       const chars = Array.from(text.trim() || attachments?.[0]?.name || '新对话')
       session.title = chars.slice(0, 22).join('') + (chars.length > 22 ? '…' : '')
       sessions.unshift(session)
@@ -106,7 +105,6 @@ export function usePlaygroundChat() {
     sample,
     sessions,
     grouped,
-    title,
     messages,
     streaming,
     streamingMessageId,

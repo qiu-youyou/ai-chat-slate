@@ -13,6 +13,7 @@ import {
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputTools,
+  useAiChatI18n,
 } from '@ai-chat/vue'
 import PlaygroundIcon from './PlaygroundIcon.vue'
 import { models, replyModes } from '../utils/mock-adapter'
@@ -39,6 +40,7 @@ const draft = defineModel<string>('draft', { required: true })
 const files = defineModel<PromptInputFile[]>('files', { required: true })
 const mode = defineModel<ReplyMode>('mode', { required: true })
 const model = defineModel<Model>('model', { required: true })
+const { t } = useAiChatI18n()
 const textarea = ref<InstanceType<typeof PromptInputTextarea> | null>(null)
 const prompt = ref<InstanceType<typeof PromptInput> | null>(null)
 
@@ -72,7 +74,7 @@ defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
         v-model:files="files"
         :status="streaming ? 'streaming' : 'ready'"
         :upload-files="uploadFiles"
-        aria-label="发送消息"
+        :aria-label="t('promptInput.send')"
         @send="forwardSend"
         @abort="emit('abort')"
       >
@@ -82,7 +84,7 @@ defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
         <PromptInputBody>
           <PromptInputTextarea
             ref="textarea"
-            :placeholder="hasTitle ? '输入消息，继续这个对话…' : '给 Chatslate 发消息…'"
+            :placeholder="t(hasTitle ? 'playground.continueChat' : 'playground.startChat')"
             :aria-describedby="prefix + '-hint'"
           />
         </PromptInputBody>
@@ -92,12 +94,14 @@ defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
             <PromptInputFilePicker kind="file" />
             <div class="popup-anchor">
               <PromptInputButton
-                :label="mode"
+                :label="t(`playground.modes.${mode}`)"
                 :aria-expanded="popup === 'mode'"
                 :aria-controls="popupId('mode')"
                 @click="emit('toggle-menu', 'mode', $event)"
               >
-                <PlaygroundIcon name="sliders" /><span class="tool-label">{{ mode }}</span
+                <PlaygroundIcon name="sliders" /><span class="tool-label">{{
+                  t(`playground.modes.${mode}`)
+                }}</span
                 ><PlaygroundIcon class="tool-chevron" name="chevron" />
               </PromptInputButton>
               <div v-show="popup === 'mode'" :id="popupId('mode')" class="menu">
@@ -109,7 +113,7 @@ defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
                   :aria-pressed="mode === choice"
                   @click="selectMode(choice)"
                 >
-                  {{ choice }}
+                  {{ t(`playground.modes.${choice}`) }}
                 </button>
               </div>
             </div>
@@ -141,8 +145,10 @@ defineExpose({ focus, cancelUpload: () => prompt.value?.cancelUpload() })
         </PromptInputFooter>
       </PromptInput>
       <p :id="prefix + '-hint'" class="composer__hint">
-        本地演示，回复为模拟内容<span class="keyboard-hint"
-          >&emsp;·&emsp;<kbd>Enter</kbd> 换行 / <kbd>{{ sendShortcut }}</kbd> 发送</span
+        {{ t('playground.mockHint')
+        }}<span class="keyboard-hint"
+          >&emsp;·&emsp;<kbd>Enter</kbd> {{ t('playground.newline') }} /
+          <kbd>{{ sendShortcut }}</kbd> {{ t('playground.send') }}</span
         >
       </p>
     </div>

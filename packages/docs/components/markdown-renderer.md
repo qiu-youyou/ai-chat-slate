@@ -74,6 +74,7 @@ cp "$(node -p "require.resolve('@ai-chat/markdown/mermaid-preview.html')")" publ
 | `content`           | `string`            | 必填          | 当前完整的 Markdown 字符串     |
 | `theme`             | `string`            | `github-dark` | 代码高亮主题                   |
 | `copyFeedback`      | `boolean`           | `true`        | 宣读代码复制结果               |
+| `locale`            | `'zh-CN' \| 'en'`   | `'zh-CN'`     | 代码复制与图示预览控件的语言   |
 | `streaming`         | `boolean`           | `false`       | 按动画帧合并当前消息的生成更新 |
 | `linkBaseUrl`       | `string`            | 省略          | 相对链接的绝对 HTTPS 基准地址  |
 | `imageOrigins`      | `readonly string[]` | `[]`          | 允许加载图片的 HTTPS 来源      |
