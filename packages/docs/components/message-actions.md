@@ -7,6 +7,11 @@
 <DemoContainer>
   <Message from="assistant">
     <MessageContent>这是一条助手回复。</MessageContent>
+    <template #actions>
+      <MessageActions>
+        <MessageAction label="重试" @click="() => {}" />
+      </MessageActions>
+    </template>
   </Message>
 </DemoContainer>
 
