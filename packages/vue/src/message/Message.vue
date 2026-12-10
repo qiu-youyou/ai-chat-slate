@@ -9,8 +9,13 @@ import type { MessageRole } from '@ai-chat/core'
 
 defineOptions({ name: 'ChatMessage' })
 const props = withDefaults(
-  defineProps<{ from: MessageRole; showActions?: boolean; copyDisabled?: boolean }>(),
-  { showActions: true },
+  defineProps<{
+    from: MessageRole
+    showActions?: boolean
+    copyDisabled?: boolean
+    actionsMode?: 'hover' | 'always'
+  }>(),
+  { showActions: true, actionsMode: 'hover' },
 )
 const ratings = [
   { value: 'like', label: '赞同回复' },
@@ -20,18 +25,24 @@ const feedback = defineModel<'like' | 'dislike' | null>('feedback')
 const emit = defineEmits<{ copy: [event: MouseEvent]; like: []; dislike: [] }>()
 const body = ref<HTMLElement | null>(null)
 const copyStatus = ref('')
+const isHovered = ref(false)
 
 async function copy(event: MouseEvent) {
   emit('copy', event)
   if (event.defaultPrevented) return
   const text = body.value?.innerText
   if (!text?.trim()) return
-  copyStatus.value = ''
   try {
     await navigator.clipboard.writeText(text)
     copyStatus.value = '已复制回复'
+    setTimeout(() => {
+      copyStatus.value = ''
+    }, 2000)
   } catch {
     copyStatus.value = '复制失败'
+    setTimeout(() => {
+      copyStatus.value = ''
+    }, 2000)
   }
 }
 
@@ -49,7 +60,13 @@ const layout = computed(() => {
 </script>
 
 <template>
-  <article class="ai-chat-message" :class="`ai-chat-message--${from}`" :data-layout="layout">
+  <article
+    class="ai-chat-message"
+    :class="`ai-chat-message--${from}`"
+    :data-layout="layout"
+    @mouseenter="isHovered = true"
+    @mouseleave="isHovered = false"
+  >
     <div class="ai-chat-message__avatar">
       <slot name="avatar"><MessageAvatar :role="from" /></slot>
     </div>
@@ -57,7 +74,10 @@ const layout = computed(() => {
       <div v-if="$slots.header" class="ai-chat-message__header"><slot name="header" /></div>
       <div ref="body" class="ai-chat-message__body"><slot /></div>
       <slot v-if="$slots.actions" name="actions" />
-      <MessageActions v-else-if="from === 'assistant' && showActions">
+      <MessageActions
+        v-else-if="from === 'assistant' && showActions"
+        :class="{ 'ai-chat-message-actions--hidden': actionsMode === 'hover' && !isHovered }"
+      >
         <MessageAction label="复制回复" :disabled="copyDisabled" @click="copy"
           ><svg
             viewBox="0 0 24 24"
@@ -179,6 +199,9 @@ const layout = computed(() => {
   }
   .ai-chat-message--assistant .ai-chat-message__header {
     grid-area: var(--_ai-chat-assistant-header-area, auto);
+  }
+  .ai-chat-message-actions--hidden {
+    visibility: hidden;
   }
   .ai-chat-message--assistant[data-layout='stacked'] {
     --_ai-chat-assistant-main-display: contents;
