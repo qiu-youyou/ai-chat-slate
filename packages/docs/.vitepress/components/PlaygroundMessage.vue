@@ -9,10 +9,9 @@ import {
   MessageContent,
   MessageAttachments,
   ToolCall,
+  ToolCallPanel,
   ToolCallHeader,
   ToolCallContent,
-  ToolCallInput,
-  ToolCallOutput,
 } from '@ai-chat/vue'
 import '@ai-chat/markdown/math.css'
 import { readRenderedReply } from '../utils/markdown-copy'
@@ -91,14 +90,11 @@ function copyReply() {
               </ul>
             </ToolCallContent>
           </ToolCall>
-          <ToolCall
+          <ToolCallPanel
             v-for="(call, index) in message.metadata?.toolCalls"
             :key="call.id ?? index"
             :tool-call="call"
-          >
-            <ToolCallHeader />
-            <ToolCallContent><ToolCallInput /><ToolCallOutput /></ToolCallContent>
-          </ToolCall>
+          />
           <MarkdownRenderer
             v-if="message.content"
             :content="

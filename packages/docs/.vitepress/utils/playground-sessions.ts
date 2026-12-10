@@ -183,11 +183,18 @@ const examples = [
     sampleIntro + '\n\n' + sampleReply,
   ],
   [
+    'tool-call-demo',
+    '工具调用示例',
+    '今天',
+    '查询一下北京的天气，然后根据天气推荐一些活动',
+    '我来帮你查询北京的天气信息。',
+  ],
+  [
     'scrolling',
     '流式消息的滚动策略',
     '今天',
     '流式输出时怎么决定要不要自动滚动？',
-    '用户停留在底部时可以跟随输出。向上滚动后保留阅读位置，并提供一个“回到最新消息”的入口。',
+    '用户停留在底部时可以跟随输出。向上滚动后保留阅读位置，并提供一个”回到最新消息”的入口。',
   ],
   [
     'markdown-example',
@@ -282,6 +289,41 @@ export function createPlaygroundSessions(settings: () => { mode: ReplyMode; mode
     // A/B 对比示例：给 assistant 消息附加 comparison
     if (id === 'comparison-demo') {
       assistantMsg.comparison = comparisonExample
+    }
+    // 工具调用示例：给 assistant 消息附加 toolCalls
+    if (id === 'tool-call-demo') {
+      assistantMsg.metadata = {
+        toolCalls: [
+          {
+            id: 'call_weather_1',
+            name: 'getWeather',
+            arguments: JSON.stringify({ city: '北京', date: 'today' }),
+            result: { temperature: 15, condition: '晴', humidity: 45, wind: '北风 3 级' },
+            duration: 1200,
+          },
+          {
+            id: 'call_recommend_1',
+            name: 'recommendActivities',
+            arguments: JSON.stringify({ weather: '晴', temperature: 15 }),
+            result: {
+              activities: ['公园散步', '户外运动', '登山', '骑行'],
+              reason: '天气晴朗，温度适宜，非常适合户外活动',
+            },
+            duration: 800,
+          },
+        ],
+      }
+      assistantMsg.content = [
+        '根据查询结果，北京今天的天气情况如下：',
+        '',
+        '- 🌡️ **温度**：15°C',
+        '- ☀️ **天气**：晴',
+        '- 💧 **湿度**：45%',
+        '- 🌬️ **风力**：北风 3 级',
+        '',
+        '基于这样的好天气，推荐以下活动：公园散步、户外运动、登山、骑行。',
+        '天气晴朗，温度适宜，非常适合户外活动！',
+      ].join('\n')
     }
     return createSession(
       id,

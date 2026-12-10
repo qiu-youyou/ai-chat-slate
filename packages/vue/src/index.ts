@@ -43,6 +43,7 @@ export { default as AttachmentRemove } from './attachment/AttachmentRemove.vue'
 export { default as AttachmentEmpty } from './attachment/AttachmentEmpty.vue'
 
 export { default as ToolCall } from './tool-call/ToolCall.vue'
+export { default as ToolCallPanel } from './tool-call/ToolCallPanel.vue'
 export { default as ToolCallHeader } from './tool-call/ToolCallHeader.vue'
 export { default as ToolCallContent } from './tool-call/ToolCallContent.vue'
 export { default as ToolCallInput } from './tool-call/ToolCallInput.vue'
