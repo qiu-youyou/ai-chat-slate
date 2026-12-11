@@ -65,7 +65,7 @@ export type MessageSchema = {
 }
 
 /**
- * 支持的语言代码
+ * 内置语言代码
  */
 export type SupportedLocale = 'zh-CN' | 'en'
 
@@ -73,6 +73,6 @@ export type SupportedLocale = 'zh-CN' | 'en'
  * 语言配置选项
  */
 export interface LocaleOptions {
-  locale?: SupportedLocale
-  fallbackLocale?: SupportedLocale
+  locale?: string
+  fallbackLocale?: string
 }

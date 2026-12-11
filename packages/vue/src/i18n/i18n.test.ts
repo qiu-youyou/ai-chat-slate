@@ -6,7 +6,7 @@ import Conversation from '../conversation/Conversation.vue'
 import ConversationContent from '../conversation/ConversationContent.vue'
 import Message from '../message/Message.vue'
 import InputArea from '../prompt-input/InputArea.vue'
-import LanguageToggle from './LanguageToggle.vue'
+import LanguageToggle from '../shared/LanguageToggle.vue'
 import { aiChatI18nKey, createAiChatI18n, provideAiChatI18n } from './index'
 
 const Chat = defineComponent({
@@ -59,6 +59,81 @@ describe('AI Chat i18n', () => {
     expect(second.get('textarea').attributes('aria-label')).toBe('消息')
     first.unmount()
     second.unmount()
+  })
+
+  it('switches to a registered custom locale from the shared selector', async () => {
+    const i18n = createAiChatI18n()
+    i18n.global.setLocaleMessage('fr', {
+      ...i18n.global.getLocaleMessage('en'),
+      promptInput: { ...i18n.global.getLocaleMessage('en').promptInput, label: 'Votre message' },
+    })
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          provideAiChatI18n(i18n)
+          return () => [
+            h(LanguageToggle, {
+              locales: [
+                { value: 'zh-CN', label: '简体中文' },
+                { value: 'fr', label: 'Français' },
+              ],
+            }),
+            h(Chat),
+          ]
+        },
+      }),
+    )
+
+    expect(wrapper.findAll('option').map((option) => option.text())).toEqual([
+      '简体中文',
+      'Français',
+    ])
+    await wrapper.get('select').setValue('fr')
+
+    expect(i18n.global.locale.value).toBe('fr')
+    expect(wrapper.get('textarea').attributes('aria-label')).toBe('Votre message')
+
+    i18n.global.setLocaleMessage('fr', { promptInput: { label: 'Message en français' } })
+    await nextTick()
+    expect(wrapper.get('textarea').attributes('aria-label')).toBe('Message en français')
+
+    const { setAiChatLocale } = i18n
+    setAiChatLocale('zh-CN')
+    await nextTick()
+
+    expect(wrapper.get('select').element.value).toBe('zh-CN')
+    expect(wrapper.get('textarea').attributes('aria-label')).toBe('消息')
+    wrapper.unmount()
+  })
+
+  it('emits a requested locale while the host controls the selected value', async () => {
+    const i18n = createAiChatI18n()
+    const wrapper = mount(LanguageToggle, {
+      props: { modelValue: 'zh-CN' },
+      global: { provide: { [aiChatI18nKey]: i18n } },
+    })
+
+    await wrapper.get('select').setValue('en')
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['en']])
+    expect(wrapper.get('select').element.value).toBe('zh-CN')
+    expect(i18n.global.locale.value).toBe('zh-CN')
+
+    await wrapper.setProps({ modelValue: 'en' })
+
+    expect(wrapper.get('select').element.value).toBe('en')
+    expect(i18n.global.locale.value).toBe('zh-CN')
+    wrapper.unmount()
+  })
+
+  it('renders the selected option on the server', async () => {
+    const app = createSSRApp({
+      setup: () => () => h(LanguageToggle, { modelValue: 'en' }),
+    })
+
+    const html = await renderToString(app)
+    expect(html).toMatch(/<option(?=[^>]*value="en")(?=[^>]*selected)/)
+    expect(html).not.toMatch(/<option(?=[^>]*value="zh-CN")(?=[^>]*selected)/)
   })
 
   it('keeps scoped message overrides out of other instances and SSR requests', async () => {

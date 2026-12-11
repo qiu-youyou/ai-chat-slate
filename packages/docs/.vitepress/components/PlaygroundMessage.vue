@@ -32,6 +32,7 @@ const emit = defineEmits<{
 }>()
 const body = ref<HTMLElement | null>(null)
 const { locale, t } = useAiChatI18n()
+const markdownLocale = computed(() => (locale.value === 'en' ? 'en' : 'zh-CN'))
 const formatTime = computed(
   () =>
     new Intl.DateTimeFormat(locale.value, {
@@ -109,7 +110,7 @@ function copyReply() {
                 ? message.content.slice(sampleIntro.length).trimStart()
                 : message.content
             "
-            :locale="locale"
+            :locale="markdownLocale"
             :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
             :copy-feedback="false"
             :streaming="streaming"
@@ -126,7 +127,7 @@ function copyReply() {
             <template #left>
               <MarkdownRenderer
                 :content="message.comparison.left.content"
-                :locale="locale"
+                :locale="markdownLocale"
                 :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
                 :copy-feedback="false"
               />
@@ -134,7 +135,7 @@ function copyReply() {
             <template #right>
               <MarkdownRenderer
                 :content="message.comparison.right.content"
-                :locale="locale"
+                :locale="markdownLocale"
                 :theme="theme === 'dark' ? 'github-dark' : 'github-light'"
                 :copy-feedback="false"
               />

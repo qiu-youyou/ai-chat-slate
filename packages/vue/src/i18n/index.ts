@@ -1,5 +1,5 @@
 import { effectScope, getCurrentInstance, inject, provide, type App, type InjectionKey } from 'vue'
-import { createI18n } from 'vue-i18n'
+import { createI18n, type DefineLocaleMessage } from 'vue-i18n'
 import zhCN from './locales/zh-CN'
 import en from './locales/en'
 import type { LocaleOptions, MessageSchema, SupportedLocale } from './types'
@@ -12,15 +12,20 @@ const defaultI18nByApp = new WeakMap<App, AiChatI18n>()
  * 创建 AI Chat 组件库的 i18n 实例
  */
 export function createAiChatI18n(options?: LocaleOptions) {
-  const messages: Record<SupportedLocale, MessageSchema> = {
+  const messages: Record<SupportedLocale, MessageSchema> & Record<string, DefineLocaleMessage> = {
     'zh-CN': structuredClone(zhCN),
     en: structuredClone(en),
   }
-  return createI18n({
+  const i18n = createI18n({
     legacy: false,
     locale: options?.locale ?? 'zh-CN',
     fallbackLocale: options?.fallbackLocale ?? 'en',
     messages,
+  })
+  return Object.assign(i18n, {
+    setAiChatLocale(locale: string) {
+      i18n.global.locale.value = locale
+    },
   })
 }
 
