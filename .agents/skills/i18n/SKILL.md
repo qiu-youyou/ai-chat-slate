@@ -1,195 +1,40 @@
 ---
 name: i18n
-description: 为 ai-chat-slate 的 Vue 组件和 VitePress 页面添加中英文文案。创建组件或页面、修改用户可见文案或发现硬编码文案时使用。
+description: 为 ai-chat-slate 组件库和 Playground 新增、修改或审查中英文界面文案，处理硬编码文案、语言切换和文本 props 的默认值。
 ---
 
-# i18n Skill
+# i18n
 
-当创建新组件或页面时，自动识别硬编码文案并添加 i18n 支持。
+## 文案归属
 
-## 触发时机
+- **组件库** · 内置文案进 `packages/vue/src/i18n/locales/`。`zh-CN.ts` 和 `en.ts` 随同一改动更新，两份都保留 `satisfies MessageSchema`。新增、改名或移除键时，同步更新 `packages/vue/src/i18n/types.ts` 的 `MessageSchema` 和受影响的调用点。
+- **Playground** · 专用文案放在 `packages/docs/.vitepress/utils/playground-messages.ts`，同步维护 `zh-CN` 和 `en`，保留 `en: typeof zhCN` 的结构检查。`PlaygroundApp.vue` 将它们合并到当前实例的 `playground.*`。组件库已有的通用文案可直接复用。
+- **普通 VitePress 页面** · 页面正文、导航和侧栏沿用文档站现有语言配置。
 
-- 创建新的 Vue 组件
-- 创建新的 VitePress 页面
-- 修改组件时发现硬编码的用户可见文案
+## 修改方式
 
-## 工作流程
+1. **找齐本次涉及的内置文案。** 检查模板、文本 props 默认值、计算属性和事件回调，覆盖按钮、空态、加载和错误提示，以及 `placeholder`、`title`、`aria-label`、`alt` 和屏幕阅读器播报。组件自行展示的文案必须进字典。消息正文、文件名、服务端原始内容和调用方传入的 props 或 slot 由来源方负责，本组件照常渲染。
+2. **先查同用途的键。** 沿用 `<module>.<camelCaseKey>`，按语义复用。状态不同或含义不同的文案分别建键。动态数据用命名插值，两种语言保留相同的参数名，由各自的翻译决定语序。动作类无障碍标签用简短、明确的动词短语。
+3. **从当前语言实例取词。** 在组件 `setup` 中用 `const { t } = useAiChatI18n()`。库内从相对路径 `i18n/index` 导入，Playground 子组件从 `@ai-chat/vue` 导入。创建实例的组件直接使用该实例的 `i18n.global`。需要随语言切换更新的文案在模板或 `computed` 中取词。事件提示在回调执行时取词。
+4. **props 优先，翻译兜底。** 可选文案用 `props.label ?? t(...)`，保留调用方显式传入的空字符串。`withDefaults` 和解构默认值中禁止硬编码内置文案。
 
-### 1. 识别硬编码文案
+取词和 props 兜底可参考 `ConversationContent.vue` 中的写法。
 
-扫描组件/页面代码，查找：
-
-- `aria-label="..."`
-- `title="..."`
-- `placeholder="..."`
-- 模板中的中文或英文字符串文字
-- 计算属性或方法中返回的文案字符串
-
-**排除**：
-
-- CSS 类名、id
-- 变量名、函数名
-- 注释
-- 通过 props 传入的文案
-
-### 2. 确定文案归属
-
-**组件库文案** (`packages/vue/src/`)：
-
-- 添加到 `packages/vue/src/i18n/locales/zh-CN.ts` 和 `en.ts`
-- 按组件模块分组（如 `message.*`、`promptInput.*`）
-
-**文档站文案** (`packages/docs/`):
-
-- VitePress 页面：使用 VitePress 内置 i18n（如需要）
-- Playground 组件：使用组件库的 i18n
-
-### 3. 生成翻译键名
-
-规则：
-
-- 格式：`<module>.<key>`，如 `message.copy`、`promptInput.placeholder`
-- 使用 camelCase
-- 键名清晰描述用途
-- 对于相同含义的文案复用同一个键
-
-示例：
-
-```
-原文案：'发送消息'
-键名：promptInput.send
-
-原文案：'查看大图：{name}'
-键名：attachment.viewImage
-```
-
-### 4. 更新语言包
-
-**中文包** (`zh-CN.ts`):
-
-```typescript
-export default {
-  <module>: {
-    <key>: '原中文文案',
-  },
-} as const
-```
-
-**英文包** (`en.ts`):
-
-```typescript
-export default {
-  <module>: {
-    <key>: 'English translation',
-  },
-} as const
-```
-
-### 5. 更新组件代码
-
-**添加 import**:
-
-```vue
-<script setup lang="ts">
+```ts
+import { computed } from 'vue'
 import { useAiChatI18n } from '../i18n/index'
 
+const props = defineProps<{ label?: string }>()
 const { t } = useAiChatI18n()
+const logLabel = computed(() => props.label ?? t('conversation.content'))
 ```
 
-**替换硬编码文案**:
+模板里可直接绑定带参数的文案，例如 `:aria-label="t('attachment.viewImage', { name: file.name })"`。两份字典中的占位符都是 `{name}`。
 
-```vue
-<!-- 之前 -->
-<button aria-label="发送消息">
+## 验证
 
-<!-- 之后 -->
-<button :aria-label="t('promptInput.send')">
-```
+- **改了组件库字典结构或类型** · 运行 `pnpm type-check`，确认两份字典仍符合 `MessageSchema`。
+- **改了组件取词或默认值** · 运行 `pnpm test packages/vue/src/i18n/i18n.test.ts` 及受影响的组件测试。核对已挂载组件切换 `zh-CN` / `en` 后能更新，显式 props（包括空字符串）继续优先。涉及插值时检查实际渲染值。
+- **改了 Playground** · 在 `pnpm dev` 启动的 Playground 切换语言，触发改动涉及的状态，检查可见文案、无障碍标签及英文较长时的布局。涉及字典接入或文档站配置时，运行 `pnpm --filter ./packages/docs build`。
 
-**带插值的文案**:
-
-```vue
-<!-- 之前 -->
-<button :aria-label="'查看大图：' + file.name">
-
-<!-- 之后 -->
-<button :aria-label="t('attachment.viewImage', { name: file.name })">
-```
-
-## 翻译质量要求
-
-### 中文
-
-- 简洁自然，符合中文表达习惯
-- 避免直译英文
-- 专业术语保持一致
-
-### 英文
-
-- 使用标准美式英语
-- aria-label 使用动词短语（如 "Send message" 而非 "Sending message"）
-- 保持简洁，避免过长
-
-## 检查清单
-
-创建/修改组件后检查：
-
-- [ ] 所有硬编码文案已替换为 `t()` 调用
-- [ ] 中英文语言包都已更新
-- [ ] 翻译准确且自然
-- [ ] 组件导入了 `useAiChatI18n`
-- [ ] 插值参数正确传递
-- [ ] 运行 `pnpm build` 验证构建
-
-## 示例
-
-### 创建新组件
-
-假设创建 `NotificationToast.vue`：
-
-```vue
-<script setup lang="ts">
-import { useAiChatI18n } from '../i18n/index'
-
-const { t } = useAiChatI18n()
-const props = defineProps<{ type: 'success' | 'error' }>()
-</script>
-
-<template>
-  <div class="notification-toast" role="alert" :aria-label="t('notification.ariaLabel')">
-    <slot>{{ t(`notification.${type}`) }}</slot>
-  </div>
-</template>
-```
-
-**更新语言包**:
-
-```typescript
-// zh-CN.ts
-export default {
-  // ...existing
-  notification: {
-    ariaLabel: '通知',
-    success: '操作成功',
-    error: '操作失败',
-  },
-}
-
-// en.ts
-export default {
-  // ...existing
-  notification: {
-    ariaLabel: 'Notification',
-    success: 'Operation successful',
-    error: 'Operation failed',
-  },
-}
-```
-
-## 注意事项
-
-1. **不要过度拆分键名**：相同或相近含义的文案可以复用
-2. **保持语言包结构清晰**：按模块分组，避免嵌套过深
-3. **测试不同语言**：切换语言后检查 UI 是否正常
-4. **插值参数命名**：使用清晰的参数名，如 `{name}` 而非 `{0}`
-5. **动态文案**：如果文案来自服务端数据，不需要 i18n
+涉及实例注入、宿主语言同步或覆盖内置翻译时，查阅[项目国际化指南](../../../packages/docs/guide/i18n.md)。
